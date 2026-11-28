@@ -20,6 +20,8 @@ public static class TestData
         Outcome = outcome,
         OccurredAt = new DateTimeOffset(2026, 11, 3, 14, 0, 0, TimeSpan.Zero)
     };
+
+    // The customer in §4.
     public static Customer NewCustomer(string name = Examples.CustomerName) => new()
     {
         Id = Guid.NewGuid(),
