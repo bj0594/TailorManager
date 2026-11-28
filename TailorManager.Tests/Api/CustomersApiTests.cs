@@ -89,4 +89,17 @@ public class CustomersApiTests : ApiTestBase
         // Assert
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
+
+    [Fact]
+    public async Task GetCustomer_UnknownId_ReturnsNotFound()
+    {
+        // Arrange
+        var client = await _factory.LogInAsFrontDeskAsync();
+
+        // Act
+        var response = await client.GetAsync($"/customers/{Guid.NewGuid()}");
+
+        // Assert
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
 }
