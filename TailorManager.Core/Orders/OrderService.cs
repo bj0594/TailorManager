@@ -36,9 +36,13 @@ public class OrderService
         }
 
         // A linked order (like a reclamation) must belong to the same customer (§6).
-        if (relatedOrderId is not null && _repository.GetById(relatedOrderId.Value) is { } related && related.CustomerId != customerId)
+        if (relatedOrderId is not null)
         {
-            throw new InvalidOperationException("The earlier order belongs to another customer.");
+            var related = _repository.GetById(relatedOrderId.Value) ?? throw new OrderNotFoundException(relatedOrderId.Value);
+            if (related.CustomerId != customerId)
+            {
+                throw new InvalidOperationException("The earlier order belongs to another customer.");
+            }
         }
         var order = new Order
         {
