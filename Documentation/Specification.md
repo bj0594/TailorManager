@@ -998,9 +998,9 @@ No cycle, built on the module page: Register an employee and Log in (Innlogging)
 
 ### (Workshop) Empty work note
 
-- [ ] Core: adding an empty work note fails
-- [ ] API: POST /orders/{orderId}/notes → 400 Bad Request
-- [ ] Web: the note form shows "The note is required"
+- [x] Core: adding an empty work note fails
+- [x] API: POST /orders/{orderId}/notes → 400 Bad Request
+- [x] Web: the note form shows "The note is required"
 
 ### (Workshop) Ask for an empty change
 
