@@ -1020,8 +1020,8 @@ No cycle, built on the module page: Register an employee and Log in (Innlogging)
 
 ### (FrontDesk) Pay without a transaction reference
 
-- [ ] Core: a payment with an empty transaction reference fails and changes nothing
-- [ ] API: POST /orders/{orderId}/payments → 400 Bad Request
+- [x] Core: a payment with an empty transaction reference fails and changes nothing
+- [x] API: POST /orders/{orderId}/payments → 400 Bad Request
 
 ### (FrontDesk) Create an order for an unknown customer
 
