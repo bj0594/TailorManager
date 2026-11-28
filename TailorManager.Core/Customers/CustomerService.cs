@@ -2,6 +2,7 @@ using TailorManager.Core.Repository;
 
 namespace TailorManager.Core;
 
+// The rules for customers (§4): add, find and get.
 public class CustomerService
 {
     private readonly ICustomerRepository _repository;
@@ -24,7 +25,10 @@ public class CustomerService
     // Without a search term, the list has every customer (GET /customers).
     public List<Customer> FindCustomers(string? searchTerm) =>
         string.IsNullOrWhiteSpace(searchTerm) ? _repository.GetAll() : _repository.Find(searchTerm).ToList();
-            
+
+    public Customer GetCustomer(Guid id) =>
+        _repository.GetById(id) ?? throw new CustomerNotFoundException(id);
+
     // The message names the field, so the website can show which one is missing.
     private static void Require(string value, string field)
     {
@@ -33,7 +37,4 @@ public class CustomerService
             throw new ArgumentException($"The {field} is required.");
         }
     }
-
-    public Customer GetCustomer(Guid id) =>
-        _repository.GetById(id) ?? throw new CustomerNotFoundException(id);
 }

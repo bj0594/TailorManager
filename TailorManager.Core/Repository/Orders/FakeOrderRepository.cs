@@ -3,7 +3,7 @@ namespace TailorManager.Core.Repository;
 // Keeps the orders in memory, for the tests.
 public class FakeOrderRepository : IOrderRepository
 {
-    private readonly List<Order> _orders = new();
+    private readonly List<Order> _orders = [];
 
     public void Add(Order order) => _orders.Add(order);
 
@@ -21,15 +21,15 @@ public class FakeOrderRepository : IOrderRepository
     public bool HasPayment(string transactionReference) =>
         _orders.Any(o => o.Payments.Any(p => p.TransactionReference == transactionReference));
 
+    // The objects in the list are the ones the services change, so there is nothing to save.
+    public void Update(Order order)
+    {
+    }
+
     // The history oldest first, like the database reads it. OrderBy keeps the order of entries with the same time.
     private static Order OldestFirst(Order order)
     {
         order.History = order.History.OrderBy(h => h.OccurredAt).ToList();
         return order;
-    }
-
-    // The objects in the list are the ones the services change, so there is nothing to save.
-    public void Update(Order order)
-    {
     }
 }

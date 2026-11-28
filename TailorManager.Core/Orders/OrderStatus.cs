@@ -1,5 +1,6 @@
 namespace TailorManager.Core;
 
+// Where the order is in the flow (§3, Order status). OrderService.RequireStatus checks which actions each status allows.
 public enum OrderStatus
 {
     Submitted,

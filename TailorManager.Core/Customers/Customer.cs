@@ -1,5 +1,6 @@
 namespace TailorManager.Core;
 
+// A customer of the shop (§4). All four details are required (CustomerService.AddCustomer).
 public class Customer
 {
     public Guid Id { get; set; }
