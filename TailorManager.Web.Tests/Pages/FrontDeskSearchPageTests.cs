@@ -194,6 +194,24 @@ public class FrontDeskSearchPageTests : PageTestContext
     }
 
     [Fact]
+    public void FrontDeskSearchPage_AddCustomerRejected_ShowsTheMessage()
+    {
+        // Arrange: the API says no, with its message
+        _customers.Fail = new HttpRequestException("The storage is unavailable.");
+        var page = Render<FrontDeskSearchPage>();
+
+        // Act
+        page.Find("#name").Change(Examples.CustomerName);
+        page.Find("#phone").Change(Examples.CustomerPhone);
+        page.Find("#email").Change(Examples.CustomerEmail);
+        page.Find("#address").Change(Examples.CustomerAddress);
+        page.Find("form").Submit();
+
+        // Assert
+        page.WaitForAssertion(() => Assert.Contains("The storage is unavailable.", page.Find(".error").TextContent));
+    }
+
+    [Fact]
     public void FrontDeskSearchPage_NegativePrice_ShowsTheMessage()
     {
         // Arrange: the API says no, with its message
