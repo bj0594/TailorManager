@@ -924,4 +924,21 @@ public class OrderServiceTests
         // Assert
         Assert.Equal(_app.Clock.Now, order.CreatedAt);
     }
+
+    [Fact]
+    public void RecordCustomerDecision_ApprovedBySms_RecordsSmsAsTheMethod()
+    {
+        // Arrange: the customer answers by SMS
+        var order = _app.AddOrderInProgress();
+        var request = _service.RequestCustomerDecision(order.Id, Examples.ProposedWorkChange, Examples.ProposedPriceAdjustment, _app.Employee)
+            .CustomerDecisionRequests.Single();
+        var sms = TestData.NewCommunication(CommunicationChannel.SMS);
+        _service.RecordCommunication(order.Id, sms, _app.Employee);
+
+        // Act
+        var changed = _service.RecordCustomerDecision(order.Id, request.Id, sms.Id, true, _app.Employee);
+
+        // Assert
+        Assert.Equal(ApprovalMethod.SMS, Assert.Single(changed.CustomerApprovals).Method);
+    }
 }
