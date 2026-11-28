@@ -950,4 +950,17 @@ public class OrdersApiTests : ApiTestBase
         // Assert
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
+
+    [Fact]
+    public async Task GetOrder_UnknownId_ReturnsNotFound()
+    {
+        // Arrange
+        var workshop = await _factory.LogInAsWorkshopAsync();
+
+        // Act
+        var response = await workshop.GetAsync($"/orders/{Guid.NewGuid()}");
+
+        // Assert
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
 }
