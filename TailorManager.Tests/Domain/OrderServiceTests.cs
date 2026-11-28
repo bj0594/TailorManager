@@ -738,4 +738,16 @@ public class OrderServiceTests
         Assert.Throws<ArgumentException>(() => _service.RecordInitialApproval(order.Id, ApprovalMethod.SignedForm, null, _app.Employee));
         Assert.Empty(_service.GetOrder(order.Id).CustomerApprovals);
     }
+
+    [Fact]
+    public void RecordInspectionFeeAgreement_NegativeAmount_ThrowsArgumentException()
+    {
+        // Arrange
+        var order = _app.AddOrder();
+
+        // Act + Assert
+        Assert.Throws<ArgumentException>(() =>
+            _service.RecordInspectionFeeAgreement(order.Id, -1m, Examples.InspectionFeeDocumentReference, _app.Employee));
+        Assert.Empty(_service.GetOrder(order.Id).CustomerApprovals);
+    }
 }
