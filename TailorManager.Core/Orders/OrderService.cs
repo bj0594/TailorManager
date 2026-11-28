@@ -228,6 +228,12 @@ public class OrderService
     public CustomerApproval RecordInitialApproval(Guid id, ApprovalMethod method, string? documentReference, User employee)
     {
         var order = GetOrder(id);
+
+        // A signed form is found again by its reference, like FORM-1001.
+        if (method == ApprovalMethod.SignedForm && string.IsNullOrWhiteSpace(documentReference))
+        {
+            throw new ArgumentException("The signed form needs a document reference.");
+        }
         var approval = new CustomerApproval
         {
             Id = Guid.NewGuid(),
