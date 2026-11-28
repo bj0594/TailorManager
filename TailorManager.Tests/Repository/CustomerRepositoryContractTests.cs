@@ -71,6 +71,26 @@ public abstract class CustomerRepositoryContractTests
         // Assert
         Assert.Equal(match.Id, Assert.Single(found).Id);
     }
+
+    [Theory]
+    [InlineData("phone")]
+    [InlineData("email")]
+    public void Find_ByPhoneOrEmail_ReturnsOnlyMatching(string field)
+    {
+        // Arrange: a new phone and email each time, because the EF tests share one database
+        var repository = CreateRepository();
+        var match = TestData.NewCustomer();
+        match.Phone = Guid.NewGuid().ToString("N")[..8];
+        match.Email = $"{Guid.NewGuid():N}@example.com";
+        repository.Add(match);
+        repository.Add(TestData.NewCustomer(Examples.OtherCustomerName));
+
+        // Act
+        var found = repository.Find(field == "phone" ? match.Phone : match.Email);
+
+        // Assert
+        Assert.Equal(match.Id, Assert.Single(found).Id);
+    }
 }
 
 public class FakeCustomerRepositoryTests : CustomerRepositoryContractTests
