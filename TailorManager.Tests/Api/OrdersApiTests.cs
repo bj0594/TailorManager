@@ -209,15 +209,15 @@ public partial class OrdersApiTests : ApiTestBase
     [Fact]
     public async Task GetOrders_WithStatusAndCustomer_ReturnsOnlyMatching()
     {
-        // Arrange
+        // Arrange: the match, an order for the same customer that is still Submitted, and an InProgress order for another customer
         var client = await _factory.LogInAsFrontDeskAsync();
         var workshop = await _factory.LogInAsWorkshopAsync();
         var customer = await client.CreateCustomerAsync();
-        var match = await (await client.PostOrderAsync(customer.Id)).Content.ReadFromJsonAsync<OrderResponse>();
-        await workshop.StartWorkAsync(match!.Id);
-        await client.PostOrderAsync(customer.Id);         
-        var other = await client.CreateOrderAsync();       
-        await workshop.StartWorkAsync(other.Id);           
+        var match = await (await client.PostOrderAsync(customer.Id)).ReadOrderAsync();
+        await workshop.StartWorkAsync(match.Id);
+        await client.PostOrderAsync(customer.Id);
+        var other = await client.CreateOrderAsync();
+        await workshop.StartWorkAsync(other.Id);
 
         // Act
         var response = await client.GetAsync($"/orders?status=InProgress&customerId={customer.Id}");
