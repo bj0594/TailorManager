@@ -219,9 +219,14 @@ else
     // The field uses value and @onchange, not @bind: @bind on a datetime-local field needs a DateTime, not a string.
     private string _newFittingAt = "";
 
+    // An empty field cannot be read as a date, so the page checks it first.
     private async Task ScheduleFitting()
     {
-        var scheduledAt = DateTimeOffset.Parse(_newFittingAt, CultureInfo.InvariantCulture);
+        if (!DateTimeOffset.TryParse(_newFittingAt, CultureInfo.InvariantCulture, out var scheduledAt))
+        {
+            _error = "Choose a date and time.";
+            return;
+        }
         if (await Run(() => Client.ScheduleFittingAsync(Id, scheduledAt)))
         {
             _newFittingAt = "";
