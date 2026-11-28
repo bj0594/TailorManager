@@ -842,4 +842,11 @@ public class OrderServiceTests
         Assert.Throws<OrderNotFoundException>(() =>
             _service.AddOrder(customer.Id, OrderType.Repair, Examples.WorkDescription, Examples.AgreedPrice, Guid.NewGuid(), _app.Employee));
     }
+
+    [Fact]
+    public void GetOrder_UnknownId_ThrowsOrderNotFoundException()
+    {
+        // Act + Assert
+        Assert.Throws<OrderNotFoundException>(() => _service.GetOrder(Guid.NewGuid()));
+    }
 }
