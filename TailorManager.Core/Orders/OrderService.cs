@@ -334,7 +334,7 @@ public class OrderService
         }
 
         // The same transaction twice would be a double payment (§6).
-        if (_repository.GetAll().Any(o => o.Payments.Any(p => p.TransactionReference == transactionReference)))
+        if (_repository.HasPayment(transactionReference))
         {
             throw new DuplicatePaymentException("The transaction is already registered.");
         }
