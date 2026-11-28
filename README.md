@@ -6,7 +6,7 @@ Employees can register customers and orders, track workshop progress, schedule f
 
 ## Run the tests
 
-From the repo root:
+From the repository root:
 
 ```powershell
 dotnet test
@@ -89,12 +89,16 @@ The website finds the API at `ApiBaseUrl` in `TailorManager.Web/appsettings.Deve
 
 | Project | What is in it |
 |---|---|
-| `TailorManager.Core` | the types, the services and the rules, one folder per feature (`Customers/`, `Orders/`, `Users/`), and the repository interfaces with their in-memory fakes in `Repository/` |
+| `TailorManager.Core` | the types, the services and the rules. `Customers/` and `Users/`, and `Orders/` with `OrderService` split into partial files by feature (`OrderService.Decisions.cs`, `.Fittings.cs`, `.Communications.cs`, `.Approvals.cs`, `.Payments.cs`) and one folder per feature for the types an order is made of. `Exceptions/`, and the repository interfaces with their in-memory fakes in `Repository/` |
 | `TailorManager.Infrastructure` | EF Core: the `DbContext`, the repositories in `Repositories/`, and `Migrations/` |
-| `TailorManager.Api` | the controllers, and login in `Auth/` |
-| `TailorManager.Web` | the website: the API clients in `Api/`, and the pages and the menu in `Components/` |
-| `TailorManager.Tests` | the tests for Core (`Domain/`), the API (`Api/`) and the repositories (`Repository/`) |
-| `TailorManager.Web.Tests` | the tests for the website: `Clients/`, `Pages/`, `Layout/`, and the fakes in `Fakes/` |
+| `TailorManager.Api` | the controllers in `Controllers/`, the request bodies in `Requests/`, login in `Auth/`, and `DomainExceptionFilter` in `Filters/` (the errors from Core as status codes) |
+| `TailorManager.Web` | the website. `Api/`: the clients in `Clients/`, the DTOs in `Dtos/`, and the login and the token in `Auth/`. `Components/`: the pages in `Pages/` (one folder per part), the parts of the order page and the order lists in `Orders/`, the new customer form in `Customers/`, and the menu in `Layout/` |
+| `TailorManager.Tests` | the tests for Core (`Domain/`), the API (`Api/`, with the helpers in `Api/Support/`), the repositories (`Repository/`, the contract tests against the fakes and PostgreSQL), and the shared test data in `TestData/` |
+| `TailorManager.Web.Tests` | the tests for the website: `Clients/`, `Pages/`, `Layout/`, and the fake clients in `Fakes/` |
+
+In Core, in `TailorManager.Web/Api/` and in the tests, the folders do not change the namespace: everything in Core is `TailorManager.Core` (the repositories `TailorManager.Core.Repository`), the clients and DTOs are `TailorManager.Web.Api`, and the tests are `TailorManager.Tests` and `TailorManager.Web.Tests`. A new file there keeps that namespace. The Razor components get the namespace of their folder, so a new folder of components needs a line in `Components/_Imports.razor`.
+
+The long test classes are split like `OrderService`: `OrderServiceTests.Payments.cs`, `OrdersApiTests.Payments.cs` and `OrderDetailsPageTests.Payments.cs` hold the payment tests, and the fields and helpers are in the main file.
 
 ## Documentation
 
