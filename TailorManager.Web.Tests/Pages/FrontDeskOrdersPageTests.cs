@@ -20,4 +20,17 @@ public class FrontDeskOrdersPageTests : PageTestContext
         page.WaitForAssertion(() =>
             Assert.Contains(Examples.WorkDescription, Assert.Single(page.FindAll("li")).TextContent));
     }
+
+    [Fact]
+    public void FrontDeskOrdersPage_ApiDoesNotAnswer_ShowsCouldNotLoadOrders()
+    {
+        // Arrange
+        _orders.LoadFail = new HttpRequestException("No connection could be made.");
+
+        // Act
+        var page = Render<FrontDeskOrdersPage>();
+
+        // Assert
+        page.WaitForAssertion(() => Assert.Contains("Could not load orders", page.Find(".error").TextContent));
+    }
 }
