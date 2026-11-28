@@ -995,4 +995,19 @@ public class OrdersApiTests : ApiTestBase
         // Assert
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
+
+    [Fact]
+    public async Task PatchOrdersFittingsComplete_UnknownFitting_ReturnsNotFound()
+    {
+        // Arrange
+        var frontDesk = await _factory.LogInAsFrontDeskAsync();
+        var workshop = await _factory.LogInAsWorkshopAsync();
+        var order = await frontDesk.CreateOrderWaitingForFittingAsync(workshop);
+
+        // Act
+        var response = await workshop.CompleteFittingAsync(order.Id, Guid.NewGuid());
+
+        // Assert
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
 }
