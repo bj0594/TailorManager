@@ -1015,8 +1015,8 @@ No cycle, built on the module page: Register an employee and Log in (Innlogging)
 
 ### (Workshop) Record a message without content
 
-- [ ] Core: recording communication fails when the content is empty
-- [ ] API: POST /orders/{orderId}/communications → 400 Bad Request
+- [x] Core: recording communication fails when the content is empty
+- [x] API: POST /orders/{orderId}/communications → 400 Bad Request
 
 ### (FrontDesk) Pay without a transaction reference
 
