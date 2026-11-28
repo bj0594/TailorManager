@@ -805,4 +805,18 @@ public class OrdersApiTests : ApiTestBase
         // Assert
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
+
+    [Fact]
+    public async Task PostOrdersApprovals_SignedFormWithoutReference_ReturnsBadRequest()
+    {
+        // Arrange
+        var frontDesk = await _factory.LogInAsFrontDeskAsync();
+        var order = await frontDesk.CreateOrderAsync();
+
+        // Act
+        var response = await frontDesk.RecordInitialApprovalAsync(order.Id, documentReference: null);
+
+        // Assert
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
 }
