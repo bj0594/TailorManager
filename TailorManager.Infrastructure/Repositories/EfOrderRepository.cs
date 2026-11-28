@@ -19,7 +19,6 @@ public class EfOrderRepository : IOrderRepository
         _db.SaveChanges();
     }
 
-    public List<Order> GetAll() => WithLists().ToList();
 
     public Order? GetById(Guid id) => WithLists().FirstOrDefault(o => o.Id == id);
 

@@ -59,15 +59,12 @@ public class OrderService
         return order;
     }
 
-    public List<Order> ListOrders(OrderStatus? status = null, Guid? customerId = null)
-    {
-        var query = _repository.GetAll().AsEnumerable();
-        if (status is not null) query = query.Where(o => o.Status == status);
-        if (customerId is not null) query = query.Where(o => o.CustomerId == customerId);
-        return query.ToList();
-    }
+    // The filters run in the repository, so with EF they run in the database (§5, List orders).
+    public List<Order> ListOrders(OrderStatus? status = null, Guid? customerId = null) =>
+        _repository.GetAll(status, customerId);
+
     public Order GetOrder(Guid id) =>
-    _repository.GetById(id) ?? throw new OrderNotFoundException(id);
+        _repository.GetById(id) ?? throw new OrderNotFoundException(id);
 
     public Order StartOrder(Guid id, User employee)
     {

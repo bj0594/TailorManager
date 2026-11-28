@@ -1,10 +1,14 @@
 namespace TailorManager.Core.Repository;
 
+// Where the orders are kept: FakeOrderRepository in memory for the tests, EfOrderRepository in PostgreSQL.
+// OrderRepositoryContractTests runs the same tests against both.
 public interface IOrderRepository
 {
     void Add(Order order);
-    List<Order> GetAll();
+
+    // Every order, or only the ones with the status and the customer that are given.
+    List<Order> GetAll(OrderStatus? status = null, Guid? customerId = null);
+
     Order? GetById(Guid id);
     void Update(Order order);
-    List<Order> GetAll(OrderStatus? status = null, Guid? customerId = null);
 }
