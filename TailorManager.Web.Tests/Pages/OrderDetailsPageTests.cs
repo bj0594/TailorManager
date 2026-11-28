@@ -571,6 +571,22 @@ public class OrderDetailsPageTests : PageTestContext
     }
 
     [Fact]
+    public void OrderDetailsPage_NoFittingDate_ShowsChooseADate()
+    {
+        // Arrange
+        _tokens.Role = Roles.Workshop;
+        var order = TestDtos.NewOrder() with { Status = "InProgress" };
+        var page = RenderOrder(order);
+
+        // Act: no date in the field
+        page.Find("form.fitting").Submit();
+
+        // Assert
+        page.WaitForAssertion(() => Assert.Contains("Choose a date and time.", page.Find(".error").TextContent));
+        Assert.Empty(_orders.ScheduledFittings);
+    }
+
+    [Fact]
     public void OrderDetailsPage_UnknownOrder_ShowsOrderNotFound()
     {
         // Act: an id the API does not know
