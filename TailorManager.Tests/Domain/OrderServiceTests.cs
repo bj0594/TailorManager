@@ -849,4 +849,44 @@ public class OrderServiceTests
         // Act + Assert
         Assert.Throws<OrderNotFoundException>(() => _service.GetOrder(Guid.NewGuid()));
     }
+
+    [Theory]
+    [InlineData("GetOrder")]
+    [InlineData("StartOrder")]
+    [InlineData("AddWorkNote")]
+    [InlineData("MarkReadyForPickup")]
+    [InlineData("RequestCustomerDecision")]
+    [InlineData("RecordCustomerDecision")]
+    [InlineData("ScheduleFitting")]
+    [InlineData("CompleteFitting")]
+    [InlineData("RecordCommunication")]
+    [InlineData("RecordInitialApproval")]
+    [InlineData("RecordInspectionFeeAgreement")]
+    [InlineData("RegisterPayment")]
+    [InlineData("MarkDelivered")]
+    public void OrderAction_UnknownOrder_ThrowsOrderNotFoundException(string action)
+    {
+        // Arrange: an id that is not an order
+        var id = Guid.NewGuid();
+        var employee = _app.Employee;
+        Action act = action switch
+        {
+            "GetOrder" => () => _service.GetOrder(id),
+            "StartOrder" => () => _service.StartOrder(id, employee),
+            "AddWorkNote" => () => _service.AddWorkNote(id, Examples.WorkNote, employee),
+            "MarkReadyForPickup" => () => _service.MarkReadyForPickup(id, employee),
+            "RequestCustomerDecision" => () => _service.RequestCustomerDecision(id, Examples.ProposedWorkChange, Examples.ProposedPriceAdjustment, employee),
+            "RecordCustomerDecision" => () => _service.RecordCustomerDecision(id, Guid.NewGuid(), Guid.NewGuid(), true, employee),
+            "ScheduleFitting" => () => _service.ScheduleFitting(id, _app.Clock.Now.AddDays(2), employee),
+            "CompleteFitting" => () => _service.CompleteFitting(id, Guid.NewGuid(), Examples.FittingOutcome, employee),
+            "RecordCommunication" => () => _service.RecordCommunication(id, TestData.NewCommunication(), employee),
+            "RecordInitialApproval" => () => _service.RecordInitialApproval(id, ApprovalMethod.SignedForm, Examples.ApprovalDocumentReference, employee),
+            "RecordInspectionFeeAgreement" => () => _service.RecordInspectionFeeAgreement(id, Examples.InspectionFeeAmount, Examples.InspectionFeeDocumentReference, employee),
+            "RegisterPayment" => () => _service.RegisterPayment(id, Examples.PaymentAmount, Examples.TransactionReference, employee),
+            _ => () => _service.MarkDelivered(id, employee)
+        };
+
+        // Act + Assert
+        Assert.Throws<OrderNotFoundException>(act);
+    }
 }
