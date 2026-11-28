@@ -10,8 +10,9 @@ public class FakeOrdersClient : IOrdersClient
 {
     public Exception? Fail { get; set; }
 
-    // Set LoadFail to make the lists throw, like an API that does not answer.
+    // Set LoadFail to make the list throw, like an API that does not answer.
     public Exception? LoadFail { get; set; }
+
     public List<OrderDto> Items { get; } = [];
 
     public List<Guid> StartIds { get; } = [];
@@ -27,7 +28,13 @@ public class FakeOrdersClient : IOrdersClient
     public List<(Guid Id, string Method, string? DocumentReference)> InitialApprovals { get; } = [];
     public List<(Guid Id, decimal Amount, string DocumentReference)> InspectionFeeAgreements { get; } = [];
 
-    public Task<List<OrderDto>> GetOrdersAsync() => Task.FromResult(Items);
+    public Task<List<OrderDto>> ListOrdersAsync(string? status = null, Guid? customerId = null) =>
+        LoadFail is not null
+            ? Task.FromException<List<OrderDto>>(LoadFail)
+            : Task.FromResult(Items
+                .Where(o => status is null || o.Status == status)
+                .Where(o => customerId is null || o.CustomerId == customerId)
+                .ToList());
 
     // An unknown id gets 404, like GetFromJsonAsync throws when the API says Not Found.
     public Task<OrderDto> GetOrderAsync(Guid id) =>
@@ -38,7 +45,10 @@ public class FakeOrdersClient : IOrdersClient
     // A new order is Submitted, with the agreed price as the current price and the balance, like the API answers.
     public Task<OrderDto> CreateOrderAsync(Guid customerId, string type, string workDescription, decimal agreedPrice, Guid? relatedOrderId = null)
     {
-        if (Fail is not null) throw Fail;
+        if (Fail is not null)
+        {
+            throw Fail;
+        }
         var order = new OrderDto(Guid.NewGuid(), customerId, type, workDescription, agreedPrice, agreedPrice, agreedPrice, "Submitted", DateTimeOffset.Now, relatedOrderId);
         Items.Add(order);
         return Task.FromResult(order);
@@ -53,7 +63,7 @@ public class FakeOrdersClient : IOrdersClient
     public Task RequestCustomerDecisionAsync(Guid id, string proposedWorkChange, decimal? proposedPriceAdjustment) =>
         Record(() => DecisionRequests.Add((id, proposedWorkChange, proposedPriceAdjustment)), id, "WaitingForCustomer");
 
-    // Answers the request, and adds an approved price adjustment to the price and the balance, like the API.
+    // Answers the request, like the API (Decide).
     public Task RecordCustomerDecisionAsync(Guid id, Guid requestId, Guid communicationId, bool approved) =>
         Record(() => Decisions.Add((id, requestId, communicationId, approved)), id, "InProgress", order => Decide(order, requestId, approved));
 
@@ -96,26 +106,7 @@ public class FakeOrdersClient : IOrdersClient
 
     public Task MarkDeliveredAsync(Guid id) => Record(() => DeliveredIds.Add(id), id, "Delivered");
 
-    // change: what else the action does to the order, like a new price.
-    private Task Record(Action remember, Guid id, string? newStatus = null, Func<OrderDto, OrderDto>? change = null)
-    {
-        if (Fail is not null) throw Fail;
-        remember();
-        var index = Items.FindIndex(i => i.Id == id);
-        if (index >= 0)
-        {
-            var order = change is null ? Items[index] : change(Items[index]);
-            Items[index] = newStatus is null ? order : order with { Status = newStatus };
-        }
-        return Task.CompletedTask;
-    }
-
-    public Task<List<OrderDto>> ListOrdersAsync(string? status = null, Guid? customerId = null) =>
-    LoadFail is not null ? Task.FromException<List<OrderDto>>(LoadFail) : Task.FromResult(Items
-        .Where(o => status is null || o.Status == status)
-        .Where(o => customerId is null || o.CustomerId == customerId)
-        .ToList());
-
+    // The request gets Approved or Rejected. An approved price adjustment is added to the price and the balance.
     private static OrderDto Decide(OrderDto order, Guid requestId, bool approved)
     {
         var requests = order.CustomerDecisionRequests ?? [];
@@ -127,5 +118,23 @@ public class FakeOrdersClient : IOrdersClient
             CurrentAgreedPrice = order.CurrentAgreedPrice + adjustment,
             OutstandingBalance = order.OutstandingBalance + adjustment
         };
+    }
+
+    // Remembers the call, and changes the order in Items like the API would.
+    // newStatus: the status after the action, or null when it stays. change: what else the action does, like a new price.
+    private Task Record(Action remember, Guid id, string? newStatus = null, Func<OrderDto, OrderDto>? change = null)
+    {
+        if (Fail is not null)
+        {
+            throw Fail;
+        }
+        remember();
+        var index = Items.FindIndex(i => i.Id == id);
+        if (index >= 0)
+        {
+            var order = change is null ? Items[index] : change(Items[index]);
+            Items[index] = newStatus is null ? order : order with { Status = newStatus };
+        }
+        return Task.CompletedTask;
     }
 }

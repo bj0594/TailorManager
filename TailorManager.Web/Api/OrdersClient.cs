@@ -2,7 +2,8 @@ using System.Net.Http.Json;
 
 namespace TailorManager.Web.Api;
 
-// Calls the API over HTTP. The pages only know IOrdersClient.
+// Calls the API over HTTP, in the same order as IOrdersClient. The pages only know IOrdersClient.
+// The actions that change an order throw with the API's message when it says no (EnsureSuccessAsync).
 public class OrdersClient : IOrdersClient
 {
     private readonly HttpClient _http;
@@ -13,8 +14,21 @@ public class OrdersClient : IOrdersClient
         _http.UseToken(tokens);
     }
 
-    public async Task<List<OrderDto>> GetOrdersAsync() =>
-        await _http.GetFromJsonAsync<List<OrderDto>>("orders") ?? [];
+    // The filters go in the query, like orders?status=ReadyForPickup. Without them, every order.
+    public async Task<List<OrderDto>> ListOrdersAsync(string? status = null, Guid? customerId = null)
+    {
+        var filters = new List<string>();
+        if (status is not null)
+        {
+            filters.Add($"status={status}");
+        }
+        if (customerId is not null)
+        {
+            filters.Add($"customerId={customerId}");
+        }
+        var url = filters.Count == 0 ? "orders" : $"orders?{string.Join("&", filters)}";
+        return await _http.GetFromJsonAsync<List<OrderDto>>(url) ?? [];
+    }
 
     public async Task<OrderDto> GetOrderAsync(Guid id) =>
         (await _http.GetFromJsonAsync<OrderDto>($"orders/{id}"))!;
@@ -61,19 +75,4 @@ public class OrdersClient : IOrdersClient
 
     public Task MarkDeliveredAsync(Guid id) =>
         _http.PatchAsync($"orders/{id}/delivered", null).EnsureSuccessAsync();
-
-    public async Task<List<OrderDto>> ListOrdersAsync(string? status = null, Guid? customerId = null)
-    {
-        var filters = new List<string>();
-        if (status is not null) filters.Add($"status={status}");
-        if (customerId is not null) filters.Add($"customerId={customerId}");
-        var url = filters.Count == 0 ? "orders" : $"orders?{string.Join("&", filters)}";
-        return await _http.GetFromJsonAsync<List<OrderDto>>(url) ?? [];
-    }
-
-    public async Task<List<OrderDto>> GetOrderAsync(string? status = null, Guid? customerId = null)
-    {
-        var url = status is null ? "orders" : $"order?status={ status }";
-        return await _http.GetFromJsonAsync<List<OrderDto>>(url) ?? [];
-    }
 }
