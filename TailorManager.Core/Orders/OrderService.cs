@@ -51,6 +51,7 @@ public class OrderService
             Type = type,
             WorkDescription = workDescription,
             InitialAgreedPrice = agreedPrice,
+            CreatedAt = _clock.GetUtcNow(),
             RelatedOrderId = relatedOrderId
         };
         AddHistory(order, employee, ActivityType.OrderCreated);
