@@ -5,8 +5,8 @@ using TailorManager.Core.Repository;
 
 namespace TailorManager.Api.Controllers;
 
-// The order endpoints in api.md. Every action answers 200 OK with the order.
-// The errors from Core become 404, 409 and 400 in DomainExceptionFilter.
+// The order endpoints, in the same order as in api.md. POST /orders and the two approvals answer 201 Created,
+// every other action 200 OK with the order. The errors from Core become 404, 409, 400 and 503 in DomainExceptionFilter.
 [ApiController]
 [Route("orders")]
 [Authorize]
@@ -45,6 +45,11 @@ public class OrdersController : ControllerBase
         return Created($"/orders/{orderId}", approval);
     }
 
+    // Both filters are optional: without them, every order (§5, List orders).
+    [HttpGet]
+    public IActionResult GetAll([FromQuery] OrderStatus? status, [FromQuery] Guid? customerId) =>
+        Ok(_service.ListOrders(status, customerId));
+
     [HttpGet("{orderId}")]
     public IActionResult GetById(Guid orderId) => Ok(_service.GetOrder(orderId));
 
@@ -79,19 +84,8 @@ public class OrdersController : ControllerBase
 
     [Authorize(Roles = Roles.Workshop)]
     [HttpPost("{orderId}/communications")]
-    public IActionResult RecordCommunication(Guid orderId, RecordCommunicationRequest request)
-    {
-        var communication = new CommunicationEntry
-        {
-            Channel = request.Channel,
-            Direction = request.Direction,
-            Source = request.Source,
-            Content = request.Content,
-            Outcome = request.Outcome,
-            OccurredAt = request.OccurredAt
-        };
-        return Ok(_service.RecordCommunication(orderId, communication, CurrentEmployee()));
-    }
+    public IActionResult RecordCommunication(Guid orderId, RecordCommunicationRequest request) =>
+        Ok(_service.RecordCommunication(orderId, request.ToEntry(), CurrentEmployee()));
 
     [Authorize(Roles = Roles.Workshop)]
     [HttpPatch("{orderId}/ready-for-pickup")]
@@ -105,12 +99,6 @@ public class OrdersController : ControllerBase
     [Authorize(Roles = Roles.FrontDesk)]
     [HttpPatch("{orderId}/delivered")]
     public IActionResult MarkDelivered(Guid orderId) => Ok(_service.MarkDelivered(orderId, CurrentEmployee()));
-
-    [HttpGet]
-    public IActionResult GetAll([FromQuery] OrderStatus? status, [FromQuery] Guid? customerId)
-    {
-        return Ok(_service.ListOrders(status, customerId));
-    }
 
     // The logged-in employee, from the username in the token. Every action that writes the history sends it to the service.
     private User CurrentEmployee() => _userRepository.GetByUsername(User.Identity!.Name!)!;

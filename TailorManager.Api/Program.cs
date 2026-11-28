@@ -1,9 +1,9 @@
 using System.Text;
+using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Scalar.AspNetCore;
-using System.Text.Json.Serialization;
 using TailorManager.Api;
 using TailorManager.Api.Auth;
 using TailorManager.Core;
@@ -12,7 +12,9 @@ using TailorManager.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddControllers(o => o.Filters.Add<DomainExceptionFilter>()).AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+// The controllers, with the errors from Core as status codes, and the enums as text (api.md).
+builder.Services.AddControllers(o => o.Filters.Add<DomainExceptionFilter>())
+    .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 builder.Services.AddOpenApi(options => options.AddDocumentTransformer<BearerSecuritySchemeTransformer>());
 
 // The database, and the repositories and services that use it.
@@ -31,6 +33,7 @@ builder.Services.AddScoped<IUserRepository, EfUserRepository>();
 builder.Services.AddSingleton<PasswordHasher>();
 builder.Services.AddScoped<AuthService>();
 
+// GET /health asks the database for SELECT 1, and answers 503 when it does not answer.
 builder.Services.AddHealthChecks()
     .AddDbContextCheck<TailorManagerDbContext>(
         customTestQuery: async (db, cancellationToken) =>
@@ -58,12 +61,14 @@ builder.Services.AddAuthorization();
 
 var app = builder.Build();
 
+// In Docker Compose the API migrates the database when it starts (Database__MigrateOnStartup).
 if (app.Configuration.GetValue<bool>("Database:MigrateOnStartup"))
 {
     using var scope = app.Services.CreateScope();
     scope.ServiceProvider.GetRequiredService<TailorManagerDbContext>().Database.Migrate();
 }
 
+// The API document and Scalar, with the Authorize button, only in Development.
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
