@@ -124,13 +124,13 @@ public static class ApiTestData
     }
 
     // The communication in §4: an email from the customer. outcome: "Received", "Sent" or "Failed".
-    public static Task<HttpResponseMessage> RecordCommunicationAsync(this HttpClient client, Guid orderId, string direction = "Incoming", string outcome = "Received") =>
+    public static Task<HttpResponseMessage> RecordCommunicationAsync(this HttpClient client, Guid orderId, string direction = "Incoming", string outcome = "Received", string content = Examples.CommunicationContent) =>
         client.PostAsJsonAsync($"/orders/{orderId}/communications", new
         {
             channel = "Email",
             direction,
             source = direction == "Incoming" ? "Customer" : "Manual",
-            content = Examples.CommunicationContent,
+            content,
             outcome,
             occurredAt = DateTimeOffset.UtcNow
         });
