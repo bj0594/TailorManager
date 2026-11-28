@@ -1,0 +1,27 @@
+using System.Data.Common;
+using TailorManager.Core;
+using TailorManager.Core.Repository;
+
+namespace TailorManager.Tests;
+
+// The error a database gives when it does not answer. NpgsqlException is a DbException too.
+public class BrokenStorageException() : DbException("The storage is unavailable.");
+
+// Repositories whose storage is down: every call throws, like EF when PostgreSQL does not answer (§5, Storage is unavailable).
+public class BrokenCustomerRepository : ICustomerRepository
+{
+    public void Add(Customer customer) => throw new BrokenStorageException();
+    public List<Customer> GetAll() => throw new BrokenStorageException();
+    public Customer? GetById(Guid id) => throw new BrokenStorageException();
+    public void Update(Customer customer) => throw new BrokenStorageException();
+    public IReadOnlyList<Customer> Find(string searchTerm) => throw new BrokenStorageException();
+}
+
+public class BrokenOrderRepository : IOrderRepository
+{
+    public void Add(Order order) => throw new BrokenStorageException();
+    public List<Order> GetAll() => throw new BrokenStorageException();
+    public Order? GetById(Guid id) => throw new BrokenStorageException();
+    public void Update(Order order) => throw new BrokenStorageException();
+    public List<Order> GetAll(OrderStatus? status = null, Guid? customerId = null) => throw new BrokenStorageException();
+}
