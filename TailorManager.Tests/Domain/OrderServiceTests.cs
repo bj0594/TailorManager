@@ -703,4 +703,16 @@ public class OrderServiceTests
             _service.AddOrder(customer.Id, OrderType.Repair, Examples.OtherWorkDescription, Examples.AgreedPrice, otherCustomersOrder.Id, _app.Employee));
         Assert.Equal("The earlier order belongs to another customer.", error.Message);
     }
+
+    [Fact]
+    public void AddOrder_NegativePrice_ThrowsArgumentException()
+    {
+        // Arrange
+        var customer = _app.AddCustomer();
+
+        // Act + Assert
+        var error = Assert.Throws<ArgumentException>(() =>
+            _service.AddOrder(customer.Id, OrderType.NewGarment, Examples.WorkDescription, -1m, null, _app.Employee));
+        Assert.Equal("The price cannot be negative.", error.Message);
+    }
 }
