@@ -988,8 +988,8 @@ No cycle, built on the module page: Register an employee and Log in (Innlogging)
 
 ### (FrontDesk) Inspection fee with a negative amount
 
-- [ ] Core: recording an inspection fee agreement fails when the amount is negative
-- [ ] API: POST /orders/{orderId}/inspection-fee-agreements → 400 Bad Request
+- [x] Core: recording an inspection fee agreement fails when the amount is negative
+- [x] API: POST /orders/{orderId}/inspection-fee-agreements → 400 Bad Request
 
 ### (FrontDesk) Inspection fee without a document reference
 
