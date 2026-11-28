@@ -762,4 +762,15 @@ public class OrderServiceTests
             _service.RecordInspectionFeeAgreement(order.Id, Examples.InspectionFeeAmount, "", _app.Employee));
         Assert.Empty(_service.GetOrder(order.Id).CustomerApprovals);
     }
+
+    [Fact]
+    public void AddWorkNote_EmptyNote_ThrowsArgumentException()
+    {
+        // Arrange
+        var order = _app.AddOrderInProgress();
+
+        // Act + Assert
+        var error = Assert.Throws<ArgumentException>(() => _service.AddWorkNote(order.Id, "", _app.Employee));
+        Assert.Equal("The note is required.", error.Message);
+    }
 }
