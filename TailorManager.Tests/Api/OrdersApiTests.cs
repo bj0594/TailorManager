@@ -1025,4 +1025,17 @@ public class OrdersApiTests : ApiTestBase
         // Assert
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
+
+    [Fact]
+    public async Task GetOrders_StorageUnavailable_ReturnsServiceUnavailable()
+    {
+        // Arrange
+        var client = await _factory.WithBrokenStorage().LogInAsWorkshopAsync();
+
+        // Act
+        var response = await client.GetAsync("/orders");
+
+        // Assert
+        Assert.Equal(HttpStatusCode.ServiceUnavailable, response.StatusCode);
+    }
 }
