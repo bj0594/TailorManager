@@ -20,7 +20,7 @@ From the repository root:
 dotnet run --project TailorManager.Api
 ```
 
-The API runs on the address it shows, like `http://localhost:5250`. Scalar (the API reference with the Authorize button) is at `/scalar/v1`, the OpenAPI document at `/openapi/v1.json`, and `TailorManager.Api/TailorManager.Api.http` has a request for each endpoint.
+The API runs on the address it shows, like `http://localhost:5250`. Scalar (the API reference with the Authorize button) is at `/scalar/v1`, the OpenAPI document at `/openapi/v1.json`, and `TailorManager.Api/TailorManager.Api.http` has a request for each endpoint, in the order of the main flow. Its `@host` is the Docker Compose address: change it to `http://localhost:5250` for `dotnet run`.
 
 ## Run with Docker Compose
 
@@ -67,7 +67,7 @@ dotnet ef migrations add <MigrationName> --project TailorManager.Infrastructure 
 
 1. Register: `POST /auth/register` with `{ "username": "<username>", "password": "<password>", "firstName": "<first name>", "lastName": "<last name>", "role": "FrontDesk" }`. The role is `FrontDesk` or `Workshop`.
 2. Log in: `POST /auth/login` with the same body, and copy `token` from the response.
-3. Send the token with each request: in Swagger, click Authorize and paste it. In the `.http` file, the requests below `# @name login` use `Authorization: Bearer {{login.response.body.$.token}}`.
+3. Send the token with each request: in Scalar, click Authorize and paste it. In the `.http` file, the FrontDesk requests use `Authorization: Bearer {{login.response.body.$.token}}`, and the Workshop requests `{{workshopLogin.response.body.$.token}}`.
 
 Without a valid token, the endpoints that require login answer `401 Unauthorized`.
 

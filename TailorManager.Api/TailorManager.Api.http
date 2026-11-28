@@ -1,3 +1,4 @@
+# Docker Compose. With dotnet run: http://localhost:5250
 @host = http://localhost:8080
 
 ### The API and its dependencies are healthy
@@ -28,3 +29,129 @@ Authorization: Bearer {{login.response.body.$.token}}
 
 ### Who am I without a token: 401
 GET {{host}}/auth/me
+
+### Register a Workshop employee
+POST {{host}}/auth/register
+Content-Type: application/json
+
+{ "username": "ola", "password": "Secret-123", "firstName": "Ola", "lastName": "Nordmann", "role": "Workshop" }
+
+### Log in as Workshop
+# @name workshopLogin
+POST {{host}}/auth/login
+Content-Type: application/json
+
+{ "username": "ola", "password": "Secret-123" }
+
+# The main flow, from a new customer to a delivered order (§5). Send the requests from the top:
+# each one uses the id from a request above it. FrontDesk uses login, Workshop uses workshopLogin.
+
+### FrontDesk: a new customer
+# @name customer
+POST {{host}}/customers
+Authorization: Bearer {{login.response.body.$.token}}
+Content-Type: application/json
+
+{ "name": "Anna Hansen", "phone": "98765432", "email": "anna@example.com", "address": "Storgata 1, 0155 Oslo" }
+
+### FrontDesk: find the customer by phone (without searchTerm: every customer)
+GET {{host}}/customers?searchTerm=98765432
+Authorization: Bearer {{login.response.body.$.token}}
+
+### FrontDesk or Workshop: one customer
+GET {{host}}/customers/{{customer.response.body.$.id}}
+Authorization: Bearer {{workshopLogin.response.body.$.token}}
+
+### FrontDesk: a new order for the customer
+# @name order
+POST {{host}}/orders
+Authorization: Bearer {{login.response.body.$.token}}
+Content-Type: application/json
+
+{ "customerId": "{{customer.response.body.$.id}}", "type": "NewGarment", "workDescription": "Shorten the trousers by 3 cm", "agreedPrice": 450, "relatedOrderId": null }
+
+### FrontDesk: the customer approves the order on a signed form
+POST {{host}}/orders/{{order.response.body.$.id}}/approvals
+Authorization: Bearer {{login.response.body.$.token}}
+Content-Type: application/json
+
+{ "method": "SignedForm", "documentReference": "FORM-1001" }
+
+### FrontDesk: the customer agrees to an inspection fee
+POST {{host}}/orders/{{order.response.body.$.id}}/inspection-fee-agreements
+Authorization: Bearer {{login.response.body.$.token}}
+Content-Type: application/json
+
+{ "amount": 150, "documentReference": "FORM-1002" }
+
+### FrontDesk or Workshop: the orders that are Submitted (status and customerId are both optional)
+GET {{host}}/orders?status=Submitted
+Authorization: Bearer {{workshopLogin.response.body.$.token}}
+
+### FrontDesk or Workshop: the order with its history
+GET {{host}}/orders/{{order.response.body.$.id}}
+Authorization: Bearer {{workshopLogin.response.body.$.token}}
+
+### Workshop: start the work
+PATCH {{host}}/orders/{{order.response.body.$.id}}/start
+Authorization: Bearer {{workshopLogin.response.body.$.token}}
+
+### Workshop: a work note
+POST {{host}}/orders/{{order.response.body.$.id}}/notes
+Authorization: Bearer {{workshopLogin.response.body.$.token}}
+Content-Type: application/json
+
+{ "note": "Hem pinned, ready to sew" }
+
+### Workshop: ask the customer about a change (the order waits for the customer)
+# @name decisionRequest
+POST {{host}}/orders/{{order.response.body.$.id}}/decision-requests
+Authorization: Bearer {{workshopLogin.response.body.$.token}}
+Content-Type: application/json
+
+{ "proposedWorkChange": "Also take in the waist by 2 cm", "proposedPriceAdjustment": 150 }
+
+### Workshop: the customer's written answer
+# @name answer
+POST {{host}}/orders/{{order.response.body.$.id}}/communications
+Authorization: Bearer {{workshopLogin.response.body.$.token}}
+Content-Type: application/json
+
+{ "channel": "Email", "direction": "Incoming", "source": "Customer", "content": "Yes, please take in the waist as well.", "outcome": "Received", "occurredAt": "{{$datetime iso8601}}" }
+
+### Workshop: record the decision from the answer (the price becomes 600)
+POST {{host}}/orders/{{order.response.body.$.id}}/decision-requests/{{decisionRequest.response.body.$.customerDecisionRequests[0].id}}/decision
+Authorization: Bearer {{workshopLogin.response.body.$.token}}
+Content-Type: application/json
+
+{ "communicationId": "{{answer.response.body.$.communications[0].id}}", "approved": true }
+
+### Workshop: a fitting tomorrow
+# @name fitting
+POST {{host}}/orders/{{order.response.body.$.id}}/fittings
+Authorization: Bearer {{workshopLogin.response.body.$.token}}
+Content-Type: application/json
+
+{ "scheduledAt": "{{$datetime iso8601 1 d}}" }
+
+### Workshop: the fitting is done
+PATCH {{host}}/orders/{{order.response.body.$.id}}/fittings/{{fitting.response.body.$.fittings[0].id}}/complete
+Authorization: Bearer {{workshopLogin.response.body.$.token}}
+Content-Type: application/json
+
+{ "outcome": "The length is right" }
+
+### Workshop: ready for pickup
+PATCH {{host}}/orders/{{order.response.body.$.id}}/ready-for-pickup
+Authorization: Bearer {{workshopLogin.response.body.$.token}}
+
+### FrontDesk: the customer pays the balance, and the order is delivered
+POST {{host}}/orders/{{order.response.body.$.id}}/payments
+Authorization: Bearer {{login.response.body.$.token}}
+Content-Type: application/json
+
+{ "amount": 600, "transactionReference": "TX-1001" }
+
+### FrontDesk: deliver an order with nothing left to pay (409 for this one: the payment above delivered it)
+PATCH {{host}}/orders/{{order.response.body.$.id}}/delivered
+Authorization: Bearer {{login.response.body.$.token}}
