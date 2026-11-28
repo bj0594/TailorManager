@@ -553,6 +553,23 @@ public class OrderDetailsPageTests : PageTestContext
         Assert.Empty(_orders.AddedWorkNotes);
     }
 
+    [Fact]
+    public void OrderDetailsPage_FittingInThePast_ShowsTheDateHasPassed()
+    {
+        // Arrange: the API says no, with its message
+        _tokens.Role = Roles.Workshop;
+        var order = TestDtos.NewOrder() with { Status = "InProgress" };
+        _orders.Fail = new HttpRequestException("The date has passed.");
+        var page = RenderOrder(order);
+
+        // Act
+        page.Find("form.fitting input.scheduledat").Change("2020-01-01T10:00");
+        page.Find("form.fitting").Submit();
+
+        // Assert
+        page.WaitForAssertion(() => Assert.Contains("The date has passed.", page.Find(".error").TextContent));
+    }
+
     // The order, and its customer, as the fake clients give them to the page.
     private IRenderedComponent<OrderDetailsPage> RenderOrder(OrderDto order)
     {
