@@ -255,6 +255,10 @@ public class OrderService
     public CustomerApproval RecordInspectionFeeAgreement(Guid id, decimal amount, string documentReference, User employee)
     {
         var order = GetOrder(id);
+        if (amount < 0)
+        {
+            throw new ArgumentException("The inspection fee cannot be negative.");
+        }
         var approval = new CustomerApproval
         {
             Id = Guid.NewGuid(),
