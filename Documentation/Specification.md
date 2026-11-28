@@ -550,6 +550,7 @@ FrontDeskSearchPage      /front-desk                shows: the customers whose n
                                                     states: no match ("No customers found"), error ("Could not load customers")
 FrontDeskOrdersPage      /front-desk/orders         shows: the orders that are ReadyForPickup
                                                     calls: GET /orders?status=ReadyForPickup
+                                                    states: error ("Could not load orders")
 WorkshopOrdersPage       /workshop/orders           shows: the orders, filtered by status
                                                     calls: GET /orders?status=
                                                     states: empty ("No orders yet"), error ("Could not load orders")
@@ -624,6 +625,7 @@ No cycle, built on the module page: Register an employee and Log in (Innlogging)
 ### (FrontDesk) Create an order
 
 - [x] Core: a new order for a garment or a repair is Submitted, with its agreed price and a history entry
+- [x] Core: a new order gets the current time as CreatedAt
 - [x] API: POST /orders → 201 Created
 - [x] Web: the new order form on the search page creates an order for the chosen customer
 - [x] Web client: CreateOrderAsync posts the order to /orders
@@ -725,19 +727,29 @@ No cycle, built on the module page: Register an employee and Log in (Innlogging)
 
 ### (Workshop) List orders
 
-- [ ] Core: orders can be listed, filtered by status and by customer
-- [ ] API: GET /orders?status={status}&customerId={customerId} → 200 OK
-- [ ] Web: the order list filters by status and by customer
-- [ ] Web client: ListOrdersAsync gets /orders with the filters
-- [ ] EF: the filter runs in the database
+- [x] Core: orders can be listed, filtered by status and by customer
+- [x] API: GET /orders?status={status}&customerId={customerId} → 200 OK
+- [x] Web: the order list filters by status and by customer
+- [x] Web client: ListOrdersAsync gets /orders with the filters
+- [x] EF: the filter runs in the database
+
+### (FrontDesk) See the orders ready for pickup
+
+- [x] Web: the Ready for pickup page shows only the orders that are ReadyForPickup
 
 ### (FrontDesk) Find customers
 
-- [ ] Core: searching by name, phone number or email returns only the matching customers
-- [ ] API: GET /customers?searchTerm={searchTerm} → 200 OK
-- [ ] Web: the search shows only the matching customers, each with its orders
-- [ ] Web client: FindCustomersAsync gets /customers?searchTerm={searchTerm}
-- [ ] EF: the search runs in the database
+- [x] Core: searching by name, phone number or email returns only the matching customers
+- [x] Core: without a search term, every customer is returned
+- [x] API: GET /customers?searchTerm={searchTerm} → 200 OK
+- [x] API: GET /customers without searchTerm → 200 OK, with every customer
+- [x] Web: the search shows only the matching customers, each with its orders
+- [x] Web client: FindCustomersAsync gets /customers?searchTerm={searchTerm}
+- [x] EF: the search runs in the database
+
+### (FrontDesk) Only FrontDesk can find customers
+
+- [x] API: GET /customers as Workshop → 403 Forbidden
 
 ### Order history
 
@@ -767,6 +779,7 @@ No cycle, built on the module page: Register an employee and Log in (Innlogging)
 ### (Workshop) Approve a change
 
 - [x] Core: an approved change records the approval, and updates the agreed work and price
+- [x] Core: a change approved by SMS records SMS as the method
 - [x] API: POST /orders/{orderId}/decision-requests/{requestId}/decision → 200 OK
 - [x] Web: approving a change shows the new agreed price
 - [x] Web client: RecordCustomerDecisionAsync posts to /orders/{orderId}/decision-requests/{requestId}/decision
@@ -880,6 +893,7 @@ No cycle, built on the module page: Register an employee and Log in (Innlogging)
 - [x] Web: the pages show "Could not load orders" when the API does not answer
 - [x] Web: the customer search shows "No customers found"
 - [x] Web: the search page shows "Could not load customers" when the API does not answer
+- [x] Web: the new customer form shows the API's message when it says no
 
 ### (Workshop) Work note on an order not in progress
 
@@ -940,6 +954,7 @@ No cycle, built on the module page: Register an employee and Log in (Innlogging)
 
 - [x] Core: a payment with a transaction reference that is already registered fails and changes nothing
 - [x] API: POST /orders/{orderId}/payments → 409 Conflict
+- [x] EF: the check for the transaction reference runs in the database
 
 ### (FrontDesk) Deliver before the order is ready
 
@@ -1013,6 +1028,10 @@ No cycle, built on the module page: Register an employee and Log in (Innlogging)
 - [x] API: POST /orders/{orderId}/fittings → 400 Bad Request
 - [x] Web: the fitting form shows "The date has passed"
 
+### (Workshop) Schedule a fitting without a date
+
+- [x] Web: the fitting form shows "Choose a date and time."
+
 ### (Workshop) Record a message without content
 
 - [x] Core: recording communication fails when the content is empty
@@ -1061,9 +1080,9 @@ No cycle, built on the module page: Register an employee and Log in (Innlogging)
 
 ### Storage is unavailable
 
-- [ ] Core: CustomerService and OrderService let the storage error through (BrokenCustomerRepository and BrokenOrderRepository)
-- [ ] API: GET /customers when the storage is down → 503 Service Unavailable
-- [ ] API: GET /orders when the storage is down → 503 Service Unavailable
+- [x] Core: CustomerService and OrderService let the storage error through (BrokenCustomerRepository and BrokenOrderRepository)
+- [x] API: GET /customers when the storage is down → 503 Service Unavailable
+- [x] API: GET /orders when the storage is down → 503 Service Unavailable
 
 ### Pages require login
 
