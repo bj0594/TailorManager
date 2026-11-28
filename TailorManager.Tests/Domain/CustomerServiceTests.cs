@@ -78,4 +78,18 @@ public class CustomerServiceTests
         // Act + Assert
         Assert.Throws<CustomerNotFoundException>(() => _service.GetCustomer(Guid.NewGuid()));
     }
+
+    [Fact]
+    public void FindCustomers_NoSearchTerm_ReturnsEveryCustomer()
+    {
+        // Arrange
+        _app.AddCustomer();
+        _app.AddCustomer(Examples.OtherCustomerName);
+
+        // Act
+        var result = _service.FindCustomers(null);
+
+        // Assert
+        Assert.Equal(2, result.Count);
+    }
 }

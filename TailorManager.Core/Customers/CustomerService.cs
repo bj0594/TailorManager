@@ -23,7 +23,7 @@ public class CustomerService
     public List<Customer> GetCustomers() => _repository.GetAll();
 
     // The search runs in the repository, so with EF it runs in the database (§5, Find customers).
-    public List<Customer> FindCustomers(string searchTerm) => _repository.Find(searchTerm).ToList();
+    public List<Customer> FindCustomers(string? searchTerm) => _repository.Find(searchTerm!).ToList();
             
     // The message names the field, so the website can show which one is missing.
     private static void Require(string value, string field)
