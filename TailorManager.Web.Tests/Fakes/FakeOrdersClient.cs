@@ -1,3 +1,4 @@
+using System.Net;
 using TailorManager.Web.Api;
 
 namespace TailorManager.Web.Tests;
@@ -28,7 +29,11 @@ public class FakeOrdersClient : IOrdersClient
 
     public Task<List<OrderDto>> GetOrdersAsync() => Task.FromResult(Items);
 
-    public Task<OrderDto> GetOrderAsync(Guid id) => Task.FromResult(Items.Single(i => i.Id == id));
+    // An unknown id gets 404, like GetFromJsonAsync throws when the API says Not Found.
+    public Task<OrderDto> GetOrderAsync(Guid id) =>
+        Items.SingleOrDefault(i => i.Id == id) is { } order
+            ? Task.FromResult(order)
+            : Task.FromException<OrderDto>(new HttpRequestException($"Order {id} was not found.", null, HttpStatusCode.NotFound));
 
     // A new order is Submitted, with the agreed price as the current price and the balance, like the API answers.
     public Task<OrderDto> CreateOrderAsync(Guid customerId, string type, string workDescription, decimal agreedPrice, Guid? relatedOrderId = null)

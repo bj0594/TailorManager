@@ -570,6 +570,16 @@ public class OrderDetailsPageTests : PageTestContext
         page.WaitForAssertion(() => Assert.Contains("The date has passed.", page.Find(".error").TextContent));
     }
 
+    [Fact]
+    public void OrderDetailsPage_UnknownOrder_ShowsOrderNotFound()
+    {
+        // Act: an id the API does not know
+        var page = Render<OrderDetailsPage>(p => p.Add(x => x.Id, Guid.NewGuid()));
+
+        // Assert
+        page.WaitForAssertion(() => Assert.Contains("Order not found", page.Find(".error").TextContent));
+    }
+
     // The order, and its customer, as the fake clients give them to the page.
     private IRenderedComponent<OrderDetailsPage> RenderOrder(OrderDto order)
     {
