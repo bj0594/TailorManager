@@ -1067,7 +1067,7 @@ No cycle, built on the module page: Register an employee and Log in (Innlogging)
 
 ### Pages require login
 
-- [ ] Web: a logged-out user who opens a page is sent to the login page
+- [x] Web: a logged-out user who opens a page is sent to the login page
 
 ### One menu per part
 
