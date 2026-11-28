@@ -1,3 +1,18 @@
 @page "/front-desk/orders"
+@inject IOrdersClient Client
 
 <h1>Ready for pickup</h1>
+
+<ul>
+    @foreach (var item in _items)
+    {
+        <li><a href="orders/@item.Id">@item.WorkDescription (@item.Status)</a></li>
+    }
+</ul>
+
+@code {
+    private List<OrderDto> _items = [];
+
+    protected override async Task OnInitializedAsync() =>
+        _items = await Client.ListOrdersAsync("ReadyForPickup");
+}
