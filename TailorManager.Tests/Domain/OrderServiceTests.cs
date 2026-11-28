@@ -889,4 +889,15 @@ public class OrderServiceTests
         // Act + Assert
         Assert.Throws<OrderNotFoundException>(act);
     }
+
+    [Fact]
+    public void CompleteFitting_UnknownFitting_ThrowsKeyNotFoundException()
+    {
+        // Arrange: an order that waits for a fitting
+        var order = _app.AddOrderInProgress();
+        _service.ScheduleFitting(order.Id, _app.Clock.Now.AddDays(2), _app.Employee);
+
+        // Act + Assert
+        Assert.Throws<KeyNotFoundException>(() => _service.CompleteFitting(order.Id, Guid.NewGuid(), Examples.FittingOutcome, _app.Employee));
+    }
 }
