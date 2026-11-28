@@ -189,4 +189,23 @@ public class FrontDeskSearchPageTests : PageTestContext
         // Assert
         page.WaitForAssertion(() => Assert.Contains("The price cannot be negative.", page.Find(".error").TextContent));
     }
+
+    [Fact]
+    public void FrontDeskSearchPage_OrderWithoutWorkDescription_ShowsTheMessage()
+    {
+        // Arrange
+        _customers.Items.Add(TestDtos.NewCustomer());
+        var page = Render<FrontDeskSearchPage>();
+        page.Find("#search").Change(Examples.CustomerName);
+        page.Find("#search-button").Click();
+
+        // Act: no work description
+        page.WaitForElement(".results button.neworder").Click();
+        page.Find("#agreedPrice").Change(Examples.AgreedPrice.ToString());
+        page.Find("form.order").Submit();
+
+        // Assert
+        page.WaitForAssertion(() => Assert.Contains("The work description is required.", page.Find(".error").TextContent));
+        Assert.Empty(_orders.Items);
+    }
 }
