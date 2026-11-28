@@ -822,4 +822,13 @@ public class OrderServiceTests
         Assert.Empty(found.Payments);
         Assert.Equal(OrderStatus.ReadyForPickup, found.Status);
     }
+
+    [Fact]
+    public void AddOrder_UnknownCustomer_ThrowsCustomerNotFoundException()
+    {
+        // Act + Assert
+        Assert.Throws<CustomerNotFoundException>(() =>
+            _service.AddOrder(Guid.NewGuid(), OrderType.NewGarment, Examples.WorkDescription, Examples.AgreedPrice, null, _app.Employee));
+        Assert.Empty(_service.ListOrders());
+    }
 }
