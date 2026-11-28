@@ -20,6 +20,11 @@ public class OrderService
 
     public Order AddOrder(Guid customerId, OrderType type, string workDescription, decimal agreedPrice, Guid? relatedOrderId, User employee)
     {
+        if (string.IsNullOrWhiteSpace(workDescription))
+        {
+            throw new ArgumentException("The work description is required.");
+        }
+
         // Zero is allowed: an order can be free of charge (§4, Calculated values).
         if (agreedPrice < 0)
         {
