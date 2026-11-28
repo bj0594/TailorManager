@@ -132,4 +132,17 @@ public class CustomersApiTests : ApiTestBase
         var body = await response.Content.ReadFromJsonAsync<List<CustomerResponse>>();
         Assert.Equal(2, body!.Count);
     }
+
+    [Fact]
+    public async Task GetCustomers_NotFrontDesk_ReturnsForbidden()
+    {
+        // Arrange: the search is for the front desk only (api.md)
+        var user = await _factory.LogInAsWorkshopAsync();
+
+        // Act
+        var response = await user.GetAsync("/customers");
+
+        // Assert
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+    }
 }
