@@ -357,18 +357,18 @@ flowchart LR
     login -- "logged in as Workshop" --> wsmenu{{Workshop menu}}
     register["/register<br/>RegisterPage"] -- "registered" --> login
     fdmenu --> search["/front-desk<br/>FrontDeskSearchPage"]
-    search -- "New customer" --> search
-    search -- "New order for a customer" --> order["/orders/{id}<br/>OrderDetailsPage"]
-    search -- "clicks an order" --> order
+    search -- "New customer, or new order for a customer" --> search
+    search -- "clicks an order under a customer" --> order["/orders/{id}<br/>OrderDetailsPage"]
     fdmenu --> ready["/front-desk/orders<br/>FrontDeskOrdersPage (ReadyForPickup)"]
     ready -- "clicks an order" --> order
     wsmenu --> wsorders["/workshop/orders<br/>WorkshopOrdersPage"]
     wsorders -- "clicks an order" --> order
-    order -- "Back" --> search
     search -- "nothing matches" --> nomatch[/Shows: No customers found/]
     search -- "the API fails" --> error[/Shows: Could not load customers/]
     wsorders -- "the list is empty" --> empty[/Shows: No orders yet/]
-    order -- "no token (401)" --> login
+    wsorders -- "the API fails" --> loaderror[/Shows: Could not load orders/]
+    ready -- "the API fails" --> loaderror
+    order -- "not logged in (every page but Home, login and register)" --> login
 ```
 
 ## 4 Interface
