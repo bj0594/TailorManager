@@ -105,6 +105,12 @@ else if (_searched && _results.Count == 0)
 
     private async Task CreateOrder()
     {
+        // Checked here too, because an empty field gets the API's validation answer, not this message.
+        if (string.IsNullOrWhiteSpace(_newWorkDescription))
+        {
+            _error = "The work description is required.";
+            return;
+        }
         Guid? relatedOrderId = _newRelatedOrderId == "" ? null : Guid.Parse(_newRelatedOrderId);
         _error = null;
         try
