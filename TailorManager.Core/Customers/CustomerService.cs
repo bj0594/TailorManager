@@ -20,8 +20,6 @@ public class CustomerService
         return customer;
     }
 
-    public List<Customer> GetCustomers() => _repository.GetAll();
-
     // The search runs in the repository, so with EF it runs in the database (§5, Find customers).
     // Without a search term, the list has every customer (GET /customers).
     public List<Customer> FindCustomers(string? searchTerm) =>
