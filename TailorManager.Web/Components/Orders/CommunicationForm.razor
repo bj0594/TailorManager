@@ -1,0 +1,44 @@
+@inject IOrdersClient Client
+
+@* Records an email or SMS to or from the customer. The customer's written answer to a decision request is recorded here first. *@
+<form class="communication" @onsubmit="RecordCommunication">
+    <select class="channel" @bind="_channel">
+        <option value="Email">Email</option>
+        <option value="SMS">SMS</option>
+    </select>
+    <select class="direction" @bind="_direction">
+        <option value="Incoming">From the customer</option>
+        <option value="Outgoing">To the customer</option>
+    </select>
+    <select class="messageoutcome" @bind="_outcome">
+        <option value="">Received or sent</option>
+        <option value="Failed">Failed</option>
+    </select>
+    <input class="content" @bind="_content" placeholder="Message" />
+    <button type="submit">Record</button>
+</form>
+
+@code {
+    [Parameter, EditorRequired] public OrderDto Order { get; set; } = default!;
+
+    // The page's Run: sends the action, reads the order again, and shows the API's message when it says no.
+    [Parameter, EditorRequired] public Func<Func<Task>, Task<bool>> Run { get; set; } = default!;
+
+    private string _channel = "Email";
+    private string _direction = "Incoming";
+    private string _outcome = "";
+    private string _content = "";
+
+    // A message from the customer is Received, and one to the customer is Sent, unless the employee chooses Failed.
+    private async Task RecordCommunication()
+    {
+        var incoming = _direction == "Incoming";
+        var outcome = _outcome == "" ? (incoming ? "Received" : "Sent") : _outcome;
+        var communication = new CommunicationInput(_channel, _direction, incoming ? "Customer" : "Manual", _content, outcome, DateTimeOffset.Now);
+        if (await Run(() => Client.RecordCommunicationAsync(Order.Id, communication)))
+        {
+            _content = "";
+            _outcome = "";
+        }
+    }
+}

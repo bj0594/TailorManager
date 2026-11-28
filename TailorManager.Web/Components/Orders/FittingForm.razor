@@ -1,0 +1,35 @@
+@using System.Globalization
+@inject IOrdersClient Client
+
+@* The field uses value and @onchange, not @bind: @bind on a datetime-local field needs a DateTime, not a string. *@
+<form class="fitting" @onsubmit="ScheduleFitting">
+    <input class="scheduledat" type="datetime-local" value="@_scheduledAt" @onchange="@(e => _scheduledAt = e.Value?.ToString() ?? string.Empty)" />
+    <button type="submit">Schedule fitting</button>
+</form>
+
+@code {
+    [Parameter, EditorRequired] public OrderDto Order { get; set; } = default!;
+
+    // The page's Run: sends the action, reads the order again, and shows the API's message when it says no.
+    [Parameter, EditorRequired] public Func<Func<Task>, Task<bool>> Run { get; set; } = default!;
+
+    // Shows a message on the page without calling the API.
+    [Parameter, EditorRequired] public Action<string> ShowError { get; set; } = default!;
+
+    // The date and time from the field, like "2026-11-26T10:00", in the browser's time zone.
+    private string _scheduledAt = "";
+
+    // An empty field cannot be read as a date, so the form checks it first.
+    private async Task ScheduleFitting()
+    {
+        if (!DateTimeOffset.TryParse(_scheduledAt, CultureInfo.InvariantCulture, out var scheduledAt))
+        {
+            ShowError("Choose a date and time.");
+            return;
+        }
+        if (await Run(() => Client.ScheduleFittingAsync(Order.Id, scheduledAt)))
+        {
+            _scheduledAt = "";
+        }
+    }
+}

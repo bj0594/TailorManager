@@ -1,0 +1,30 @@
+@inject IOrdersClient Client
+
+@* Registers the customer's payment. The amount starts as the outstanding balance, which is the only amount the API accepts. *@
+<form class="payment" @onsubmit="RegisterPayment">
+    <input class="amount" @bind="_amount" />
+    <input class="reference" @bind="_reference" placeholder="Transaction reference" />
+    <button type="submit">Register payment</button>
+</form>
+
+@code {
+    [Parameter, EditorRequired] public OrderDto Order { get; set; } = default!;
+
+    // The page's Run: sends the action, reads the order again, and shows the API's message when it says no.
+    [Parameter, EditorRequired] public Func<Func<Task>, Task<bool>> Run { get; set; } = default!;
+
+    private decimal _amount;
+    private string _reference = "";
+
+    protected override void OnInitialized() => _amount = Order.OutstandingBalance;
+
+    // After the payment, nothing is left to pay.
+    private async Task RegisterPayment()
+    {
+        if (await Run(() => Client.RegisterPaymentAsync(Order.Id, _amount, _reference)))
+        {
+            _amount = 0;
+            _reference = "";
+        }
+    }
+}

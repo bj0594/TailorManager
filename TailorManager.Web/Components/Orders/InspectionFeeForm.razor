@@ -1,0 +1,27 @@
+@inject IOrdersClient Client
+
+@* The written agreement to a possible inspection fee, signed at intake. *@
+<form class="inspectionfee" @onsubmit="RecordInspectionFeeAgreement">
+    <input class="feeamount" type="number" @bind="_amount" />
+    <input class="feedocument" @bind="_documentReference" placeholder="Signed form, like FORM-1002" />
+    <button type="submit">Record the inspection fee</button>
+</form>
+
+@code {
+    [Parameter, EditorRequired] public OrderDto Order { get; set; } = default!;
+
+    // The page's Run: sends the action, reads the order again, and shows the API's message when it says no.
+    [Parameter, EditorRequired] public Func<Func<Task>, Task<bool>> Run { get; set; } = default!;
+
+    private decimal _amount;
+    private string _documentReference = "";
+
+    private async Task RecordInspectionFeeAgreement()
+    {
+        if (await Run(() => Client.RecordInspectionFeeAgreementAsync(Order.Id, _amount, _documentReference)))
+        {
+            _amount = 0;
+            _documentReference = "";
+        }
+    }
+}

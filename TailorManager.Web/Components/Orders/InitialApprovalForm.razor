@@ -1,0 +1,24 @@
+@inject IOrdersClient Client
+
+@* The intake form the customer signed at the counter. *@
+<form class="initialapproval" @onsubmit="RecordInitialApproval">
+    <input class="documentreference" @bind="_documentReference" placeholder="Signed form, like FORM-1001" />
+    <button type="submit">Record the signed form</button>
+</form>
+
+@code {
+    [Parameter, EditorRequired] public OrderDto Order { get; set; } = default!;
+
+    // The page's Run: sends the action, reads the order again, and shows the API's message when it says no.
+    [Parameter, EditorRequired] public Func<Func<Task>, Task<bool>> Run { get; set; } = default!;
+
+    private string _documentReference = "";
+
+    private async Task RecordInitialApproval()
+    {
+        if (await Run(() => Client.RecordInitialApprovalAsync(Order.Id, "SignedForm", _documentReference)))
+        {
+            _documentReference = "";
+        }
+    }
+}

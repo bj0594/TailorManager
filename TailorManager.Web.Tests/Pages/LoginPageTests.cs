@@ -2,7 +2,7 @@ using Bunit;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
 using TailorManager.Web.Api;
-using TailorManager.Web.Components.Pages;
+using TailorManager.Web.Components.Pages.Auth;
 
 namespace TailorManager.Web.Tests;
 

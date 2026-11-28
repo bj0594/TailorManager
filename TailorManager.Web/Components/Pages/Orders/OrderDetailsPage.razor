@@ -1,0 +1,115 @@
+@page "/orders/{Id:guid}"
+@inject IOrdersClient Client
+@inject ICustomersClient Customers
+@inject TokenStore Tokens
+
+@* One order. The lists and the forms are components in Components/Orders: each form gets Run, so it sends
+   through the page, and the page reads the order again and shows the error. The buttons are here. *@
+@if (_notFound)
+{
+    <p class="error">Order not found</p>
+}
+else if (_item is null)
+{
+    <p>Loading…</p>
+}
+else
+{
+    <h1>@_item.WorkDescription</h1>
+
+    <p class="status">Status: @_item.Status</p>
+    <p class="customer">@_customer?.Name, @_customer?.Phone</p>
+
+    <p class="current-price">Agreed price: @_item.CurrentAgreedPrice</p>
+    <p class="outstanding-balance">Outstanding balance: @_item.OutstandingBalance</p>
+
+    <ApprovalList Order="_item" />
+    <DecisionRequestList Order="_item" Run="Run" />
+    <FittingList Order="_item" Run="Run" />
+    <CommunicationList Order="_item" />
+    <HistoryList Order="_item" />
+
+    @if (_error is not null)
+    {
+        <p class="error">@_error</p>
+    }
+
+    @if (Tokens.Role == Roles.Workshop)
+    {
+        <button class="start" @onclick="StartWork">Start</button>
+        <WorkNoteForm Order="_item" Run="Run" ShowError="ShowError" />
+        <button class="readyforpickup" @onclick="MarkReadyForPickup">Ready for pickup</button>
+        <DecisionRequestForm Order="_item" Run="Run" />
+        <FittingForm Order="_item" Run="Run" ShowError="ShowError" />
+        <CommunicationForm Order="_item" Run="Run" />
+    }
+
+    @if (Tokens.Role == Roles.FrontDesk)
+    {
+        <PaymentForm Order="_item" Run="Run" />
+        <button class="deliver" @onclick="MarkDelivered">Deliver</button>
+        <InitialApprovalForm Order="_item" Run="Run" />
+        <InspectionFeeForm Order="_item" Run="Run" />
+    }
+}
+
+@code {
+    [Parameter] public Guid Id { get; set; }
+
+    private OrderDto? _item;
+    private CustomerDto? _customer;
+    private string? _error;
+
+    // True when the API answers 404 for the id in the address.
+    private bool _notFound;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        try
+        {
+            _item = await Client.GetOrderAsync(Id);
+        }
+        catch (HttpRequestException e) when (e.StatusCode == System.Net.HttpStatusCode.NotFound)
+        {
+            _notFound = true;
+            return;
+        }
+        _customer = await Customers.GetCustomerAsync(_item.CustomerId);
+    }
+
+    private Task StartWork() => Run(() => Client.StartWorkAsync(Id));
+
+    private Task MarkReadyForPickup() => Run(() => Client.MarkReadyForPickupAsync(Id));
+
+    private Task MarkDelivered() => Run(() => Client.MarkDeliveredAsync(Id));
+
+    // Every action on the order: send it, and read the order again so the page shows the new status.
+    // When the API says no (like 409), the page shows its message instead.
+    // StateHasChanged, because a form that calls Run is its own component: without it, only the form would render again.
+    private async Task<bool> Run(Func<Task> action)
+    {
+        _error = null;
+        try
+        {
+            await action();
+            _item = await Client.GetOrderAsync(Id);
+            return true;
+        }
+        catch (HttpRequestException ex)
+        {
+            _error = ex.Message;
+            return false;
+        }
+        finally
+        {
+            StateHasChanged();
+        }
+    }
+
+    // A message from a form that checks a field before it calls the API, like an empty note.
+    private void ShowError(string message)
+    {
+        _error = message;
+        StateHasChanged();
+    }
+}

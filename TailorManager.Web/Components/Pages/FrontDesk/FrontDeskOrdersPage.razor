@@ -9,12 +9,7 @@
     <p class="error">@_error</p>
 }
 
-<ul>
-    @foreach (var item in _items)
-    {
-        <li><a href="orders/@item.Id">@item.WorkDescription (@item.Status)</a></li>
-    }
-</ul>
+<OrderList Orders="_items" />
 
 @code {
     private List<OrderDto> _items = [];

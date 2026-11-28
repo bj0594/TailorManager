@@ -1,0 +1,27 @@
+@inject IOrdersClient Client
+
+@* Asks the customer about a change to the work, with an optional change to the price. *@
+<form class="decisionrequest" @onsubmit="RequestCustomerDecision">
+    <input class="workchange" @bind="_workChange" placeholder="Proposed change" />
+    <input class="priceadjustment" type="number" @bind="_priceAdjustment" placeholder="Price adjustment" />
+    <button type="submit">Ask the customer</button>
+</form>
+
+@code {
+    [Parameter, EditorRequired] public OrderDto Order { get; set; } = default!;
+
+    // The page's Run: sends the action, reads the order again, and shows the API's message when it says no.
+    [Parameter, EditorRequired] public Func<Func<Task>, Task<bool>> Run { get; set; } = default!;
+
+    private string _workChange = "";
+    private decimal? _priceAdjustment;
+
+    private async Task RequestCustomerDecision()
+    {
+        if (await Run(() => Client.RequestCustomerDecisionAsync(Order.Id, _workChange, _priceAdjustment)))
+        {
+            _workChange = "";
+            _priceAdjustment = null;
+        }
+    }
+}

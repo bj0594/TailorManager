@@ -1,0 +1,11 @@
+@* A list of orders, each with a link to its page. Used by WorkshopOrdersPage and FrontDeskOrdersPage. *@
+<ul>
+    @foreach (var order in Orders)
+    {
+        <li><a href="orders/@order.Id">@order.WorkDescription (@order.Status)</a></li>
+    }
+</ul>
+
+@code {
+    [Parameter, EditorRequired] public List<OrderDto> Orders { get; set; } = [];
+}

@@ -1,0 +1,32 @@
+@inject IOrdersClient Client
+
+<form class="note" @onsubmit="AddWorkNote">
+    <input @bind="_note" />
+    <button type="submit">Add</button>
+</form>
+
+@code {
+    [Parameter, EditorRequired] public OrderDto Order { get; set; } = default!;
+
+    // The page's Run: sends the action, reads the order again, and shows the API's message when it says no.
+    [Parameter, EditorRequired] public Func<Func<Task>, Task<bool>> Run { get; set; } = default!;
+
+    // Shows a message on the page without calling the API.
+    [Parameter, EditorRequired] public Action<string> ShowError { get; set; } = default!;
+
+    private string _note = "";
+
+    // An empty note gets the API's validation answer, not a message, so the form checks it first.
+    private async Task AddWorkNote()
+    {
+        if (string.IsNullOrWhiteSpace(_note))
+        {
+            ShowError("The note is required.");
+            return;
+        }
+        if (await Run(() => Client.AddWorkNoteAsync(Order.Id, _note)))
+        {
+            _note = "";
+        }
+    }
+}

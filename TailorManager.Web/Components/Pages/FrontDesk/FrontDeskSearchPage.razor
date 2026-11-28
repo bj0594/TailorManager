@@ -1,17 +1,12 @@
 @page "/front-desk"
-@using TailorManager.Web.Api
 @inject ICustomersClient Client
 @inject IOrdersClient Orders
 
+@* Find a customer with their orders, add a customer, and create an order for one (§5, Find customers).
+   The forms are components: NewCustomerForm in Components/Customers, NewOrderForm in Components/Orders. *@
 <h1>Customers</h1>
 
-<form @onsubmit="Add">
-    <input id="name" @bind="_newName" placeholder="Name" />
-    <input id="phone" @bind="_newPhone" placeholder="Phone" />
-    <input id="email" @bind="_newEmail" placeholder="Email" />
-    <input id="address" @bind="_newAddress" placeholder="Address" />
-    <button type="submit">Add</button>
-</form>
+<NewCustomerForm OnAdded="AddToResults" OnError="ShowError" />
 
 <input id="search" @bind="_search" placeholder="Search by name, phone or email" />
 <button id="search-button" @onclick="Search">Search</button>
@@ -32,7 +27,7 @@ else if (_searched && _results.Count == 0)
             @customer.Name, @customer.Phone
             <button class="neworder" @onclick="() => ChooseCustomer(customer)">New order</button>
             <div class="orders">
-                @foreach (var order in _ordersByCustomer.GetValueOrDefault(customer.Id) ?? [])
+                @foreach (var order in OrdersOf(customer))
                 {
                     <a href="orders/@order.Id">@order.WorkDescription (@order.Status)</a>
                 }
@@ -44,57 +39,15 @@ else if (_searched && _results.Count == 0)
 @* The order form comes after the customer form, so "form" in the tests is still the customer form. *@
 @if (_orderCustomer is not null)
 {
-    <h2>New order for @_orderCustomer.Name</h2>
-    <form class="order" @onsubmit="CreateOrder">
-        <select id="type" @bind="_newType">
-            <option value="NewGarment">New garment</option>
-            <option value="Repair">Repair</option>
-        </select>
-        <input id="workDescription" @bind="_newWorkDescription" placeholder="Work description" />
-        <input id="agreedPrice" type="number" @bind="_newAgreedPrice" />
-        <select id="relatedOrder" @bind="_newRelatedOrderId">
-            <option value="">No earlier order</option>
-            @foreach (var earlier in _customerOrders)
-            {
-                <option value="@earlier.Id">@earlier.WorkDescription (@earlier.Status)</option>
-            }
-        </select>
-        <button type="submit">Create order</button>
-    </form>
+    <NewOrderForm Customer="_orderCustomer" EarlierOrders="OrdersOf(_orderCustomer)" OnCreated="CloseOrderForm" OnError="ShowError" />
 }
 
 @code {
-    // The customers to show. A new customer is added here; the search fills it in "Find customers".
+    // The customers to show. The search fills it, and a new customer is added to it.
     private readonly List<CustomerDto> _results = [];
 
-    private string _newName = "";
-    private string _newPhone = "";
-    private string _newEmail = "";
-    private string _newAddress = "";
-
-    // Checks the four fields before the API does, and names the first one that is empty, like Core does.
-    private async Task Add()
-    {
-        var missing = new[] { ("name", _newName), ("phone", _newPhone), ("email", _newEmail), ("address", _newAddress) }
-            .FirstOrDefault(f => string.IsNullOrWhiteSpace(f.Item2)).Item1;
-        if (missing is not null)
-        {
-            _error = $"The {missing} is required.";
-            return;
-        }
-        _error = null;
-        try
-        {
-            _results.Add(await Client.AddCustomerAsync(_newName, _newPhone, _newEmail, _newAddress));
-        }
-        catch (HttpRequestException e)
-        {
-            // The API's message: the fields stay filled in, so the employee can try again.
-            _error = e.Message;
-            return;
-        }
-        _newName = _newPhone = _newEmail = _newAddress = "";
-    }
+    // Each customer's orders, shown under the customer and in the order form (GET /orders?customerId=).
+    private readonly Dictionary<Guid, List<OrderDto>> _ordersByCustomer = new();
 
     private string _search = "";
 
@@ -104,50 +57,8 @@ else if (_searched && _results.Count == 0)
 
     // The customer the new order is for, chosen with the button in the results.
     private CustomerDto? _orderCustomer;
-    private string _newType = "NewGarment";
-    private string _newWorkDescription = "";
-    private decimal _newAgreedPrice;
 
-    // The customer's earlier orders, so a repair or a reclamation can be linked to one of them.
-    private List<OrderDto> _customerOrders = [];
-    private string _newRelatedOrderId = "";
-
-    private async Task ChooseCustomer(CustomerDto customer)
-    {
-        _orderCustomer = customer;
-        _customerOrders = await Orders.ListOrdersAsync(customerId: customer.Id);
-    }
-
-    private async Task CreateOrder()
-    {
-        // Checked here too, because an empty field gets the API's validation answer, not this message.
-        if (string.IsNullOrWhiteSpace(_newWorkDescription))
-        {
-            _error = "The work description is required.";
-            return;
-        }
-        Guid? relatedOrderId = _newRelatedOrderId == "" ? null : Guid.Parse(_newRelatedOrderId);
-        _error = null;
-        try
-        {
-            await Orders.CreateOrderAsync(_orderCustomer!.Id, _newType, _newWorkDescription, _newAgreedPrice, relatedOrderId);
-        }
-        catch (HttpRequestException e)
-        {
-            // The API's message, like "The earlier order belongs to another customer.": the form stays open.
-            _error = e.Message;
-            return;
-        }
-        _orderCustomer = null;
-        _newRelatedOrderId = "";
-        _newType = "NewGarment";
-        _newWorkDescription = "";
-        _newAgreedPrice = 0;
-    }
-
-    // Each customer's orders, shown under the customer in the results (GET /orders?customerId=).
-    private readonly Dictionary<Guid, List<OrderDto>> _ordersByCustomer = new();
-
+    // An API that does not answer gives HttpRequestException: the page says so instead of crashing.
     private async Task Search()
     {
         _results.Clear();
@@ -167,4 +78,29 @@ else if (_searched && _results.Count == 0)
         }
         _searched = true;
     }
+
+    // A new customer has no orders yet.
+    private void AddToResults(CustomerDto customer)
+    {
+        _error = null;
+        _results.Add(customer);
+        _ordersByCustomer[customer.Id] = [];
+    }
+
+    // Reads the customer's orders again, so the form can link to the newest one.
+    private async Task ChooseCustomer(CustomerDto customer)
+    {
+        _ordersByCustomer[customer.Id] = await Orders.ListOrdersAsync(customerId: customer.Id);
+        _orderCustomer = customer;
+    }
+
+    private void CloseOrderForm()
+    {
+        _error = null;
+        _orderCustomer = null;
+    }
+
+    private void ShowError(string message) => _error = message;
+
+    private List<OrderDto> OrdersOf(CustomerDto customer) => _ordersByCustomer.GetValueOrDefault(customer.Id) ?? [];
 }

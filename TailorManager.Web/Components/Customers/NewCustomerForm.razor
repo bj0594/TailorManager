@@ -1,0 +1,48 @@
+@inject ICustomersClient Client
+
+@* A new customer, with the four fields in §4. The page shows the error, and the new customer in the results. *@
+<form @onsubmit="Add">
+    <input id="name" @bind="_name" placeholder="Name" />
+    <input id="phone" @bind="_phone" placeholder="Phone" />
+    <input id="email" @bind="_email" placeholder="Email" />
+    <input id="address" @bind="_address" placeholder="Address" />
+    <button type="submit">Add</button>
+</form>
+
+@code {
+    [Parameter, EditorRequired] public EventCallback<CustomerDto> OnAdded { get; set; }
+
+    // The message to show on the page, from the form or from the API.
+    [Parameter, EditorRequired] public EventCallback<string> OnError { get; set; }
+
+    private string _name = "";
+    private string _phone = "";
+    private string _email = "";
+    private string _address = "";
+
+    // Checks the four fields before the API does, and names the first one that is empty, like Core does.
+    private async Task Add()
+    {
+        var missing = new[] { ("name", _name), ("phone", _phone), ("email", _email), ("address", _address) }
+            .FirstOrDefault(f => string.IsNullOrWhiteSpace(f.Item2)).Item1;
+        if (missing is not null)
+        {
+            await OnError.InvokeAsync($"The {missing} is required.");
+            return;
+        }
+
+        CustomerDto customer;
+        try
+        {
+            customer = await Client.AddCustomerAsync(_name, _phone, _email, _address);
+        }
+        catch (HttpRequestException e)
+        {
+            // The API's message: the fields stay filled in, so the employee can try again.
+            await OnError.InvokeAsync(e.Message);
+            return;
+        }
+        _name = _phone = _email = _address = "";
+        await OnAdded.InvokeAsync(customer);
+    }
+}

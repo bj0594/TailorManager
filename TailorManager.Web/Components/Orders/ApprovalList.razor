@@ -1,0 +1,12 @@
+@* The customer's written agreements on the order: the signed form, the inspection fee and approved changes. *@
+<h2>Approvals</h2>
+<ul class="approvals">
+    @foreach (var approval in Order.CustomerApprovals ?? [])
+    {
+        <li>@approval.Scope, @approval.Method @approval.DocumentReference (@approval.ApprovedAmount)</li>
+    }
+</ul>
+
+@code {
+    [Parameter, EditorRequired] public OrderDto Order { get; set; } = default!;
+}
