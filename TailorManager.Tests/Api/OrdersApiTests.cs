@@ -776,4 +776,19 @@ public class OrdersApiTests : ApiTestBase
         // Assert
         Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
     }
+
+    [Fact]
+    public async Task PostOrders_NegativePrice_ReturnsBadRequest()
+    {
+        // Arrange
+        var frontDesk = await _factory.LogInAsFrontDeskAsync();
+        var customer = await frontDesk.CreateCustomerAsync();
+
+        // Act
+        var response = await frontDesk.PostOrderAsync(customer.Id, agreedPrice: -1m);
+
+        // Assert
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal("The price cannot be negative.", (await response.Content.ReadAsStringAsync()).Trim('"'));
+    }
 }
