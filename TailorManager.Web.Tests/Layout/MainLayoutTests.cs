@@ -1,4 +1,5 @@
 using Bunit;
+using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
 using TailorManager.Web.Api;
 using TailorManager.Web.Components.Layout;
@@ -47,5 +48,19 @@ public class MainLayoutTests : PageTestContext
 
         // Assert
         Assert.Empty(layout.FindAll("nav a"));
+    }
+
+    [Fact]
+    public void MainLayout_LoggedOutOnAPage_GoesToLogin()
+    {
+        // Arrange: nobody is logged in, and the address is the workshop's order list
+        var navigation = Services.GetRequiredService<NavigationManager>();
+        navigation.NavigateTo("/workshop/orders");
+
+        // Act
+        Render<MainLayout>(p => p.Add(l => l.Body, "<p>page</p>"));
+
+        // Assert
+        Assert.EndsWith("/login", navigation.Uri);
     }
 }
