@@ -1,5 +1,6 @@
 @inherits LayoutComponentBase
 @inject TokenStore Tokens
+@inject NavigationManager Navigation
 
 <PageTitle>Tailor Manager</PageTitle>
 
@@ -23,3 +24,18 @@
     <a href="." class="reload">Reload</a>
     <span class="dismiss">🗙</span>
 </div>
+
+@code {
+    // The pages anyone can open: the start page, login and register. Every other page needs a login (§5, Pages require login).
+    private static readonly string[] OpenPages = ["", "login", "register"];
+
+    // Runs for every page, because the layout gets a new Body each time the address changes.
+    protected override void OnParametersSet()
+    {
+        var page = Navigation.ToBaseRelativePath(Navigation.Uri).Split('?', '#')[0].TrimEnd('/');
+        if (!Tokens.IsLoggedIn && !OpenPages.Contains(page))
+        {
+            Navigation.NavigateTo("/login");
+        }
+    }
+}
