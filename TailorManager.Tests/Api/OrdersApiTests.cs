@@ -963,4 +963,36 @@ public class OrdersApiTests : ApiTestBase
         // Assert
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
+
+    // Each endpoint under /orders/{orderId}, with a body that passes the validation, so only the unknown id is wrong.
+    [Theory]
+    [InlineData(Roles.Workshop, "GET", "", null)]
+    [InlineData(Roles.Workshop, "PATCH", "/start", null)]
+    [InlineData(Roles.Workshop, "POST", "/notes", """{ "note": "Hem pinned, ready to sew" }""")]
+    [InlineData(Roles.Workshop, "PATCH", "/ready-for-pickup", null)]
+    [InlineData(Roles.Workshop, "POST", "/decision-requests", """{ "proposedWorkChange": "Also take in the waist by 2 cm", "proposedPriceAdjustment": 150 }""")]
+    [InlineData(Roles.Workshop, "POST", "/decision-requests/5f8d2c1e-3a4b-4c6d-8e9f-0a1b2c3d4e5f/decision", """{ "communicationId": "5f8d2c1e-3a4b-4c6d-8e9f-0a1b2c3d4e5f", "approved": true }""")]
+    [InlineData(Roles.Workshop, "POST", "/fittings", """{ "scheduledAt": "2099-01-03T10:00:00+00:00" }""")]
+    [InlineData(Roles.Workshop, "PATCH", "/fittings/5f8d2c1e-3a4b-4c6d-8e9f-0a1b2c3d4e5f/complete", """{ "outcome": "The length is right" }""")]
+    [InlineData(Roles.Workshop, "POST", "/communications", """{ "channel": "Email", "direction": "Incoming", "source": "Customer", "content": "Yes, please take in the waist as well.", "outcome": "Received", "occurredAt": "2026-01-02T14:00:00+00:00" }""")]
+    [InlineData(Roles.FrontDesk, "POST", "/approvals", """{ "method": "SignedForm", "documentReference": "FORM-1001" }""")]
+    [InlineData(Roles.FrontDesk, "POST", "/inspection-fee-agreements", """{ "amount": 150, "documentReference": "FORM-1002" }""")]
+    [InlineData(Roles.FrontDesk, "POST", "/payments", """{ "amount": 450, "transactionReference": "TX-1001" }""")]
+    [InlineData(Roles.FrontDesk, "PATCH", "/delivered", null)]
+    public async Task OrderEndpoints_UnknownOrder_ReturnNotFound(string role, string method, string action, string? body)
+    {
+        // Arrange
+        var client = await _factory.LogInAsAsync(role);
+        var request = new HttpRequestMessage(new HttpMethod(method), $"/orders/{Guid.NewGuid()}{action}");
+        if (body is not null)
+        {
+            request.Content = new StringContent(body, System.Text.Encoding.UTF8, "application/json");
+        }
+
+        // Act
+        var response = await client.SendAsync(request);
+
+        // Assert
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
 }
