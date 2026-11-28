@@ -1046,8 +1046,8 @@ No cycle, built on the module page: Register an employee and Log in (Innlogging)
 
 ### (Workshop) Act on an unknown order
 
-- [ ] Core: every order action with an unknown order id fails with OrderNotFoundException (one test per method, as a Theory)
-- [ ] API: every endpoint under /orders/{orderId} → 404 Not Found
+- [x] Core: every order action with an unknown order id fails with OrderNotFoundException (one test per method, as a Theory)
+- [x] API: every endpoint under /orders/{orderId} → 404 Not Found
 
 ### (Workshop) Complete an unknown fitting
 
