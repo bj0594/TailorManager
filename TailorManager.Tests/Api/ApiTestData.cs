@@ -91,8 +91,8 @@ public static class ApiTestData
     public static Task<HttpResponseMessage> RegisterPaymentAsync(this HttpClient client, Guid orderId, decimal amount = Examples.PaymentAmount) =>
         client.PostAsJsonAsync($"/orders/{orderId}/payments", NewPaymentRequest(amount));
 
-    public static Task<HttpResponseMessage> RequestCustomerDecisionAsync(this HttpClient client, Guid orderId, decimal? proposedPriceAdjustment = Examples.ProposedPriceAdjustment) =>
-        client.PostAsJsonAsync($"/orders/{orderId}/decision-requests", new { proposedWorkChange = Examples.ProposedWorkChange, proposedPriceAdjustment });
+    public static Task<HttpResponseMessage> RequestCustomerDecisionAsync(this HttpClient client, Guid orderId, decimal? proposedPriceAdjustment = Examples.ProposedPriceAdjustment, string proposedWorkChange = Examples.ProposedWorkChange) =>
+        client.PostAsJsonAsync($"/orders/{orderId}/decision-requests", new { proposedWorkChange, proposedPriceAdjustment });
 
     // Records the customer's written answer first (an incoming email), and sends its id with the decision.
     public static async Task<HttpResponseMessage> RecordCustomerDecisionAsync(this HttpClient client, Guid orderId, Guid requestId, bool approved = true)
