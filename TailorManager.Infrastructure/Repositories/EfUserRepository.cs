@@ -3,14 +3,12 @@ using TailorManager.Core.Repository;
 
 namespace TailorManager.Infrastructure;
 
+// The users in PostgreSQL. The username is unique (an index in TailorManagerDbContext).
 public class EfUserRepository : IUserRepository
 {
     private readonly TailorManagerDbContext _db;
 
-    public EfUserRepository(TailorManagerDbContext db)
-    {
-        _db = db;
-    }
+    public EfUserRepository(TailorManagerDbContext db) => _db = db;
 
     public void Add(User user)
     {

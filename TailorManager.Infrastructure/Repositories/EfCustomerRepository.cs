@@ -3,14 +3,12 @@ using TailorManager.Core.Repository;
 
 namespace TailorManager.Infrastructure;
 
+// The customers in PostgreSQL. CustomerRepositoryContractTests runs against it (EfCustomerRepositoryTests).
 public class EfCustomerRepository : ICustomerRepository
 {
     private readonly TailorManagerDbContext _db;
 
-    public EfCustomerRepository(TailorManagerDbContext db)
-    {
-        _db = db;
-    }
+    public EfCustomerRepository(TailorManagerDbContext db) => _db = db;
 
     public void Add(Customer customer)
     {
@@ -20,6 +18,10 @@ public class EfCustomerRepository : ICustomerRepository
 
     public List<Customer> GetAll() => _db.Customers.ToList();
 
+    // The search runs in the database (§5, Find customers).
+    public IReadOnlyList<Customer> Find(string searchTerm) =>
+        _db.Customers.Where(c => c.Name == searchTerm || c.Phone == searchTerm || c.Email == searchTerm).ToList();
+
     public Customer? GetById(Guid id) => _db.Customers.Find(id);
 
     public void Update(Customer customer)
@@ -27,9 +29,4 @@ public class EfCustomerRepository : ICustomerRepository
         _db.Customers.Update(customer);
         _db.SaveChanges();
     }
-
-    // The search runs in the database (§5, Find customers).
-    public IReadOnlyList<Customer> Find(string searchTerm) =>
-        _db.Customers.Where(c => c.Name == searchTerm || c.Phone == searchTerm || c.Email == searchTerm).ToList();
-
 }

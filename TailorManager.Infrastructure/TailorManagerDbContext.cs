@@ -3,6 +3,8 @@ using TailorManager.Core;
 
 namespace TailorManager.Infrastructure;
 
+// The database (§3, Data). The lists on an order become tables of their own by convention.
+// A change here needs a migration: dotnet ef migrations add <Name> --project TailorManager.Infrastructure --startup-project TailorManager.Api
 public class TailorManagerDbContext : DbContext
 {
     public TailorManagerDbContext(DbContextOptions<TailorManagerDbContext> options) : base(options) { }
@@ -14,8 +16,11 @@ public class TailorManagerDbContext : DbContext
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<User>().HasIndex(u => u.Username).IsUnique();
-        modelBuilder.Entity<Payment>().Property(i => i.Id).ValueGeneratedNever();
+
+        // The lines on an order get their id in Core (Guid.NewGuid()), not from the database.
+        // Without ValueGeneratedNever, EF thinks a new line with an id is an old one, and the save fails.
         modelBuilder.Entity<OrderHistoryEntry>().Property(e => e.Id).ValueGeneratedNever();
+        modelBuilder.Entity<Payment>().Property(p => p.Id).ValueGeneratedNever();
         modelBuilder.Entity<CustomerDecisionRequest>().Property(r => r.Id).ValueGeneratedNever();
         modelBuilder.Entity<CustomerApproval>().Property(a => a.Id).ValueGeneratedNever();
         modelBuilder.Entity<PriceAdjustment>().Property(a => a.Id).ValueGeneratedNever();
