@@ -102,6 +102,25 @@ public class FrontDeskSearchPageTests : PageTestContext
     }
 
     [Fact]
+    public void FrontDeskSearchPage_CreateOrder_ShowsItUnderTheCustomer()
+    {
+        // Arrange
+        _customers.Items.Add(TestDtos.NewCustomer());
+        var page = Render<FrontDeskSearchPage>();
+        page.Find("#search").Change(Examples.CustomerName);
+        page.Find("#search-button").Click();
+
+        // Act
+        page.WaitForElement(".results button.neworder").Click();
+        page.Find("#workDescription").Change(Examples.WorkDescription);
+        page.Find("#agreedPrice").Change(Examples.AgreedPrice.ToString());
+        page.Find("form.order").Submit();
+
+        // Assert
+        page.WaitForAssertion(() => Assert.Contains(Examples.WorkDescription, page.Find(".results .orders").TextContent));
+    }
+
+    [Fact]
     public void FrontDeskSearchPage_CreateOrderWithEarlierOrder_SendsTheLink()
     {
         // Arrange: the customer has an earlier order
