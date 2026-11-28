@@ -5,7 +5,11 @@
 @inject ICustomersClient Customers
 @inject TokenStore Tokens
 
-@if (_item is null)
+@if (_notFound)
+{
+    <p class="error">Order not found</p>
+}
+else if (_item is null)
 {
     <p>Loading…</p>
 }
@@ -156,9 +160,20 @@ else
     private string _newWorkChange = "";
     private decimal? _newPriceAdjustment;
 
+    // True when the API answers 404 for the id in the address.
+    private bool _notFound;
+
     protected override async Task OnParametersSetAsync()
     {
-        _item = await Client.GetOrderAsync(Id);
+        try
+        {
+            _item = await Client.GetOrderAsync(Id);
+        }
+        catch (HttpRequestException e) when (e.StatusCode == System.Net.HttpStatusCode.NotFound)
+        {
+            _notFound = true;
+            return;
+        }
         _customer = await Customers.GetCustomerAsync(_item.CustomerId);
         _newAmount = _item.OutstandingBalance;
     }
