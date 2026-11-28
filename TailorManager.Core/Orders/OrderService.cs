@@ -310,6 +310,12 @@ public class OrderService
     public Order RegisterPayment(Guid id, decimal amount, string transactionReference, User employee)
     {
         var order = GetOrder(id);
+
+        // Without the reference, a payment registered twice cannot be found (§6).
+        if (string.IsNullOrWhiteSpace(transactionReference))
+        {
+            throw new ArgumentException("The transaction reference is required.");
+        }
         RequireStatus(order, "The order is not ready for pickup.", OrderStatus.ReadyForPickup);
 
         // One full payment per order in the first version (§6).
