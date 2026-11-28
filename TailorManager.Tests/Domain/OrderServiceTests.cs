@@ -911,4 +911,17 @@ public class OrderServiceTests
         // Act + Assert
         Assert.Throws<KeyNotFoundException>(() => _service.RecordCustomerDecision(order.Id, Guid.NewGuid(), response, true, _app.Employee));
     }
+
+    [Fact]
+    public void AddOrder_ValidInput_SetsCreatedAtToNow()
+    {
+        // Arrange
+        var customer = _app.AddCustomer();
+
+        // Act
+        var order = _service.AddOrder(customer.Id, OrderType.NewGarment, Examples.WorkDescription, Examples.AgreedPrice, null, _app.Employee);
+
+        // Assert
+        Assert.Equal(_app.Clock.Now, order.CreatedAt);
+    }
 }
