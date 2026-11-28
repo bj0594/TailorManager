@@ -1,9 +1,10 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using TailorManager.Core;
-using Microsoft.AspNetCore.Authorization;
 
 namespace TailorManager.Api.Controllers;
 
+// The customer endpoints in api.md. The errors from Core become 404 and 400 in DomainExceptionFilter.
 [ApiController]
 [Route("customers")]
 [Authorize]
@@ -21,16 +22,12 @@ public class CustomersController : ControllerBase
         return Created($"/customers/{customer.Id}", customer);
     }
 
-    [HttpGet("{customerId}")]
-    public IActionResult GetById(Guid customerId)
-    {
-        return Ok(_service.GetCustomer(customerId));
-    }
-
+    // Without searchTerm, every customer.
     [Authorize(Roles = Roles.FrontDesk)]
     [HttpGet]
-    public IActionResult GetAll([FromQuery] string? searchTerm)
-    {
-        return Ok(_service.FindCustomers(searchTerm));
-    }
+    public IActionResult Find([FromQuery] string? searchTerm) => Ok(_service.FindCustomers(searchTerm));
+
+    // Both parts open the customer, like on the order page.
+    [HttpGet("{customerId}")]
+    public IActionResult GetById(Guid customerId) => Ok(_service.GetCustomer(customerId));
 }
