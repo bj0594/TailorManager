@@ -796,4 +796,17 @@ public class OrderServiceTests
         Assert.Equal("The date has passed.", error.Message);
         Assert.Empty(_service.GetOrder(order.Id).Fittings);
     }
+
+    [Fact]
+    public void RecordCommunication_EmptyContent_ThrowsArgumentException()
+    {
+        // Arrange
+        var order = _app.AddOrderInProgress();
+        var empty = TestData.NewCommunication();
+        empty.Content = "";
+
+        // Act + Assert
+        Assert.Throws<ArgumentException>(() => _service.RecordCommunication(order.Id, empty, _app.Employee));
+        Assert.Empty(_service.GetOrder(order.Id).Communications);
+    }
 }
