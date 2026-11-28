@@ -63,4 +63,20 @@ public class MainLayoutTests : PageTestContext
         // Assert
         Assert.EndsWith("/login", navigation.Uri);
     }
+
+    [Fact]
+    public void MainLayout_LoggedInOnAPage_StaysThere()
+    {
+        // Arrange: Ola is logged in, on the workshop's order list
+        _tokens.Token = "token";
+        _tokens.Role = Roles.Workshop;
+        var navigation = Services.GetRequiredService<NavigationManager>();
+        navigation.NavigateTo("/workshop/orders");
+
+        // Act
+        Render<MainLayout>(p => p.Add(l => l.Body, "<p>page</p>"));
+
+        // Assert
+        Assert.EndsWith("/workshop/orders", navigation.Uri);
+    }
 }
