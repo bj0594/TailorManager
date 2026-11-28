@@ -20,6 +20,11 @@ public class OrderService
 
     public Order AddOrder(Guid customerId, OrderType type, string workDescription, decimal agreedPrice, Guid? relatedOrderId, User employee)
     {
+        // Zero is allowed: an order can be free of charge (§4, Calculated values).
+        if (agreedPrice < 0)
+        {
+            throw new ArgumentException("The price cannot be negative.");
+        }
         // A linked order (like a reclamation) must belong to the same customer (§6).
         if (relatedOrderId is not null && _repository.GetById(relatedOrderId.Value) is { } related && related.CustomerId != customerId)
         {
