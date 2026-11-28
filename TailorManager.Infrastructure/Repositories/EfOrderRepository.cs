@@ -22,8 +22,9 @@ public class EfOrderRepository : IOrderRepository
 
     public Order? GetById(Guid id) => WithLists().FirstOrDefault(o => o.Id == id);
 
-    // A stub until the contract test for it.
-    public bool HasPayment(string transactionReference) => false;
+    // One query in the database, without reading the orders.
+    public bool HasPayment(string transactionReference) =>
+        _db.Orders.Any(o => o.Payments.Any(p => p.TransactionReference == transactionReference));
 
     public void Update(Order order)
     {

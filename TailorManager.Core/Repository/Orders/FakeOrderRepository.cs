@@ -18,8 +18,8 @@ public class FakeOrderRepository : IOrderRepository
         return order is null ? null : OldestFirst(order);
     }
 
-    // A stub until the contract test for it.
-    public bool HasPayment(string transactionReference) => false;
+    public bool HasPayment(string transactionReference) =>
+        _orders.Any(o => o.Payments.Any(p => p.TransactionReference == transactionReference));
 
     // The history oldest first, like the database reads it. OrderBy keeps the order of entries with the same time.
     private static Order OldestFirst(Order order)
