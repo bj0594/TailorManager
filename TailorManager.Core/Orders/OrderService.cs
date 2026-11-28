@@ -182,6 +182,12 @@ public class OrderService
     {
         var order = GetOrder(id);
         RequireStatus(order, "The order is not in progress or waiting for a fitting.", OrderStatus.InProgress, OrderStatus.WaitingForFitting);
+
+        // Opening hours are a later question (§6): for now, only a time before now is invalid.
+        if (scheduledAt < _clock.GetUtcNow())
+        {
+            throw new ArgumentException("The date has passed.");
+        }
         var fitting = new FittingAppointment { Id = Guid.NewGuid(), ScheduledAt = scheduledAt.ToUniversalTime() };
         order.Fittings.Add(fitting);
         AddHistory(order, employee, ActivityType.FittingScheduled, relatedEntityId: fitting.Id);
