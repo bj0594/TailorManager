@@ -30,6 +30,11 @@ public class OrderService
         {
             throw new ArgumentException("The price cannot be negative.");
         }
+        if (_customerRepository.GetById(customerId) is null)
+        {
+            throw new CustomerNotFoundException(customerId);
+        }
+
         // A linked order (like a reclamation) must belong to the same customer (§6).
         if (relatedOrderId is not null && _repository.GetById(relatedOrderId.Value) is { } related && related.CustomerId != customerId)
         {
