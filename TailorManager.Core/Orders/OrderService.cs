@@ -214,7 +214,8 @@ public class OrderService
     {
         var order = GetOrder(id);
         RequireStatus(order, "The order is not waiting for a fitting.", OrderStatus.WaitingForFitting);
-        var fitting = order.Fittings.Single(f => f.Id == fittingId);
+        var fitting = order.Fittings.SingleOrDefault(f => f.Id == fittingId)
+            ?? throw new KeyNotFoundException($"Fitting {fittingId} was not found.");
 
         // A completed fitting cannot be completed again: the history is append-only (§6).
         if (fitting.CompletedAt is not null)
