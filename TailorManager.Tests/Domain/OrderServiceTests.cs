@@ -715,4 +715,16 @@ public class OrderServiceTests
             _service.AddOrder(customer.Id, OrderType.NewGarment, Examples.WorkDescription, -1m, null, _app.Employee));
         Assert.Equal("The price cannot be negative.", error.Message);
     }
+
+    [Fact]
+    public void AddOrder_EmptyWorkDescription_ThrowsArgumentException()
+    {
+        // Arrange
+        var customer = _app.AddCustomer();
+
+        // Act + Assert
+        var error = Assert.Throws<ArgumentException>(() =>
+            _service.AddOrder(customer.Id, OrderType.NewGarment, "", Examples.AgreedPrice, null, _app.Employee));
+        Assert.Equal("The work description is required.", error.Message);
+    }
 }
