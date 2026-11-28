@@ -58,6 +58,29 @@ public class FrontDeskSearchPageTests : PageTestContext
     }
 
     [Fact]
+    public void FrontDeskSearchPage_Search_ShowsEachCustomersOrders()
+    {
+        // Arrange: one order for the customer, and one for someone else
+        var customer = TestDtos.NewCustomer();
+        _customers.Items.Add(customer);
+        _orders.Items.Add(TestDtos.NewOrder(customer.Id));
+        _orders.Items.Add(TestDtos.NewOrder(workDescription: Examples.OtherWorkDescription));
+        var page = Render<FrontDeskSearchPage>();
+
+        // Act
+        page.Find("#search").Change(Examples.CustomerName);
+        page.Find("#search-button").Click();
+
+        // Assert
+        page.WaitForAssertion(() =>
+        {
+            var orders = page.Find(".results .orders").TextContent;
+            Assert.Contains(Examples.WorkDescription, orders);
+            Assert.DoesNotContain(Examples.OtherWorkDescription, orders);
+        });
+    }
+
+    [Fact]
     public void FrontDeskSearchPage_CreateOrder_SendsItToTheApi()
     {
         // Arrange
