@@ -900,4 +900,15 @@ public class OrderServiceTests
         // Act + Assert
         Assert.Throws<KeyNotFoundException>(() => _service.CompleteFitting(order.Id, Guid.NewGuid(), Examples.FittingOutcome, _app.Employee));
     }
+
+    [Fact]
+    public void RecordCustomerDecision_UnknownRequest_ThrowsKeyNotFoundException()
+    {
+        // Arrange: an order with a written response, but no request with the id
+        var order = _app.AddOrderInProgress();
+        var response = _app.AddCustomerResponse(order.Id);
+
+        // Act + Assert
+        Assert.Throws<KeyNotFoundException>(() => _service.RecordCustomerDecision(order.Id, Guid.NewGuid(), response, true, _app.Employee));
+    }
 }
