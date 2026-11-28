@@ -71,6 +71,10 @@ public class OrderService
     {
         var order = GetOrder(id);
         RequireStatus(order, "The order is not in progress.", OrderStatus.InProgress);
+        if (string.IsNullOrWhiteSpace(note))
+        {
+            throw new ArgumentException("The note is required.");
+        }
         AddHistory(order, employee, ActivityType.WorkNoteAdded, note);
         return Save(order);
     }
