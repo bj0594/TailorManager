@@ -84,6 +84,10 @@ public class OrderService
     {
         var order = GetOrder(id);
         RequireStatus(order, "The order is not in progress or waiting for the customer.", OrderStatus.InProgress, OrderStatus.WaitingForCustomer);
+        if (string.IsNullOrWhiteSpace(proposedWorkChange))
+        {
+            throw new ArgumentException("The proposed change is required.");
+        }
         var request = new CustomerDecisionRequest
         {
             Id = Guid.NewGuid(),
