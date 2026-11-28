@@ -1025,8 +1025,8 @@ No cycle, built on the module page: Register an employee and Log in (Innlogging)
 
 ### (FrontDesk) Create an order for an unknown customer
 
-- [ ] Core: creating an order fails when the customer does not exist
-- [ ] API: POST /orders → 404 Not Found
+- [x] Core: creating an order fails when the customer does not exist
+- [x] API: POST /orders → 404 Not Found
 
 ### (FrontDesk) Link to an unknown order
 
