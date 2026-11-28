@@ -102,4 +102,17 @@ public class CustomersApiTests : ApiTestBase
         // Assert
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
+
+    [Fact]
+    public async Task GetCustomers_StorageUnavailable_ReturnsServiceUnavailable()
+    {
+        // Arrange
+        var client = await _factory.WithBrokenStorage().LogInAsFrontDeskAsync();
+
+        // Act
+        var response = await client.GetAsync($"/customers?searchTerm={Uri.EscapeDataString(Examples.CustomerName)}");
+
+        // Assert
+        Assert.Equal(HttpStatusCode.ServiceUnavailable, response.StatusCode);
+    }
 }

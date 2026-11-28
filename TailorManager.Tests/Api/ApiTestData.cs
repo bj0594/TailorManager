@@ -1,5 +1,8 @@
 using System.Net.Http.Json;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
+using Microsoft.Extensions.DependencyInjection;
+using TailorManager.Core.Repository;
 using TailorManager.Core;
 
 namespace TailorManager.Tests;
@@ -32,6 +35,15 @@ public static class ApiTestData
     // Ola Nordmann in the workshop: he does the work on the orders.
     public static Task<HttpClient> LogInAsWorkshopAsync(this WebApplicationFactory<Program> factory) =>
         AuthHelper.CreateLoggedInClientAsync(factory, "ola", Roles.Workshop, "Ola", "Nordmann");
+
+    // The API with the storage down: the customer and order repositories throw (TestData/BrokenRepositories.cs).
+    // Logging in still works, because the users are kept apart.
+    public static WebApplicationFactory<Program> WithBrokenStorage(this WebApplicationFactory<Program> factory) =>
+        factory.WithWebHostBuilder(builder => builder.ConfigureTestServices(services =>
+        {
+            services.AddSingleton<ICustomerRepository, BrokenCustomerRepository>();
+            services.AddSingleton<IOrderRepository, BrokenOrderRepository>();
+        }));
 
     // Kari or Ola, by the role a test needs.
     public static Task<HttpClient> LogInAsAsync(this WebApplicationFactory<Program> factory, string role) =>
