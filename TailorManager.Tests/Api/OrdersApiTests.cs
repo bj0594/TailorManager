@@ -936,4 +936,18 @@ public class OrdersApiTests : ApiTestBase
         // Assert
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
+
+    [Fact]
+    public async Task PostOrders_UnknownEarlierOrder_ReturnsNotFound()
+    {
+        // Arrange
+        var frontDesk = await _factory.LogInAsFrontDeskAsync();
+        var customer = await frontDesk.CreateCustomerAsync();
+
+        // Act
+        var response = await frontDesk.PostOrderAsync(customer.Id, relatedOrderId: Guid.NewGuid());
+
+        // Assert
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
 }
