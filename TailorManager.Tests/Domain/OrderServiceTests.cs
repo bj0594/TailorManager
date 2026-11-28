@@ -831,4 +831,15 @@ public class OrderServiceTests
             _service.AddOrder(Guid.NewGuid(), OrderType.NewGarment, Examples.WorkDescription, Examples.AgreedPrice, null, _app.Employee));
         Assert.Empty(_service.ListOrders());
     }
+
+    [Fact]
+    public void AddOrder_UnknownEarlierOrder_ThrowsOrderNotFoundException()
+    {
+        // Arrange
+        var customer = _app.AddCustomer();
+
+        // Act + Assert
+        Assert.Throws<OrderNotFoundException>(() =>
+            _service.AddOrder(customer.Id, OrderType.Repair, Examples.WorkDescription, Examples.AgreedPrice, Guid.NewGuid(), _app.Employee));
+    }
 }
