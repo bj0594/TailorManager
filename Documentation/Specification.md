@@ -1051,13 +1051,13 @@ No cycle, built on the module page: Register an employee and Log in (Innlogging)
 
 ### (Workshop) Complete an unknown fitting
 
-- [ ] Core: completing a fitting fails when the fitting id does not exist
-- [ ] API: PATCH /orders/{orderId}/fittings/{fittingId}/complete → 404 Not Found
+- [x] Core: completing a fitting fails when the fitting id does not exist
+- [x] API: PATCH /orders/{orderId}/fittings/{fittingId}/complete → 404 Not Found
 
 ### (Workshop) Decision for an unknown request
 
-- [ ] Core: recording a decision fails when the request id does not exist
-- [ ] API: POST /orders/{orderId}/decision-requests/{requestId}/decision → 404 Not Found
+- [x] Core: recording a decision fails when the request id does not exist
+- [x] API: POST /orders/{orderId}/decision-requests/{requestId}/decision → 404 Not Found
 
 ### Storage is unavailable
 
