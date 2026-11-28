@@ -17,6 +17,7 @@ public class BrokenCustomerRepository : ICustomerRepository
     public void Update(Customer customer) => throw new BrokenStorageException();
 }
 
+// The same for the orders.
 public class BrokenOrderRepository : IOrderRepository
 {
     public void Add(Order order) => throw new BrokenStorageException();

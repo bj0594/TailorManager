@@ -51,6 +51,7 @@ public abstract class UserRepositoryContractTests
     }
 }
 
+// The contract tests against FakeUserRepository, the list in memory the other tests use.
 public class FakeUserRepositoryTests : UserRepositoryContractTests
 {
     protected override IUserRepository CreateRepository() => new FakeUserRepository();

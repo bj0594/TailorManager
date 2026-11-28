@@ -2,6 +2,7 @@ using System.Net;
 
 namespace TailorManager.Tests;
 
+// GET /health (api.md). The health check asks the real database, so the test only checks that the endpoint exists.
 public class HealthApiTests : ApiTestBase
 {
     [Fact]

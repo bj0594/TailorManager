@@ -2,6 +2,7 @@ using TailorManager.Core;
 
 namespace TailorManager.Tests;
 
+// CustomerService with fake repositories: adding, finding and getting customers.
 public class CustomerServiceTests
 {
     // The services with fake repositories (TestData/FakeServices.cs).

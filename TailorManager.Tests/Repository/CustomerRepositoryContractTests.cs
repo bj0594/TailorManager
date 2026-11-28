@@ -93,6 +93,7 @@ public abstract class CustomerRepositoryContractTests
     }
 }
 
+// The contract tests against FakeCustomerRepository, the list in memory the other tests use.
 public class FakeCustomerRepositoryTests : CustomerRepositoryContractTests
 {
     protected override ICustomerRepository CreateRepository() => new FakeCustomerRepository();

@@ -300,6 +300,7 @@ public abstract class OrderRepositoryContractTests
     }
 }
 
+// The contract tests against FakeOrderRepository, the list in memory the other tests use.
 public class FakeOrderRepositoryTests : OrderRepositoryContractTests
 {
     protected override IOrderRepository CreateRepository() => new FakeOrderRepository();
