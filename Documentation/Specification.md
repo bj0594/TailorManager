@@ -1040,9 +1040,9 @@ No cycle, built on the module page: Register an employee and Log in (Innlogging)
 
 ### (Workshop) Open an unknown order
 
-- [ ] Core: opening an order fails when the id does not exist
-- [ ] API: GET /orders/{orderId} → 404 Not Found
-- [ ] Web: the order page shows "Order not found"
+- [x] Core: opening an order fails when the id does not exist
+- [x] API: GET /orders/{orderId} → 404 Not Found
+- [x] Web: the order page shows "Order not found"
 
 ### (Workshop) Act on an unknown order
 
