@@ -83,7 +83,16 @@ else if (_searched && _results.Count == 0)
             return;
         }
         _error = null;
-        _results.Add(await Client.AddCustomerAsync(_newName, _newPhone, _newEmail, _newAddress));
+        try
+        {
+            _results.Add(await Client.AddCustomerAsync(_newName, _newPhone, _newEmail, _newAddress));
+        }
+        catch (HttpRequestException e)
+        {
+            // The API's message: the fields stay filled in, so the employee can try again.
+            _error = e.Message;
+            return;
+        }
         _newName = _newPhone = _newEmail = _newAddress = "";
     }
 
