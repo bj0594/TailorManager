@@ -37,5 +37,5 @@ public class CustomerService
     }
 
     public Customer GetCustomer(Guid id) =>
-        _repository.GetById(id) ?? throw new KeyNotFoundException($"Customer {id} was not found.");
+        _repository.GetById(id) ?? throw new CustomerNotFoundException(id);
 }
