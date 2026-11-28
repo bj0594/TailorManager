@@ -279,6 +279,25 @@ public abstract class OrderRepositoryContractTests
         // Assert
         Assert.Equal(earlier.Id, Reopen(repository).GetById(order.Id)!.RelatedOrderId);
     }
+
+    [Fact]
+    public void HasPayment_RegisteredReference_ReturnsTrueOnlyForThatReference()
+    {
+        // Arrange: a new reference each time, because the EF tests share one database
+        var repository = CreateRepository();
+        var order = TestData.NewOrder();
+        var reference = $"TX-{Guid.NewGuid():N}";
+        order.Payments.Add(new Payment { Id = Guid.NewGuid(), Amount = Examples.PaymentAmount, TransactionReference = reference });
+        repository.Add(order);
+
+        // Act
+        var registered = Reopen(repository).HasPayment(reference);
+        var other = Reopen(repository).HasPayment($"TX-{Guid.NewGuid():N}");
+
+        // Assert
+        Assert.True(registered);
+        Assert.False(other);
+    }
 }
 
 public class FakeOrderRepositoryTests : OrderRepositoryContractTests

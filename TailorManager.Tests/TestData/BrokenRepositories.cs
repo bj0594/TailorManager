@@ -23,5 +23,6 @@ public class BrokenOrderRepository : IOrderRepository
 
     public Order? GetById(Guid id) => throw new BrokenStorageException();
     public void Update(Order order) => throw new BrokenStorageException();
+    public bool HasPayment(string transactionReference) => throw new BrokenStorageException();
     public List<Order> GetAll(OrderStatus? status = null, Guid? customerId = null) => throw new BrokenStorageException();
 }

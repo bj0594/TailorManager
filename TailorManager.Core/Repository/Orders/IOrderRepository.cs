@@ -10,5 +10,8 @@ public interface IOrderRepository
     List<Order> GetAll(OrderStatus? status = null, Guid? customerId = null);
 
     Order? GetById(Guid id);
+
+    // True when a payment on any order has the transaction reference, so the same payment is not registered twice.
+    bool HasPayment(string transactionReference);
     void Update(Order order);
 }
