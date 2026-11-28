@@ -30,6 +30,6 @@ public class CustomersController : ControllerBase
     [HttpGet]
     public IActionResult GetAll([FromQuery] string? searchTerm)
     {
-        return Ok(_service.FindCustomers(searchTerm!));
+        return Ok(_service.FindCustomers(searchTerm));
     }
 }

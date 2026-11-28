@@ -115,4 +115,21 @@ public class CustomersApiTests : ApiTestBase
         // Assert
         Assert.Equal(HttpStatusCode.ServiceUnavailable, response.StatusCode);
     }
+
+    [Fact]
+    public async Task GetCustomers_NoSearchTerm_ReturnsEveryCustomer()
+    {
+        // Arrange
+        var client = await _factory.LogInAsFrontDeskAsync();
+        await client.CreateCustomerAsync();
+        await client.CreateCustomerAsync(Examples.OtherCustomerName);
+
+        // Act
+        var response = await client.GetAsync("/customers");
+
+        // Assert
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var body = await response.Content.ReadFromJsonAsync<List<CustomerResponse>>();
+        Assert.Equal(2, body!.Count);
+    }
 }
