@@ -128,10 +128,8 @@ public class OrderService
 
 
         // The decision must point to the customer's written answer: a message from the customer on this order (§2).
-        if (!order.Communications.Any(c => c.Id == communicationId && c.Direction == CommunicationDirection.Incoming))
-        {
-            throw new InvalidOperationException("Record the customer's written response first.");
-        }
+        var response = order.Communications.SingleOrDefault(c => c.Id == communicationId && c.Direction == CommunicationDirection.Incoming)
+            ?? throw new InvalidOperationException("Record the customer's written response first.");
         request.Status = approved ? DecisionStatus.Approved : DecisionStatus.Rejected;
         request.ResponseCommunicationId = communicationId;
         request.RespondedAt = _clock.GetUtcNow();
@@ -140,7 +138,7 @@ public class OrderService
         // A rejected change keeps the agreed work and price (§5, Reject a change).
         if (approved)
         {
-            ApproveChange(order, request, employee);
+            ApproveChange(order, request, response.Channel == CommunicationChannel.SMS ? ApprovalMethod.SMS : ApprovalMethod.Email, employee);
         }
 
         // The work goes on when the customer has answered every request (§3, Order status).
@@ -152,14 +150,14 @@ public class OrderService
     }
 
     // An approved change is a CustomerApproval, and its price adjustment is part of CurrentAgreedPrice from now on.
-    // The method is Email until the communication it came in is recorded (§5, Record communication).
-    private void ApproveChange(Order order, CustomerDecisionRequest request, User employee)
+    // The method is the channel the customer answered in: Email or SMS.
+    private void ApproveChange(Order order, CustomerDecisionRequest request, ApprovalMethod method, User employee)
     {
         var approval = new CustomerApproval
         {
             Id = Guid.NewGuid(),
             Scope = ApprovalScope.WorkChange,
-            Method = ApprovalMethod.Email,
+            Method = method,
             ApprovedAt = request.RespondedAt!.Value,
             RelatedDecisionRequestId = request.Id,
             CommunicationId = request.ResponseCommunicationId,
