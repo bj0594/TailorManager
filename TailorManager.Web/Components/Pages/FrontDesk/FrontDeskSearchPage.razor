@@ -94,10 +94,13 @@ else if (_searched && _results.Count == 0)
         _orderCustomer = customer;
     }
 
-    private void CloseOrderForm()
+    // Reads the customer's orders again, so the new order shows under the customer.
+    private async Task CloseOrderForm()
     {
+        var customer = _orderCustomer!;
         _error = null;
         _orderCustomer = null;
+        _ordersByCustomer[customer.Id] = await Orders.ListOrdersAsync(customerId: customer.Id);
     }
 
     private void ShowError(string message) => _error = message;
