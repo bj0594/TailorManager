@@ -773,4 +773,15 @@ public class OrderServiceTests
         var error = Assert.Throws<ArgumentException>(() => _service.AddWorkNote(order.Id, "", _app.Employee));
         Assert.Equal("The note is required.", error.Message);
     }
+
+    [Fact]
+    public void RequestCustomerDecision_EmptyChange_ThrowsArgumentException()
+    {
+        // Arrange
+        var order = _app.AddOrderInProgress();
+
+        // Act + Assert
+        Assert.Throws<ArgumentException>(() => _service.RequestCustomerDecision(order.Id, "", Examples.ProposedPriceAdjustment, _app.Employee));
+        Assert.Empty(_service.GetOrder(order.Id).CustomerDecisionRequests);
+    }
 }
