@@ -69,7 +69,7 @@ else if (_searched && _results.Count == 0)
             _results.AddRange(await Client.FindCustomersAsync(string.IsNullOrWhiteSpace(_search) ? null : _search));
             foreach (var customer in _results)
             {
-                _ordersByCustomer[customer.Id] = await Orders.ListOrdersAsync(customerId: customer.Id);
+                await LoadOrders(customer);
             }
         }
         catch (HttpRequestException)
@@ -90,7 +90,7 @@ else if (_searched && _results.Count == 0)
     // Reads the customer's orders again, so the form can link to the newest one.
     private async Task ChooseCustomer(CustomerDto customer)
     {
-        _ordersByCustomer[customer.Id] = await Orders.ListOrdersAsync(customerId: customer.Id);
+        await LoadOrders(customer);
         _orderCustomer = customer;
     }
 
@@ -100,10 +100,14 @@ else if (_searched && _results.Count == 0)
         var customer = _orderCustomer!;
         _error = null;
         _orderCustomer = null;
-        _ordersByCustomer[customer.Id] = await Orders.ListOrdersAsync(customerId: customer.Id);
+        await LoadOrders(customer);
     }
 
     private void ShowError(string message) => _error = message;
+
+    // GET /orders?customerId=
+    private async Task LoadOrders(CustomerDto customer) =>
+        _ordersByCustomer[customer.Id] = await Orders.ListOrdersAsync(customerId: customer.Id);
 
     private List<OrderDto> OrdersOf(CustomerDto customer) => _ordersByCustomer.GetValueOrDefault(customer.Id) ?? [];
 }
