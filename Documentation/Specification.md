@@ -1004,14 +1004,14 @@ No cycle, built on the module page: Register an employee and Log in (Innlogging)
 
 ### (Workshop) Ask for an empty change
 
-- [ ] Core: asking for a decision fails when the proposed work change is empty
-- [ ] API: POST /orders/{orderId}/decision-requests → 400 Bad Request
+- [x] Core: asking for a decision fails when the proposed work change is empty
+- [x] API: POST /orders/{orderId}/decision-requests → 400 Bad Request
 
 ### (Workshop) Schedule a fitting in the past
 
-- [ ] Core: scheduling a fitting fails when the date is before the current time
-- [ ] API: POST /orders/{orderId}/fittings → 400 Bad Request
-- [ ] Web: the fitting form shows "The date has passed"
+- [x] Core: scheduling a fitting fails when the date is before the current time
+- [x] API: POST /orders/{orderId}/fittings → 400 Bad Request
+- [x] Web: the fitting form shows "The date has passed"
 
 ### (Workshop) Record a message without content
 
