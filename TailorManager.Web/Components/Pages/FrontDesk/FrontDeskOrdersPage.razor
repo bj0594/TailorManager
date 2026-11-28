@@ -3,6 +3,11 @@
 
 <h1>Ready for pickup</h1>
 
+@if (_error is not null)
+{
+    <p class="error">@_error</p>
+}
+
 <ul>
     @foreach (var item in _items)
     {
@@ -12,7 +17,17 @@
 
 @code {
     private List<OrderDto> _items = [];
+    private string? _error;
 
-    protected override async Task OnInitializedAsync() =>
-        _items = await Client.ListOrdersAsync("ReadyForPickup");
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _items = await Client.ListOrdersAsync("ReadyForPickup");
+        }
+        catch (HttpRequestException)
+        {
+            _error = "Could not load orders";
+        }
+    }
 }
