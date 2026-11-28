@@ -228,6 +228,10 @@ public class OrderService
     public Order RecordCommunication(Guid id, CommunicationEntry communication, User employee)
     {
         var order = GetOrder(id);
+        if (string.IsNullOrWhiteSpace(communication.Content))
+        {
+            throw new ArgumentException("The message is required.");
+        }
         if (communication.Id == Guid.Empty)
         {
             communication.Id = Guid.NewGuid();
