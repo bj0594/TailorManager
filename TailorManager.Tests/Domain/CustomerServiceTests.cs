@@ -71,4 +71,11 @@ public class CustomerServiceTests
         var error = Assert.Throws<ArgumentException>(() => _service.AddCustomer(name, phone, email, address));
         Assert.Equal($"The {field} is required.", error.Message);
     }
+
+    [Fact]
+    public void GetCustomer_UnknownId_ThrowsCustomerNotFoundException()
+    {
+        // Act + Assert
+        Assert.Throws<CustomerNotFoundException>(() => _service.GetCustomer(Guid.NewGuid()));
+    }
 }
