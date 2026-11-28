@@ -537,6 +537,22 @@ public class OrderDetailsPageTests : PageTestContext
             Assert.Contains("Register the payment first.", page.Find(".error").TextContent));
     }
 
+    [Fact]
+    public void OrderDetailsPage_EmptyNote_ShowsTheNoteIsRequired()
+    {
+        // Arrange
+        _tokens.Role = Roles.Workshop;
+        var order = TestDtos.NewOrder() with { Status = "InProgress" };
+        var page = RenderOrder(order);
+
+        // Act: no text in the note
+        page.Find("form.note").Submit();
+
+        // Assert
+        page.WaitForAssertion(() => Assert.Contains("The note is required.", page.Find(".error").TextContent));
+        Assert.Empty(_orders.AddedWorkNotes);
+    }
+
     // The order, and its customer, as the fake clients give them to the page.
     private IRenderedComponent<OrderDetailsPage> RenderOrder(OrderDto order)
     {
