@@ -28,6 +28,8 @@ public class EfCustomerRepository : ICustomerRepository
         _db.SaveChanges();
     }
 
-    public IReadOnlyList<Customer> Find(string searchTerm) => _db.Customers.Where(i => i.Name == searchTerm).ToList();
+    // The search runs in the database (§5, Find customers).
+    public IReadOnlyList<Customer> Find(string searchTerm) =>
+        _db.Customers.Where(c => c.Name == searchTerm || c.Phone == searchTerm || c.Email == searchTerm).ToList();
 
 }
