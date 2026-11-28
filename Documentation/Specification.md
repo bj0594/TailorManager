@@ -983,8 +983,8 @@ No cycle, built on the module page: Register an employee and Log in (Innlogging)
 
 ### (FrontDesk) Initial approval without a document reference
 
-- [ ] Core: recording a signed form fails without a document reference
-- [ ] API: POST /orders/{orderId}/approvals → 400 Bad Request
+- [x] Core: recording a signed form fails without a document reference
+- [x] API: POST /orders/{orderId}/approvals → 400 Bad Request
 
 ### (FrontDesk) Inspection fee with a negative amount
 
