@@ -1035,8 +1035,8 @@ No cycle, built on the module page: Register an employee and Log in (Innlogging)
 
 ### (FrontDesk) Get an unknown customer
 
-- [ ] Core: finding a customer fails when the id does not exist
-- [ ] API: GET /customers/{customerId} → 404 Not Found
+- [x] Core: finding a customer fails when the id does not exist
+- [x] API: GET /customers/{customerId} → 404 Not Found
 
 ### (Workshop) Open an unknown order
 
