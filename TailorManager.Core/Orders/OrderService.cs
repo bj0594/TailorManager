@@ -259,6 +259,10 @@ public class OrderService
         {
             throw new ArgumentException("The inspection fee cannot be negative.");
         }
+        if (string.IsNullOrWhiteSpace(documentReference))
+        {
+            throw new ArgumentException("The signed form needs a document reference.");
+        }
         var approval = new CustomerApproval
         {
             Id = Guid.NewGuid(),
