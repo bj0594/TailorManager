@@ -993,8 +993,8 @@ No cycle, built on the module page: Register an employee and Log in (Innlogging)
 
 ### (FrontDesk) Inspection fee without a document reference
 
-- [ ] Core: recording an inspection fee agreement fails without a document reference
-- [ ] API: POST /orders/{orderId}/inspection-fee-agreements → 400 Bad Request
+- [x] Core: recording an inspection fee agreement fails without a document reference
+- [x] API: POST /orders/{orderId}/inspection-fee-agreements → 400 Bad Request
 
 ### (Workshop) Empty work note
 
