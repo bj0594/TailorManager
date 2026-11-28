@@ -31,6 +31,12 @@ else if (_searched && _results.Count == 0)
         <li>
             @customer.Name, @customer.Phone
             <button class="neworder" @onclick="() => ChooseCustomer(customer)">New order</button>
+            <div class="orders">
+                @foreach (var order in _ordersByCustomer.GetValueOrDefault(customer.Id) ?? [])
+                {
+                    <a href="orders/@order.Id">@order.WorkDescription (@order.Status)</a>
+                }
+            </div>
         </li>
     }
 </ul>
@@ -130,13 +136,21 @@ else if (_searched && _results.Count == 0)
         _newAgreedPrice = 0;
     }
 
+    // Each customer's orders, shown under the customer in the results (GET /orders?customerId=).
+    private readonly Dictionary<Guid, List<OrderDto>> _ordersByCustomer = [];
+
     private async Task Search()
     {
         _results.Clear();
+        _ordersByCustomer.Clear();
         _error = null;
         try
         {
             _results.AddRange(await Client.FindCustomersAsync(string.IsNullOrWhiteSpace(_search) ? null : _search));
+            foreach (var customer in _results)
+            {
+                _ordersByCustomer[customer.Id] = await Orders.ListOrdersAsync(customerId: customer.Id);
+            }
         }
         catch (HttpRequestException)
         {
