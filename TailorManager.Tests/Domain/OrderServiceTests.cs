@@ -809,4 +809,17 @@ public class OrderServiceTests
         Assert.Throws<ArgumentException>(() => _service.RecordCommunication(order.Id, empty, _app.Employee));
         Assert.Empty(_service.GetOrder(order.Id).Communications);
     }
+
+    [Fact]
+    public void RegisterPayment_EmptyTransactionReference_ThrowsAndChangesNothing()
+    {
+        // Arrange
+        var order = _app.AddOrderReadyForPickup();
+
+        // Act + Assert
+        Assert.Throws<ArgumentException>(() => _service.RegisterPayment(order.Id, Examples.PaymentAmount, "", _app.Employee));
+        var found = _service.GetOrder(order.Id);
+        Assert.Empty(found.Payments);
+        Assert.Equal(OrderStatus.ReadyForPickup, found.Status);
+    }
 }
