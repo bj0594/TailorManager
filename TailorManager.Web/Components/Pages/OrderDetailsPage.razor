@@ -169,8 +169,14 @@ else
 
     private Task MarkDelivered() => Run(() => Client.MarkDeliveredAsync(Id));
 
+    // An empty note gets the API's validation answer, not a message, so the page checks it first.
     private async Task AddWorkNote()
     {
+        if (string.IsNullOrWhiteSpace(_newNote))
+        {
+            _error = "The note is required.";
+            return;
+        }
         if (await Run(() => Client.AddWorkNoteAsync(Id, _newNote)))
         {
             _newNote = "";
