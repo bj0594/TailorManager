@@ -971,9 +971,9 @@ No cycle, built on the module page: Register an employee and Log in (Innlogging)
 
 ### (FrontDesk) Create an order with a negative price
 
-- [ ] Core: creating an order fails when the price is negative
-- [ ] API: POST /orders → 400 Bad Request
-- [ ] Web: the order form shows "The price cannot be negative"
+- [x] Core: creating an order fails when the price is negative
+- [x] API: POST /orders → 400 Bad Request
+- [x] Web: the order form shows "The price cannot be negative"
 
 ### (FrontDesk) Create an order without a work description
 
