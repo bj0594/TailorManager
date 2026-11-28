@@ -27,6 +27,7 @@ public class CustomersController : ControllerBase
         return Ok(_service.GetCustomer(customerId));
     }
 
+    [Authorize(Roles = Roles.FrontDesk)]
     [HttpGet]
     public IActionResult GetAll([FromQuery] string? searchTerm)
     {
