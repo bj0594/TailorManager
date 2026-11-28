@@ -727,4 +727,15 @@ public class OrderServiceTests
             _service.AddOrder(customer.Id, OrderType.NewGarment, "", Examples.AgreedPrice, null, _app.Employee));
         Assert.Equal("The work description is required.", error.Message);
     }
+
+    [Fact]
+    public void RecordInitialApproval_SignedFormWithoutReference_ThrowsArgumentException()
+    {
+        // Arrange
+        var order = _app.AddOrder();
+
+        // Act + Assert
+        Assert.Throws<ArgumentException>(() => _service.RecordInitialApproval(order.Id, ApprovalMethod.SignedForm, null, _app.Employee));
+        Assert.Empty(_service.GetOrder(order.Id).CustomerApprovals);
+    }
 }
