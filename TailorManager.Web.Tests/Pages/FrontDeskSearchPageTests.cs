@@ -169,4 +169,24 @@ public class FrontDeskSearchPageTests : PageTestContext
         page.WaitForAssertion(() => Assert.Contains("The phone is required.", page.Find(".error").TextContent));
         Assert.Empty(_customers.Items);
     }
+
+    [Fact]
+    public void FrontDeskSearchPage_NegativePrice_ShowsTheMessage()
+    {
+        // Arrange: the API says no, with its message
+        _customers.Items.Add(TestDtos.NewCustomer());
+        _orders.Fail = new HttpRequestException("The price cannot be negative.");
+        var page = Render<FrontDeskSearchPage>();
+        page.Find("#search").Change(Examples.CustomerName);
+        page.Find("#search-button").Click();
+
+        // Act
+        page.WaitForElement(".results button.neworder").Click();
+        page.Find("#workDescription").Change(Examples.WorkDescription);
+        page.Find("#agreedPrice").Change("-1");
+        page.Find("form.order").Submit();
+
+        // Assert
+        page.WaitForAssertion(() => Assert.Contains("The price cannot be negative.", page.Find(".error").TextContent));
+    }
 }
