@@ -4,6 +4,8 @@ Enums are sent as text, like `"NewGarment"` and `"Submitted"`. Times are ISO 860
 
 Every endpoint except register and login needs a token from POST /auth/login. The role in parentheses after Auth is the part that may use the endpoint. The history records the logged-in employee from the token.
 
+Every endpoint except GET /health answers 503 Service Unavailable + the database's message when the database does not answer. The errors below leave it out.
+
 ```
 GET /health
 Request: none
@@ -39,7 +41,7 @@ Errors: 401 Unauthorized (no valid token)
 GET /customers?searchTerm={searchTerm}
 Auth: Bearer token (FrontDesk)
 Request: none
-Response: 200 OK + array of the customers whose name, phone or email matches, each with the same fields as in the POST /customers response
+Response: 200 OK + array of the customers whose name, phone or email matches, every customer when searchTerm is left out, each with the same fields as in the POST /customers response
 Errors: 401 Unauthorized (no valid token)
         403 Forbidden (not FrontDesk)
 
@@ -149,6 +151,7 @@ Errors: 401 Unauthorized (no valid token)
         404 Not Found (order does not exist)
         404 Not Found (decision request does not exist)
         409 Conflict (no recorded written response)
+        409 Conflict (the request is already answered)
 
 POST /orders/{orderId}/fittings
 Auth: Bearer token (Workshop)
@@ -169,6 +172,7 @@ Errors: 401 Unauthorized (no valid token)
         404 Not Found (order does not exist)
         404 Not Found (fitting does not exist)
         409 Conflict (order is not WaitingForFitting)
+        409 Conflict (the fitting is already completed)
 
 POST /orders/{orderId}/communications
 Auth: Bearer token (Workshop)
@@ -195,6 +199,7 @@ Request: { "amount": 450, "transactionReference": "TX-1001" }
 Response: 200 OK + the order, with the payment in "payments", "outstandingBalance": 0 and "status": "Delivered"
 Errors: 401 Unauthorized (no valid token)
         403 Forbidden (not FrontDesk)
+        400 Bad Request (empty transaction reference)
         404 Not Found (order does not exist)
         409 Conflict (order is not ReadyForPickup)
         409 Conflict (amount is not the outstanding balance)
