@@ -1,0 +1,47 @@
+using Bunit;
+using TailorManager.Web.Api;
+
+namespace TailorManager.Web.Tests;
+
+// CommunicationForm and CommunicationList on the order page. RenderOrder is in OrderDetailsPageTests.cs.
+public partial class OrderDetailsPageTests
+{
+    [Fact]
+    public void OrderDetailsPage_RecordCommunication_ShowsTheMessage()
+    {
+        // Arrange
+        _tokens.Role = Roles.Workshop;
+        var order = TestDtos.NewOrder() with { Status = "WaitingForCustomer" };
+        var page = RenderOrder(order);
+
+        // Act
+        page.Find("form.communication select.channel").Change("Email");
+        page.Find("form.communication select.direction").Change("Incoming");
+        page.Find("form.communication input.content").Change(Examples.CommunicationContent);
+        page.Find("form.communication").Submit();
+
+        // Assert
+        page.WaitForAssertion(() =>
+        {
+            var (id, communication) = Assert.Single(_orders.RecordedCommunications);
+            Assert.Equal(order.Id, id);
+            Assert.Equal(("Email", "Incoming", "Customer", Examples.CommunicationContent, "Received"),
+                (communication.Channel, communication.Direction, communication.Source, communication.Content, communication.Outcome));
+            Assert.Contains(Examples.CommunicationContent, page.Find("ul.communications").TextContent);
+        });
+    }
+
+    [Fact]
+    public void OrderDetailsPage_FailedMessage_ShowsFailed()
+    {
+        // Arrange
+        var failed = new CommunicationDto(Guid.NewGuid(), "SMS", "Outgoing", "Manual", Examples.CommunicationContent, "Failed", DateTimeOffset.Now);
+        var order = TestDtos.NewOrder() with { Status = "InProgress", Communications = [failed] };
+
+        // Act
+        var page = RenderOrder(order);
+
+        // Assert
+        Assert.Contains("Failed", Assert.Single(page.FindAll("ul.communications li")).TextContent);
+    }
+}

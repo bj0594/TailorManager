@@ -1,5 +1,5 @@
-using TailorManager.Web.Components;
 using TailorManager.Web.Api;
+using TailorManager.Web.Components;
 
 var builder = WebApplication.CreateBuilder(args);
 
