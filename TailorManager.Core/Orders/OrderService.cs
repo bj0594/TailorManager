@@ -119,7 +119,8 @@ public class OrderService
     public Order RecordCustomerDecision(Guid id, Guid requestId, Guid communicationId, bool approved, User employee)
     {
         var order = GetOrder(id);
-        var request = order.CustomerDecisionRequests.Single(r => r.Id == requestId);
+        var request = order.CustomerDecisionRequests.SingleOrDefault(r => r.Id == requestId)
+            ?? throw new KeyNotFoundException($"Decision request {requestId} was not found.");
 
         // An answered request cannot be answered again: the approved price would be added twice (§6).
         if (request.Status != DecisionStatus.Pending)
