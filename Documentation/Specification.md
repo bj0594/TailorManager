@@ -977,9 +977,9 @@ No cycle, built on the module page: Register an employee and Log in (Innlogging)
 
 ### (FrontDesk) Create an order without a work description
 
-- [ ] Core: creating an order fails when the work description is empty
-- [ ] API: POST /orders → 400 Bad Request
-- [ ] Web: the order form shows "The work description is required"
+- [x] Core: creating an order fails when the work description is empty
+- [x] API: POST /orders → 400 Bad Request
+- [x] Web: the order form shows "The work description is required"
 
 ### (FrontDesk) Initial approval without a document reference
 
