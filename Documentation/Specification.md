@@ -2,9 +2,9 @@
 
 ## 1 The project in my own words
 
-TailorManager is an order management system for tailoring businesses that handle new garment orders and repairs.
+TailorManager is an order management system for tailoring businesses that handle new garment orders, repairs and reclamations.
 
-Employees can register customers and orders, track workshop progress, schedule fittings, communicate with customers, register payments and see the complete history of each order.
+Employees can register customers and orders, pick the products and services for an order from a list, track workshop progress, schedule fittings, send and receive SMS and email with customers inside the order, register payments and see the complete history of each order in one timeline.
 
 Delivered as a .NET Web API and a Blazor Server website for the employees, with PostgreSQL in Docker Compose, from a GitHub repo.
 
@@ -46,6 +46,22 @@ Core (MUST):
 - (FrontDesk) Register a confirmed full payment, which delivers the order
 - (FrontDesk) Deliver an order with nothing to pay
 
+Milestone 2 (MUST):
+
+- (FrontDesk) Create an order step by step: type, customer, products and services, description and due date, earlier order, signed form, summary
+- (FrontDesk) Pick products and services from a fixed list, filtered by the order type, or add a manual line
+- (FrontDesk) Create a reclamation, which is always covered (price 0) and linked to an earlier order
+- (FrontDesk) Every order gets an order number, and can be found by it
+- (FrontDesk) The start page shows the search, today's fittings, the newest orders, the orders ready for pickup, and the orders that have been ready for more than 14 days
+- (Workshop) The start page shows the newest orders, my orders, my notifications, the most urgent orders, and the number of orders per status, payable and covered
+- (Workshop) Open the orders with one status from the menu
+- (Workshop) Take an order, also from another employee
+- (Workshop) Propose a product or service during the work, which is added when the customer approves it
+- (Workshop) Send SMS and email to the customer from the order, and see the customer's replies in the order
+- (Workshop) Get a notification when a customer replies, or when someone takes over my order
+- (Workshop → customer) An automated SMS and email is sent when an order enters WaitingForCustomer, WaitingForFitting or ReadyForPickup
+- (Both) The order page shows notes, messages, status changes and everything else in one timeline, newest first
+
 Rules:
 
 - An order follows Submitted → InProgress → ReadyForPickup → Delivered, with WaitingForCustomer and WaitingForFitting as temporary states that return to InProgress when all outstanding requests or appointments of that type are resolved.
@@ -64,18 +80,36 @@ Rules:
 - Delivered orders cannot be reopened. Reclamation work is registered as a new order linked to the original order.
 - The order history is append-only: earlier activities are never overwritten or deleted.
 
+Rules (milestone 2):
+
+- An order has at least one line. A line is a product or service from the list, or a manual line with its own description and price.
+- The price of a product is copied to the order line when it is picked. A later change to the list does not change earlier orders.
+- A product can only be picked for the order types it belongs to.
+- A reclamation is always covered: every line is created with price 0, and it must be linked to an earlier order from the same customer.
+- A product or service added during the work is a change to the agreed work and price, so it is proposed in a customer decision request and added only when the customer approves it. This is how a reclamation becomes payable.
+- An order is covered when it is a reclamation and its current agreed price is 0. Every other order is payable.
+- The due date is optional, and cannot be before the day the order is created.
+- Order numbers are given by the storage, in order, starting at 1001.
+- Only Workshop takes orders. Taking an order assigned to another employee moves it, and that employee gets a notification. Starting an unassigned order assigns it to the employee who starts it.
+- A note is internal. SMS and email always go to the customer's phone number and email address.
+- A message is queued first, and sent afterwards. A message that cannot be sent is marked Failed, and the failure is recorded in the history without changing the status.
+- A reply from the customer is recorded in the order, and an employee records the decision from it (the reply never approves a change by itself).
+- A reply by email is matched by the address it was sent to. A reply by SMS is matched by the phone number: to the customer's only order that is not Delivered, or else to the order with the latest message to that number. A reply that matches no order is ignored.
+- The same reply is only recorded once (the provider's message id).
+- The automated messages are sent by both SMS and email, in Norwegian, with the customer's name and the order number.
+
 Later / bonus (NOT NOW):
 
-- Free reclamation work when valid reclamation grounds are established
 - Charging the inspection fee (only when the customer agreed in writing at intake, no valid reclamation grounds are established, and no other work is performed)
 - Partial payments and deposits
 - Order cancellation and cancellation fees
 - Customer-facing order tracking
-- Inventory and material management
+- Stock and material management, and an admin page for the product list
+- Message templates and macros
 - Accounting integration
-- Direct email and SMS provider integrations
 - Payment terminal integration
 - Advanced reporting and business analytics
+- A status for garments on their way to the workshop
 
 ## 3 Flow
 
@@ -175,6 +209,43 @@ flowchart TD
 
 All relevant order activities are recorded in an append-only history: order creation, initial approvals, status changes, work notes, customer decisions, fittings, communication, price adjustments, notification requests and payments. The history references the detailed records instead of copying their contents.
 
+### Create an order (milestone 2)
+
+The order is created in one window, one step at a time. Next is only possible when the step is filled in, and the X closes the window without creating anything.
+
+```mermaid
+flowchart LR
+    type["1 Type<br/>NewGarment, Repair or Reclamation"] --> customer["2 Customer<br/>search, or a new customer"]
+    customer --> lines["3 Products and services<br/>from the list for the type, or a manual line"]
+    lines --> details["4 Description and due date<br/>(due date optional)"]
+    details --> earlier["5 Earlier order<br/>required for a reclamation"]
+    earlier --> signed["6 Signed form and inspection fee"]
+    signed --> summary["7 Summary<br/>lines, total, covered or payable"]
+    summary -- "Create" --> calls["POST /orders, then<br/>POST /approvals and /inspection-fee-agreements"]
+```
+
+### Messages to and from the customer (milestone 2)
+
+```mermaid
+sequenceDiagram
+    actor w as Workshop
+    participant a as API and Core
+    participant d as MessageDispatcher
+    participant p as Twilio or Mailgun
+    actor c as Customer
+    w->>a: POST /orders/{orderId}/messages
+    a->>a: a queued outgoing message, and a history entry
+    d->>a: the queued messages
+    d->>p: send the SMS or email
+    p-->>d: the provider's message id (Sent)
+    p->>c: SMS or email
+    p->>a: POST /webhooks/.../status (Delivered or Failed)
+    c->>p: reply
+    p->>a: POST /webhooks/sms or /webhooks/email, signed
+    a->>a: the reply in the order, and a notification to the assigned employee
+    w->>a: records the customer's decision from the reply
+```
+
 ```mermaid
 sequenceDiagram
     participant C as Client
@@ -273,9 +344,34 @@ erDiagram
         decimal Amount
         string TransactionReference
     }
+    Order ||--o{ OrderLine : "Lines (OrderId)"
+    OrderLine {
+        guid Id
+        guid ProductId
+        string Description
+        int Quantity
+        decimal UnitPrice
+    }
+    Product ||..o{ OrderLine : "ProductId (not a foreign key)"
+    Product {
+        guid Id
+        string Name
+        string Kind
+        decimal Price
+        string OrderTypes
+    }
+    Notification {
+        guid Id
+        guid EmployeeId
+        guid OrderId
+        string Type
+        datetime CreatedAt
+        datetime ReadAt
+    }
 ```
 
 Users is its own table. The history stores the employee's id and display name, so Order has no foreign key to User either.
+Products and Notifications are tables of their own (milestone 2). An order line copies the product's name and price, so a later change to the product does not change the order. The ProductId is kept to show where the line came from. The order's number, due date and assigned employee are columns on Orders.
 The history, the payments, the decision requests, the approvals, the price adjustments, the fittings and the communications are tables of their own, with OrderId as the foreign key. They are read with the order (`Include` in `EfOrderRepository`).
 
 ### Order status
@@ -297,7 +393,7 @@ stateDiagram-v2
 
 ### Architecture
 
-Every part of the system as it runs with Docker Compose. Solid arrows are requests, dotted arrows are dependencies. Start order (depends_on): db, then api when db is healthy, then web.
+Every part of the system as it runs with Docker Compose. Solid arrows are requests, dotted arrows are dependencies. Start order (depends_on): db, then api when db is healthy, then web. The providers and the webhooks are milestone 2. Locally, the providers reach the webhooks through a tunnel (ngrok or Visual Studio dev tunnels).
 
 ```mermaid
 flowchart LR
@@ -313,7 +409,9 @@ flowchart LR
         subgraph api["api: ASP.NET Core"]
             apiproj["TailorManager.Api<br/>controllers, /auth and /health<br/>JWT and roles"]
             core["TailorManager.Core<br/>CustomerService, OrderService and the rules"]
+            dispatcher["MessageDispatcher<br/>a BackgroundService that sends the queued messages"]
             apiproj -- "calls" --> core
+            dispatcher -- "calls" --> core
         end
 
         db[("db<br/>PostgreSQL<br/>Customers, Orders and Users")]
@@ -328,6 +426,15 @@ flowchart LR
     browser -- "HTTP localhost:5050" --> pgadmin
     pgadmin -- "db:5432" --> db
     db --- vol
+
+    subgraph providers["Providers (internet)"]
+        twilio["Twilio<br/>SMS"]
+        mailgun["Mailgun<br/>email"]
+    end
+    dispatcher -- "HTTPS, the API key" --> twilio
+    dispatcher -- "HTTPS, the API key" --> mailgun
+    twilio -- "POST /webhooks/sms, signed" --> apiproj
+    mailgun -- "POST /webhooks/email, signed" --> apiproj
 ```
 
 ### Login flow
@@ -347,27 +454,27 @@ sequenceDiagram
 
 ### Pages and navigation
 
-A customer has no page of its own. FrontDesk searches by name, phone number or email, and the results show the matching customers, each with its orders.
+Milestone 2. Every page but Home, login and register has a menu down the left side, with an icon and a name for each item. A customer has no page of its own: the search on the FrontDesk start page shows the matching customers, each with its orders, and an order number opens the order. New order and New customer open a window over the page.
 
 ```mermaid
 flowchart LR
     home["/<br/>Home"] -- "Log in" --> login["/login<br/>LoginPage"]
-    home -- "Register" --> register
-    login -- "logged in as FrontDesk" --> fdmenu{{FrontDesk menu}}
-    login -- "logged in as Workshop" --> wsmenu{{Workshop menu}}
-    register["/register<br/>RegisterPage"] -- "registered" --> login
-    fdmenu --> search["/front-desk<br/>FrontDeskSearchPage"]
-    search -- "New customer, or new order for a customer" --> search
-    search -- "clicks an order under a customer" --> order["/orders/{id}<br/>OrderDetailsPage"]
-    fdmenu --> ready["/front-desk/orders<br/>FrontDeskOrdersPage (ReadyForPickup)"]
-    ready -- "clicks an order" --> order
-    wsmenu --> wsorders["/workshop/orders<br/>WorkshopOrdersPage"]
+    home -- "Register" --> register["/register<br/>RegisterPage"]
+    register -- "registered" --> login
+    login -- "logged in as FrontDesk" --> fdhome["/front-desk<br/>FrontDeskHomePage"]
+    login -- "logged in as Workshop" --> wshome["/workshop<br/>WorkshopHomePage"]
+    fdhome -- "menu: New order" --> wizard[["NewOrderWindow<br/>7 steps"]]
+    fdhome -- "menu: New customer" --> newcustomer[["NewCustomerWindow"]]
+    fdhome -- "search: a customer's order, or an order number" --> order["/orders/{id}<br/>OrderDetailsPage"]
+    fdhome -- "a fitting, a new order, ready for pickup, ready for long" --> order
+    wizard -- "Create" --> order
+    wshome -- "menu: one icon per status" --> wsorders["/workshop/orders/{status}<br/>WorkshopOrdersPage"]
+    wshome -- "newest, my orders, urgent, a notification" --> order
     wsorders -- "clicks an order" --> order
-    search -- "nothing matches" --> nomatch[/Shows: No customers found/]
-    search -- "the API fails" --> error[/Shows: Could not load customers/]
+    fdhome -- "nothing matches" --> nomatch[/Shows: No customers found/]
+    fdhome -- "the API fails" --> error[/Shows: Could not load customers/]
     wsorders -- "the list is empty" --> empty[/Shows: No orders yet/]
     wsorders -- "the API fails" --> loaderror[/Shows: Could not load orders/]
-    ready -- "the API fails" --> loaderror
     order -- "not logged in (every page but Home, login and register)" --> login
 ```
 
@@ -376,27 +483,37 @@ flowchart LR
 | Type | Fields |
 | --- | --- |
 | Customer | Id (Guid), Name (string), Phone (string), Email (string), Address (string) |
-| Order | Id (Guid), CustomerId (Guid), Type (OrderType), WorkDescription (string), InitialAgreedPrice (decimal), ApprovedPriceAdjustments (List<PriceAdjustment>), CurrentAgreedPrice (decimal, calculated), OutstandingBalance (decimal, calculated), Status (OrderStatus), CreatedAt (DateTimeOffset), RelatedOrderId (Guid?), History (List<OrderHistoryEntry>), Fittings (List<FittingAppointment>), CustomerDecisionRequests (List<CustomerDecisionRequest>), CustomerApprovals (List<CustomerApproval>), Communications (List<CommunicationEntry>), Payments (List<Payment>) |
+| Order | Id (Guid), OrderNumber (int), CustomerId (Guid), Type (OrderType), WorkDescription (string), Lines (List<OrderLine>), InitialAgreedPrice (decimal), DueDate (DateOnly?), AssignedEmployeeId (Guid?), AssignedEmployeeName (string?), ReadyForPickupAt (DateTimeOffset?), IsCovered (bool, calculated), ApprovedPriceAdjustments (List<PriceAdjustment>), CurrentAgreedPrice (decimal, calculated), OutstandingBalance (decimal, calculated), Status (OrderStatus), CreatedAt (DateTimeOffset), RelatedOrderId (Guid?), History (List<OrderHistoryEntry>), Fittings (List<FittingAppointment>), CustomerDecisionRequests (List<CustomerDecisionRequest>), CustomerApprovals (List<CustomerApproval>), Communications (List<CommunicationEntry>), Payments (List<Payment>) |
 | OrderHistoryEntry | Id (Guid), Type (ActivityType), OccurredAt (DateTimeOffset), ActorId (Guid?), ActorDisplayName (string?), RelatedEntityId (Guid?), Note (string?), FromStatus (OrderStatus?), ToStatus (OrderStatus?) |
 | FittingAppointment | Id (Guid), ScheduledAt (DateTimeOffset), CompletedAt (DateTimeOffset?), Outcome (string?) |
-| CustomerDecisionRequest | Id (Guid), ProposedWorkChange (string), ProposedPriceAdjustment (decimal?), Status (DecisionStatus), ResponseCommunicationId (Guid?), RespondedAt (DateTimeOffset?) |
+| CustomerDecisionRequest | Id (Guid), ProposedWorkChange (string), ProposedPriceAdjustment (decimal?), ProductId (Guid?), Status (DecisionStatus), ResponseCommunicationId (Guid?), RespondedAt (DateTimeOffset?) |
 | CustomerApproval | Id (Guid), Scope (ApprovalScope), Method (ApprovalMethod), ApprovedAt (DateTimeOffset), RelatedDecisionRequestId (Guid?), CommunicationId (Guid?), DocumentReference (string?), ApprovedAmount (decimal?), ApprovedTerms (string?) |
 | PriceAdjustment | Id (Guid), Description (string), Amount (decimal), ApprovedAt (DateTimeOffset), CustomerApprovalId (Guid) |
-| CommunicationEntry | Id (Guid), Channel (CommunicationChannel), Direction (CommunicationDirection), Source (CommunicationSource), Content (string), Outcome (CommunicationOutcome), OccurredAt (DateTimeOffset) |
-| Payment | Id (Guid), Amount (decimal), ReceivedAt (DateTimeOffset), TransactionReference (string) |
+| CommunicationEntry | Id (Guid), Channel (CommunicationChannel), Direction (CommunicationDirection), Source (CommunicationSource), Content (string), Outcome (CommunicationOutcome), OccurredAt (DateTimeOffset), Address (string?), Subject (string?), ProviderMessageId (string?) |
+| Payment | Id (Guid), Amount (decimal), TransactionReference (string) |
+| OrderLine | Id (Guid), ProductId (Guid?), Description (string), Quantity (int), UnitPrice (decimal), LineTotal (decimal, calculated) |
+| Product | Id (Guid), Name (string), Kind (ProductKind), Price (decimal), OrderTypes (List<OrderType>) |
+| Notification | Id (Guid), EmployeeId (Guid), OrderId (Guid), OrderNumber (int), Type (NotificationType), CreatedAt (DateTimeOffset), ReadAt (DateTimeOffset?) |
+| NewOrderLine (record) | ProductId (Guid?), Description (string?), Quantity (int), UnitPrice (decimal?) |
+| OrderFilter (record) | Status (OrderStatus?), CustomerId (Guid?), AssignedEmployeeId (Guid?), ReadyForPickupBefore (DateTimeOffset?), Sort (OrderSort) |
+| StatusCount (record) | Status (OrderStatus), Payable (int), Covered (int) |
+| FittingOverview (record) | OrderId (Guid), OrderNumber (int), CustomerName (string), FittingId (Guid), ScheduledAt (DateTimeOffset), CompletedAt (DateTimeOffset?) |
 
 | Enum | Values |
 | --- | --- |
-| OrderType | NewGarment, Repair |
+| OrderType | NewGarment, Repair, Reclamation |
 | OrderStatus | Submitted, InProgress, WaitingForCustomer, WaitingForFitting, ReadyForPickup, Delivered |
-| ActivityType | OrderCreated, InitialApprovalRecorded, StatusChanged, WorkNoteAdded, CustomerDecisionRequested, CustomerDecisionRecorded, FittingScheduled, FittingCompleted, CommunicationRecorded, PriceAdjusted, InspectionFeeAgreementRecorded, NotificationRequested, PaymentReceived |
+| ActivityType | OrderCreated, InitialApprovalRecorded, StatusChanged, WorkNoteAdded, CustomerDecisionRequested, CustomerDecisionRecorded, FittingScheduled, FittingCompleted, CommunicationRecorded, PriceAdjusted, InspectionFeeAgreementRecorded, NotificationRequested, PaymentReceived, OrderAssigned, LineAdded, CommunicationFailed |
 | ApprovalMethod | SignedForm, Email, SMS |
 | ApprovalScope | InitialOrder, WorkChange, InspectionFee |
 | DecisionStatus | Pending, Approved, Rejected |
 | CommunicationChannel | Email, SMS |
 | CommunicationDirection | Incoming, Outgoing |
 | CommunicationSource | Manual, Automated, Customer |
-| CommunicationOutcome | Sent, Received, Failed |
+| CommunicationOutcome | Queued, Sent, Delivered, Received, Failed |
+| ProductKind | Product, Service |
+| NotificationType | CustomerReplied, OrderTakenOver |
+| OrderSort | Oldest, Newest, DueDate |
 
 Examples (the values the tests use, in the same order as the parameters of the method, after the ids):
 
@@ -410,6 +527,36 @@ Examples (the values the tests use, in the same order as the parameters of the m
 - Communication: Email, Incoming, Customer, "Yes, please take in the waist as well.", Received
 - Payment: 450m, "TX-1001"
 - Employee: "Kari", "Nordmann", shown as "Kari N."
+- Another employee: "Ola", "Hansen", shown as "Ola H."
+
+Examples (milestone 2):
+
+- The order above has one line: the service "Shorten trousers", quantity 1, 450m, so the agreed price is still 450m. Its order number is 1001.
+- Manual line: "Extra lining", 1, 200m
+- Due date: one week after the order is created
+- Reclamation: one line "Shorten trousers", 1, price 0, linked to order 1001
+- Message: SMS, "Hei! Vi har et spørsmål om ordren din."
+- Reply by SMS: from "+47 987 65 432", "Ja, det er greit", provider id "SM-1001"
+- Reply by email: from "anna@example.com" to the reply address of the message, "Ja, det er greit", provider id "MG-1001"
+
+The product list (fixed data in the database, the same in the fake):
+
+| Name | Kind | Price | Order types |
+| --- | --- | --- | --- |
+| Shorten trousers | Service | 450 | Repair, Reclamation |
+| Take in the waist | Service | 300 | Repair, Reclamation |
+| Replace zipper | Service | 350 | Repair, Reclamation |
+| Cleaning and pressing | Service | 400 | Repair, Reclamation |
+| Sew on silver buttons | Service | 250 | NewGarment, Repair, Reclamation |
+| Bunad shirt, made to measure | Product | 2400 | NewGarment |
+| Bunad apron | Product | 1800 | NewGarment |
+| Silver button | Product | 120 | NewGarment, Repair |
+
+The automated messages (fixed texts, templates are Later):
+
+- WaitingForCustomer: "Hei {name}! Vi foreslår en endring på ordre {number}: {change} ({price} kr). Svar på denne meldingen om det er greit."
+- WaitingForFitting: "Hei {name}! Du har prøving for ordre {number} {date} kl. {time}."
+- ReadyForPickup: "Hei {name}! Ordre {number} er klar til henting. Å betale: {balance} kr."
 
 ```text
 CustomerService
@@ -425,10 +572,17 @@ CustomerService
 
 OrderService
 
-- Order CreateOrder(Guid customerId, OrderType type, string workDescription, decimal agreedPrice, Guid? relatedOrderId)
-  → a new order with status Submitted and a history entry
+- Order CreateOrder(Guid customerId, OrderType type, string workDescription, IReadOnlyList<NewOrderLine> lines, Guid? relatedOrderId, DateOnly? dueDate)
+  → a new order with status Submitted, the next order number and a history entry
+  → a product line gets the product's name and price; InitialAgreedPrice is the sum of the line totals
+  → a reclamation gets price 0 on every line
+  (milestone 1 had decimal agreedPrice instead of the lines: it is now one manual line)
   Unknown customer: CustomerNotFoundException
-  Negative price or empty work description: ArgumentException
+  Unknown product: ProductNotFoundException
+  Empty work description, no lines, a quantity below 1, a manual line without description or price, a negative price: ArgumentException
+  A product that does not belong to the order type: ArgumentException
+  A reclamation without an earlier order, or with a manual line that has a price: ArgumentException
+  A due date before today: ArgumentException
   Unknown related order: OrderNotFoundException
   Related order belongs to another customer: InvalidOperationException
 - CustomerApproval RecordInitialApproval(Guid orderId, ApprovalMethod method, string? documentReference)
@@ -439,13 +593,24 @@ OrderService
   → records the written agreement to a possible inspection fee
   Unknown order: OrderNotFoundException
   Negative amount or missing document reference: ArgumentException
-- IReadOnlyList<Order> ListOrders(OrderStatus? status, Guid? customerId)
-  → the orders that match, all orders when both are null
+- IReadOnlyList<Order> ListOrders(OrderFilter filter)
+  → the orders that match, all orders when every filter is null
+  → sorted oldest first or newest first
+  → sorted by due date: only the orders that are not Delivered, the ones without a due date last
+  (milestone 1 had ListOrders(OrderStatus? status, Guid? customerId))
+- Order GetOrderByNumber(int orderNumber)
+  → the order with its history
+  Unknown number: OrderNotFoundException
+- IReadOnlyList<StatusCount> GetQueueSummary()
+  → for every status but Delivered, the number of payable and covered orders
+- IReadOnlyList<FittingOverview> ListFittings(DateTimeOffset from, DateTimeOffset to)
+  → the fittings in the period, with the order number and the customer's name, earliest first
 - Order GetOrder(Guid orderId)
   → the order with its history
   Unknown order: OrderNotFoundException
 - Order StartWork(Guid orderId)
   → status Submitted → InProgress, and a history entry
+  → assigns the order to the employee when nobody has it (milestone 2)
   Unknown order: OrderNotFoundException
   Not Submitted: InvalidOrderStatusException
 - Order AddWorkNote(Guid orderId, string note)
@@ -453,15 +618,20 @@ OrderService
   Unknown order: OrderNotFoundException
   Not InProgress: InvalidOrderStatusException
   Empty note: ArgumentException
-- Order RequestCustomerDecision(Guid orderId, string proposedWorkChange, decimal? proposedPriceAdjustment)
+- Order RequestCustomerDecision(Guid orderId, string proposedWorkChange, decimal? proposedPriceAdjustment, Guid? productId)
   → a pending request, status WaitingForCustomer, and a notification request when entering WaitingForCustomer
+  → with a product, the proposed price is the product's price (milestone 2)
+  → entering WaitingForCustomer queues the automated SMS and email (milestone 2)
   → can add further requests while already WaitingForCustomer, without a new notification request
   → the agreed price is not changed until the request is approved
   Unknown order: OrderNotFoundException
   Not InProgress or WaitingForCustomer: InvalidOrderStatusException
   Empty work change: ArgumentException
+  A product and a price adjustment together: ArgumentException
+  Unknown product: ProductNotFoundException
 - Order RecordCustomerDecision(Guid orderId, Guid requestId, Guid communicationId, bool approved)
   → records the written response, creates a CustomerApproval when approved, applies an approved price adjustment
+  → an approved request with a product adds an order line instead of a price adjustment, and a LineAdded history entry (milestone 2)
   → InProgress again when no request is pending
   Unknown order: OrderNotFoundException
   Unknown request: KeyNotFoundException
@@ -470,6 +640,7 @@ OrderService
 - Order ScheduleFitting(Guid orderId, DateTimeOffset scheduledAt)
   → a fitting appointment, and status WaitingForFitting
   → can add further appointments while already WaitingForFitting
+  → each fitting queues the automated SMS and email with its date and time (milestone 2)
   Unknown order: OrderNotFoundException
   Not InProgress or WaitingForFitting: InvalidOrderStatusException
   A date before the current time: ArgumentException
@@ -486,6 +657,7 @@ OrderService
   Empty content: ArgumentException
 - Order MarkReadyForPickup(Guid orderId)
   → status ReadyForPickup, a history entry and a notification request
+  → sets ReadyForPickupAt, and queues the automated SMS and email with the outstanding balance (milestone 2)
   Unknown order: OrderNotFoundException
   Not InProgress: InvalidOrderStatusException
 - Order RegisterPayment(Guid orderId, decimal amount, string transactionReference)
@@ -500,11 +672,49 @@ OrderService
   Unknown order: OrderNotFoundException
   Not ReadyForPickup: InvalidOrderStatusException
   Outstanding balance: PaymentRequiredException
+- Order AssignToMe(Guid orderId)  (milestone 2)
+  → the order is assigned to the employee, with an OrderAssigned history entry
+  → the employee who had it gets an OrderTakenOver notification
+  → no change when the employee already has it
+  Unknown order: OrderNotFoundException
+  Delivered: InvalidOrderStatusException
+- Order SendMessage(Guid orderId, CommunicationChannel channel, string content)  (milestone 2)
+  → a queued outgoing message (Manual) to the customer's phone number or email address, and a history entry
+  Unknown order: OrderNotFoundException
+  Empty content: ArgumentException
+
+ProductService (milestone 2)
+
+- IReadOnlyList<Product> ListProducts(OrderType? orderType)
+  → the products for the order type, every product when null, sorted by name
+
+MessageService (milestone 2)
+
+- Task<int> SendQueuedAsync()
+  → sends every queued message through ISmsSender or IEmailSender, and returns how many were sent
+  → a sent message gets Sent and the provider's message id
+  → a message the provider refuses gets Failed, and a CommunicationFailed history entry, without changing the status
+- Order? RecordIncomingSms(string fromPhone, string content, string providerMessageId, DateTimeOffset receivedAt)
+  → the reply as an incoming message (Customer, Received) in the matched order, and a CustomerReplied notification
+  → null when no order matches, or the provider's message id is already recorded
+- Order? RecordIncomingEmail(Guid repliedToMessageId, string fromAddress, string content, string providerMessageId, DateTimeOffset receivedAt)
+  → the same, in the order of the message that was replied to
+- void UpdateDeliveryStatus(string providerMessageId, CommunicationOutcome outcome)
+  → Delivered or Failed on the message; Failed also adds a CommunicationFailed history entry
+  → nothing when the id is unknown
+
+NotificationService (milestone 2)
+
+- IReadOnlyList<Notification> ListNotifications()
+  → the logged-in employee's notifications, unread first, then newest first
+- Notification MarkRead(Guid notificationId)
+  → sets ReadAt
+  Unknown notification, or another employee's: NotificationNotFoundException
 ```
 
 Exceptions:
 
-- CustomerNotFoundException and OrderNotFoundException derive from KeyNotFoundException.
+- CustomerNotFoundException, OrderNotFoundException, ProductNotFoundException and NotificationNotFoundException derive from KeyNotFoundException.
 - InvalidOrderStatusException, PaymentAmountMismatchException, DuplicatePaymentException and PaymentRequiredException derive from InvalidOperationException.
 
 Calculated values:
@@ -513,6 +723,10 @@ Calculated values:
 - OutstandingBalance = CurrentAgreedPrice − the sum of registered payments.
 - InitialAgreedPrice may be zero for an order that is done free of charge.
 - A price adjustment is only included in CurrentAgreedPrice after its CustomerApproval is recorded.
+- LineTotal = Quantity × UnitPrice.
+- InitialAgreedPrice = the sum of the line totals when the order is created (milestone 2).
+- CurrentAgreedPrice = InitialAgreedPrice + the approved price adjustments + the line totals of lines added during the work (milestone 2).
+- IsCovered = the type is Reclamation and CurrentAgreedPrice is 0 (milestone 2).
 
 History:
 
@@ -520,6 +734,8 @@ History:
 - RelatedEntityId references the fitting, decision request, approval, communication or payment.
 - Communication content is stored in CommunicationEntry, not copied into the history.
 - ActorDisplayName is the employee's first name and the first letter of the last name, like "Joakim B.".
+- A StatusChanged entry stores FromStatus and ToStatus, so the timeline can show "InProgress → WaitingForCustomer" (milestone 2: the fields are in §4, but not in the code yet).
+- The API keeps the history oldest first. The website shows it newest first (milestone 2).
 
 Dependencies:
 
@@ -528,45 +744,76 @@ Dependencies:
 - Core receives confirmed payment data. Checking it against the payment terminal is a later integration.
 - Core records communication and raises notification requests, but does not send email or SMS.
 - No HTTP, frontend, database or external providers in Core.
+- Milestone 2: IProductRepository (fixed data), INotificationRepository, and IUserRepository.GetByRole (the Workshop employees to notify when nobody has the order).
+- Milestone 2: ISmsSender and IEmailSender in Core, implemented in Infrastructure (TwilioSmsSender, MailgunEmailSender) and as fakes in the tests. Without provider settings, the API uses senders that only write to the log.
+- Milestone 2: the webhooks check the provider's signature in the API, before Core is called.
 - The API (TailorManager.Api) calls CustomerService and OrderService, and only translates their results and exceptions to status codes. The contract is in api.md.
 
 ### Web pages
 
+Milestone 2 replaces the pages from milestone 1: FrontDeskSearchPage and FrontDeskOrdersPage become FrontDeskHomePage, and the order forms move into NewOrderWindow and the timeline.
+
 ~~~text
 Hosting: Blazor Server
 Client:  own API (api.md), with the token from POST /auth/login
-Menu:    FrontDesk: Search, Ready for pickup. Workshop: Orders
+Menu:    down the left side, an icon and a name per item
+         FrontDesk: Home, New order, New customer
+         Workshop:  Home, and one item per status with the number of orders (GET /orders/summary)
 
 Home                     /                          shows: the site name, one sentence about it, and the Log in and Register buttons
-LoginPage                /login                     does:  log in, and go to the first page for the role
+LoginPage                /login                     does:  log in, and go to the start page for the role
                                                     calls: POST /auth/login, GET /auth/me
                                                     errors: "Wrong username or password"
 RegisterPage             /register                  does:  register with first name, last name and part
                                                     calls: POST /auth/register
                                                     errors: shows the message from 400 and 409
-FrontDeskSearchPage      /front-desk                shows: the customers whose name, phone or email matches, each with its orders
-                                                    does:  search, new customer form, new order form for a customer (with an earlier order to link to)
-                                                    calls: GET /customers?searchTerm=, GET /orders?customerId=, POST /customers, POST /orders
+FrontDeskHomePage        /front-desk                shows: the search, today's fittings, the newest submitted orders, the orders ready for pickup,
+                                                           and the orders ready for more than 14 days
+                                                    does:  the search shows the matching customers with their orders in a list under the field;
+                                                           an order number opens the order
+                                                    calls: GET /customers?searchTerm=, GET /orders?customerId=, GET /orders/number/{orderNumber},
+                                                           GET /fittings?from=&to=, GET /orders?status=Submitted&sort=newest,
+                                                           GET /orders?status=ReadyForPickup, GET /orders?status=ReadyForPickup&readyBefore=
                                                     states: no match ("No customers found"), error ("Could not load customers")
-FrontDeskOrdersPage      /front-desk/orders         shows: the orders that are ReadyForPickup
-                                                    calls: GET /orders?status=ReadyForPickup
-                                                    states: error ("Could not load orders")
-WorkshopOrdersPage       /workshop/orders           shows: the orders, filtered by status
+WorkshopHomePage         /workshop                  shows: the newest orders, my orders, my notifications, the most urgent orders (by due date),
+                                                           and the queues: per status, the payable and the covered orders
+                                                    calls: GET /orders?sort=newest, GET /orders?assignedTo=me, GET /notifications,
+                                                           GET /orders?sort=dueDate, GET /orders/summary
+                                                    does:  a notification opens its order and is marked read (PATCH /notifications/{id}/read)
+WorkshopOrdersPage       /workshop/orders/{status}  shows: the orders with the status from the menu
                                                     calls: GET /orders?status=
                                                     states: empty ("No orders yet"), error ("Could not load orders")
-OrderDetailsPage         /orders/{id}               shows: one order, its customer (name and phone), its price, outstanding balance and history
-                                                    does:  the buttons and forms for the logged-in part
+NewOrderWindow           (a window over the page)   does:  the 7 steps in §3: Next is only possible when the step is filled in,
+                                                           Previous goes back, and the X closes it without creating anything
+                                                    calls: GET /products?orderType=, GET /customers?searchTerm=, POST /customers, GET /orders?customerId=,
+                                                           POST /orders, POST /orders/{id}/approvals, POST /orders/{id}/inspection-fee-agreements
+                                                    errors: shows the message from 400, 404 and 409 on the step
+NewCustomerWindow        (a window over the page)   does:  the customer form, also used as step 2 of NewOrderWindow
+                                                    calls: POST /customers
+OrderDetailsPage         /orders/{id}               shows: at the top the order number, the description and the outstanding balance;
+                                                           the products and services with their totals;
+                                                           to the right, fixed: status, assigned employee, due date, customer (name, phone, email),
+                                                           earlier order, next fitting, payable or covered;
+                                                           below, the timeline newest first, with a line per date, and an icon per type:
+                                                           notes, messages (channel, content, Sent, Delivered or Failed), status changes (from → to),
+                                                           decision requests (Approve and Reject while pending), fittings (Complete while open),
+                                                           approvals and payments
+                                                    does:  the menu on the left has the actions for the logged-in part that the status allows;
+                                                           the row above the timeline chooses Note, SMS or Email and sends it;
+                                                           Workshop: Take order
                                                     calls: GET /orders/{id}, GET /customers/{id}, and the PATCH and POST endpoints under /orders/{id}
                                                     states: not found ("Order not found")
                                                     errors: shows the message from 400 and 409
 ~~~
 
-Stored in: PostgreSQL with EF Core (tables: Customers, Orders and Users, and the lists on an order in tables of their own).
+Stored in: PostgreSQL with EF Core (tables: Customers, Orders, Users, Products and Notifications, and the lists on an order in tables of their own). The products are fixed data (HasData in TailorManagerDbContext), and the order numbers come from a sequence that starts at 1001.
 
 Notes:
 
-- Reclamation work is registered as a new order linked to the original order. It has no OrderType of its own yet.
+- Reclamation work is registered as a new order linked to the original order. In milestone 2 it is its own OrderType, Reclamation, and is always covered.
 - CustomerApproval can record an agreed inspection fee, but how the fee is assessed and applied is Later (§2).
+- Milestone 2 changes code from milestone 1: CreateOrder takes lines instead of agreedPrice, ListOrders takes an OrderFilter, RequestCustomerDecision takes a productId, and the website shows the history newest first. The tests for those are changed in the cycle that changes the method (the old agreedPrice becomes one manual line), not deleted.
+- The Theory tests get the new order actions: "Act on an unknown order" gets AssignToMe and SendMessage, and "Act on a delivered order" gets AssignToMe (a message can still be sent after delivery).
 - OrderStatus holds one status at a time. An order that waits for a customer decision and a fitting at the same time is not defined yet (§6).
 - Employees log in (§6). Each method that adds a history entry takes the logged-in employee as its last parameter, and the controllers send the employee from the token. The first one is tested in "The history shows who did it" in §5.
 
@@ -1110,9 +1357,310 @@ Manual checks:
 Later questions:
 
 - [ ] Can an order wait for a customer decision and a fitting at the same time?
-- [ ] When is reclamation work free, and who decides that the grounds are valid?
+- [x] When is reclamation work free, and who decides that the grounds are valid? (milestone 2: a reclamation is always covered, and FrontDesk decides by choosing the type)
 - [ ] When is the inspection fee charged, and how is it calculated?
 - [ ] Is a fitting outside opening hours invalid?
+
+**Milestone 2**
+
+The same rules as above: one heading per function, the main flow first, then login (401) and the role (403), the rules (409), the invalid input (400) and the unknown ids (404). The headings come in the order the cycles are taken: the order lines and numbers first, because everything after builds on them, then the lists, the assignment and the notifications, the timeline, the messages, and last the windows and pages in the website.
+
+### (FrontDesk) List the products for an order type
+
+- [ ] Core: the products for an order type, sorted by name, and every product without a type
+- [ ] API: GET /products?orderType={orderType} → 200 OK
+- [ ] Web client: ListProductsAsync gets /products with the type
+- [ ] EF: the fixed products are in the database, and the filter runs there
+
+### Products require login
+
+- [ ] API: GET /products without a token → 401 Unauthorized
+
+### (FrontDesk) Create an order with products
+
+- [ ] Core: a product line gets the product's name and price, and the agreed price is the sum of the lines
+- [ ] Core: a manual line keeps its own description and price
+- [ ] API: POST /orders with lines → 201 Created, with the lines and the agreed price
+- [ ] Web client: CreateOrderAsync posts the lines
+- [ ] EF: the lines are read back with the order
+
+### (FrontDesk) The order number
+
+- [ ] Core: a new order gets the next order number, starting at 1001
+- [ ] API: POST /orders → 201 Created, with orderNumber
+- [ ] API: GET /orders/number/{orderNumber} → 200 OK
+- [ ] Web client: GetOrderByNumberAsync gets /orders/number/{orderNumber}
+- [ ] EF: the numbers come from the database sequence, and an order is found by its number
+
+### (FrontDesk) Create a reclamation
+
+- [ ] Core: a reclamation gets price 0 on every line, and is covered
+- [ ] API: POST /orders with type Reclamation → 201 Created, with isCovered true
+
+### (FrontDesk) Create an order with a due date
+
+- [ ] Core: the due date is stored, and an order without one has none
+- [ ] API: POST /orders with dueDate → 201 Created
+- [ ] EF: the due date is saved
+
+### (FrontDesk) Create an order without lines
+
+- [ ] Core: creating an order without lines fails
+- [ ] API: POST /orders → 400 Bad Request
+
+### (FrontDesk) Create an order with an invalid line
+
+- [ ] Core: a quantity below 1, a manual line without description or price, and a negative price fail (one Theory)
+- [ ] API: POST /orders → 400 Bad Request
+
+### (FrontDesk) Pick a product for the wrong order type
+
+- [ ] Core: a product that does not belong to the order type fails
+- [ ] API: POST /orders → 400 Bad Request
+
+### (FrontDesk) Create a reclamation without an earlier order
+
+- [ ] Core: a reclamation without an earlier order fails
+- [ ] API: POST /orders → 400 Bad Request
+
+### (FrontDesk) Create a reclamation with a price
+
+- [ ] Core: a reclamation with a manual line that has a price fails
+- [ ] API: POST /orders → 400 Bad Request
+
+### (FrontDesk) Create an order with a due date in the past
+
+- [ ] Core: a due date before today fails
+- [ ] API: POST /orders → 400 Bad Request
+
+### (FrontDesk) Create an order with an unknown product
+
+- [ ] Core: creating an order fails when the product does not exist
+- [ ] API: POST /orders → 404 Not Found
+
+### (FrontDesk) Open an unknown order number
+
+- [ ] Core: finding an order fails when the number does not exist
+- [ ] API: GET /orders/number/{orderNumber} → 404 Not Found
+
+### (Workshop) The queues
+
+- [ ] Core: for every status but Delivered, the number of payable and covered orders
+- [ ] API: GET /orders/summary → 200 OK
+- [ ] Web client: GetQueueSummaryAsync gets /orders/summary
+
+### (Workshop) Newest and most urgent orders
+
+- [ ] Core: the orders can be sorted newest first, and by due date without the Delivered ones and with no due date last
+- [ ] API: GET /orders?sort=newest and GET /orders?sort=dueDate → 200 OK
+- [ ] Web client: ListOrdersAsync sends the sort
+- [ ] EF: the sorting runs in the database
+
+### (FrontDesk) Ready for pickup for a long time
+
+- [ ] Core: marking an order ReadyForPickup sets ReadyForPickupAt, and the orders can be filtered on it
+- [ ] API: GET /orders?status=ReadyForPickup&readyBefore={time} → 200 OK
+- [ ] EF: ReadyForPickupAt is saved, and the filter runs in the database
+
+### (FrontDesk) Today's fittings
+
+- [ ] Core: the fittings in a period, with the order number and the customer's name, earliest first
+- [ ] API: GET /fittings?from={time}&to={time} → 200 OK
+- [ ] Web client: ListFittingsAsync gets /fittings with the period
+- [ ] EF: the fittings are found in the database
+
+### (Workshop) Take an order
+
+- [ ] Core: taking an order assigns it to the employee, with an OrderAssigned history entry
+- [ ] API: PATCH /orders/{orderId}/assign → 200 OK, with the employee's name
+- [ ] Web client: AssignToMeAsync patches /orders/{orderId}/assign
+- [ ] EF: the assigned employee is saved
+
+### (Workshop) Only Workshop can take orders
+
+- [ ] API: PATCH /orders/{orderId}/assign as FrontDesk → 403 Forbidden
+
+### (Workshop) Starting an order takes it
+
+- [ ] Core: starting an order nobody has assigns it to the employee who starts it
+
+### (Workshop) My orders
+
+- [ ] Core: the orders can be filtered on the assigned employee
+- [ ] API: GET /orders?assignedTo=me → 200 OK, the logged-in employee's orders
+
+### (Workshop) Take over another employee's order
+
+- [ ] Core: the order moves, and the employee who had it gets an OrderTakenOver notification
+- [ ] Core: taking an order you already have changes nothing
+
+### (Workshop) My notifications
+
+- [ ] Core: the logged-in employee's notifications, unread first, then newest first
+- [ ] API: GET /notifications → 200 OK
+- [ ] Web client: ListNotificationsAsync gets /notifications
+- [ ] EF: the notifications are saved and read back per employee
+
+### Notifications require login
+
+- [ ] API: GET /notifications without a token → 401 Unauthorized
+
+### (Workshop) Mark a notification read
+
+- [ ] Core: marking a notification read sets ReadAt
+- [ ] API: PATCH /notifications/{notificationId}/read → 200 OK
+- [ ] Web client: MarkReadAsync patches /notifications/{notificationId}/read
+
+### (Workshop) Take a delivered order
+
+- [ ] Core: taking a Delivered order fails (in the Theory "Act on a delivered order")
+- [ ] API: PATCH /orders/{orderId}/assign → 409 Conflict
+
+### (Workshop) Mark another employee's notification read
+
+- [ ] Core: marking an unknown notification or another employee's notification read fails
+- [ ] API: PATCH /notifications/{notificationId}/read → 404 Not Found
+
+### (Workshop) Propose a product during the work
+
+- [ ] Core: a decision request with a product proposes the product's price
+- [ ] Core: an approved request with a product adds an order line and a LineAdded history entry, and a reclamation becomes payable
+- [ ] API: POST /orders/{orderId}/decision-requests with productId → 200 OK
+- [ ] Web client: RequestCustomerDecisionAsync sends the productId
+- [ ] EF: the added line is saved
+
+### (Workshop) Propose a product and a price together
+
+- [ ] Core: a decision request with both a product and a price adjustment fails
+- [ ] API: POST /orders/{orderId}/decision-requests → 400 Bad Request
+
+### (Workshop) Propose an unknown product
+
+- [ ] Core: a decision request fails when the product does not exist
+- [ ] API: POST /orders/{orderId}/decision-requests → 404 Not Found
+
+### Status changes in the history
+
+- [ ] Core: a StatusChanged entry stores the status before and after
+- [ ] API: GET /orders/{orderId} → 200 OK, with fromStatus and toStatus in the history
+- [ ] EF: fromStatus and toStatus are saved
+
+### (Workshop) Send a message to the customer
+
+- [ ] Core: an SMS or email is queued to the customer's phone number or email address, with a history entry
+- [ ] API: POST /orders/{orderId}/messages → 200 OK, with the queued message
+- [ ] Web client: SendMessageAsync posts to /orders/{orderId}/messages
+- [ ] EF: the queued message is saved with its address
+
+### (Workshop) Only Workshop can send messages
+
+- [ ] API: POST /orders/{orderId}/messages as FrontDesk → 403 Forbidden
+
+### (Workshop) Send an empty message
+
+- [ ] Core: sending a message without content fails
+- [ ] API: POST /orders/{orderId}/messages → 400 Bad Request
+
+### Send the queued messages
+
+- [ ] Core: SendQueuedAsync sends each queued message through ISmsSender or IEmailSender, and marks it Sent with the provider's id
+- [ ] Core: a message the provider refuses is marked Failed, with a CommunicationFailed history entry, and the status is unchanged
+- [ ] Infrastructure: TwilioSmsSender posts the SMS to Twilio and returns its id (a stubbed HttpClient)
+- [ ] Infrastructure: MailgunEmailSender posts the email to Mailgun, with the reply address, and returns its id (a stubbed HttpClient)
+- [ ] API: without provider settings, the API starts with the senders that only write to the log
+- [ ] EF: the queued messages are found in the database
+
+### Automated messages
+
+- [ ] Core: entering WaitingForCustomer queues an SMS and an email with the customer's name, the order number, the change and the price
+- [ ] Core: each scheduled fitting queues an SMS and an email with its date and time
+- [ ] Core: ReadyForPickup queues an SMS and an email with the outstanding balance
+- [ ] Core: a second decision request while waiting queues no new messages
+
+### The delivery status
+
+- [ ] Core: Delivered or Failed is set on the message with the provider's id, and Failed adds a CommunicationFailed history entry
+- [ ] Core: an unknown provider id changes nothing
+- [ ] API: POST /webhooks/sms/status and /webhooks/email/status with a valid signature → 200 OK
+
+### The customer replies by SMS
+
+- [ ] Core: the reply is matched by the phone number's digits, without +47 and spaces, to the customer's only order that is not Delivered, or else to the order with the latest message to that number
+- [ ] Core: the reply is recorded as an incoming message from the customer, and the assigned employee gets a CustomerReplied notification (every Workshop employee when nobody has the order)
+- [ ] API: POST /webhooks/sms with a valid signature → 200 OK
+- [ ] EF: the customer is found by the phone number in the database
+
+### The customer replies by email
+
+- [ ] Core: the reply is recorded in the order of the message it replies to, with a notification
+- [ ] API: POST /webhooks/email with a valid signature → 200 OK
+
+### The same reply twice
+
+- [ ] Core: a reply with a provider id that is already recorded is ignored
+- [ ] API: POST /webhooks/sms twice → 200 OK, one message in the order
+- [ ] EF: the message is found by the provider id in the database
+
+### A reply that matches no order
+
+- [ ] Core: a reply from an unknown number, or to an unknown message, is ignored
+- [ ] API: POST /webhooks/sms → 200 OK
+
+### A webhook without a valid signature
+
+- [ ] API: POST /webhooks/sms and /webhooks/email with a missing or wrong signature → 401 Unauthorized, and nothing is recorded
+
+### (Both) The menu
+
+- [ ] Web: the menu is down the left side, with an icon and a name per item, for the logged-in part
+- [ ] Web: the Workshop menu has one item per status with the number of orders, and opens the list for the status
+
+### (FrontDesk) The FrontDesk start page
+
+- [ ] Web: the start page shows today's fittings, the newest submitted orders, the orders ready for pickup, and the ones ready for more than 14 days
+- [ ] Web: the search shows the matching customers with their orders under the field, and an order number opens the order
+- [ ] Web: the search shows "No customers found" and "Could not load customers"
+
+### (Workshop) The Workshop start page
+
+- [ ] Web: the start page shows the newest orders, my orders, my notifications, the most urgent orders, and the queues
+- [ ] Web: a notification opens its order and is marked read
+
+### (FrontDesk) The new order window
+
+- [ ] Web: the window shows the 7 steps, and Next is only possible when the step is filled in
+- [ ] Web: the product step only shows the products for the chosen type, and a manual line can be added
+- [ ] Web: the earlier order is required for a reclamation
+- [ ] Web: the summary shows the lines, the total, and payable or covered
+- [ ] Web: Create sends the order, the signed form and the inspection fee, and opens the order
+- [ ] Web: the X closes the window without creating anything
+- [ ] Web: a new customer can be added in the customer step
+- [ ] Web: the step shows the API's message when it says no
+
+### (FrontDesk) The new customer window
+
+- [ ] Web: the window adds a customer from the menu
+
+### (Both) The order page
+
+- [ ] Web: the top shows the order number, the description and the outstanding balance, and the products and services with their totals
+- [ ] Web: the column to the right shows the status, the assigned employee, the due date, the customer, the earlier order, the next fitting, and payable or covered
+- [ ] Web: the menu on the left only shows the actions for the logged-in part that the status allows
+- [ ] Web: Take order is shown for Workshop
+
+### (Both) The timeline
+
+- [ ] Web: the timeline shows every entry newest first, with a line per date and an icon per type
+- [ ] Web: a note shows its text, a message its channel, content and Sent, Delivered or Failed, and a status change from → to
+- [ ] Web: a pending decision request has Approve and Reject, and an open fitting has Complete
+- [ ] Web: the row above the timeline sends a note, an SMS or an email
+
+Manual checks (milestone 2):
+
+- [ ] An SMS from the order reaches a verified phone (Twilio trial), and the reply shows in the order (through a tunnel)
+- [ ] An email from the order arrives, and the reply shows in the order
+- [ ] The automated messages arrive when the order enters WaitingForCustomer, WaitingForFitting and ReadyForPickup
+- [ ] The provider keys are not in the repository
 
 ## 6 Questions, assumptions and decisions
 
@@ -1128,12 +1676,12 @@ Decisions:
 - Decision: a status flow for orders: Submitted, InProgress, WaitingForCustomer, WaitingForFitting, ReadyForPickup, Delivered (the diagram in §3).
 - Decision: two types, Customer and Order, and an order points to its customer with CustomerId.
 - Decision: rules use the clock through TimeProvider (fitting dates and timestamps).
-- Decision: no email or SMS provider in the first version. Core raises notification requests, and sending them is Later.
+- Decision: no email or SMS provider in the first version. Core raises notification requests, and sending them is Later. (Milestone 2: Twilio for SMS and Mailgun for email, see below.)
 - Decision: no payment terminal integration in the first version. Core only receives confirmed payments.
-- Decision: new garments and repairs are the same Order type, separated by OrderType.
+- Decision: new garments and repairs are the same Order type, separated by OrderType. (Milestone 2: reclamations too.)
 - Decision: a customer needs name, phone number, email address and postal address.
 - Decision: every order has an append-only history of status changes, work notes, communication, fittings, approvals and payments.
-- Decision: the agreed price is registered when the order is created.
+- Decision: the agreed price is registered when the order is created. (Milestone 2: as the sum of the order lines.)
 - Decision: every change to the agreed work or price requires written customer approval, also when the price does not change.
 - Decision: the initial approval is a signed form at intake.
 - Decision: changes during the work can be approved by email or SMS, linked to the specific decision request.
@@ -1146,9 +1694,9 @@ Decisions:
 - Decision: incorrect amounts and unconfirmed payments are rejected without changing the order or its status.
 - Decision: a payment without a transaction reference is invalid (duplicate payments cannot be found without it).
 - Decision: reclamation work is a new order linked to the original order, with its own history.
-- Decision: free reclamation work and charging the inspection fee are Later, until the shop has answered who decides the reclamation grounds and how the fee is calculated.
+- Decision: charging the inspection fee is Later, until the shop has answered how the fee is calculated. (Free reclamation work was Later too; milestone 2 decides it, see below.)
 - Decision: a possible inspection fee must be agreed in writing at intake.
-- Decision: automated customer notifications are raised when an order enters WaitingForCustomer or ReadyForPickup.
+- Decision: automated customer notifications are raised when an order enters WaitingForCustomer or ReadyForPickup. (Milestone 2: also for each fitting, and they are sent.)
 - Decision: delivered orders cannot be reopened. Every order action with a status rule is tested once on a Delivered order, in one Theory.
 - Decision: order cancellation is not in the first version.
 - Decision: the exceptions for unknown customers and orders derive from KeyNotFoundException, and the exceptions for rules derive from InvalidOperationException, so an API can map them to 404 and 409 later.
@@ -1162,10 +1710,35 @@ Decisions:
 - Decision: the website has one menu per part, and the order page only shows the buttons for the logged-in part.
 - Decision: JWT in the Authorization header, signed with Jwt:Key. The key is only in appsettings.Development.json, so another environment must set Jwt__Key
 
+Decisions (milestone 2):
+
+- Decision: an order has order lines. A line is a product or service from a fixed list, or a manual line, and its price is copied when it is added.
+- Decision: the product list is fixed data in the database (HasData), without an admin page. A manual line is only saved on its order.
+- Decision: a product belongs to one or more order types, and the list is filtered on the type of the order.
+- Decision: Reclamation is its own OrderType. A reclamation is always covered (price 0 on every line) and linked to an earlier order. FrontDesk decides that it is a reclamation by choosing the type.
+- Decision: a product added during the work goes through a customer decision request, like every other change to the work or the price. That is how a reclamation becomes payable.
+- Decision: covered or payable is calculated from the type and the price, not stored.
+- Decision: every order gets an order number from a database sequence, starting at 1001. The Guid stays the id in the API.
+- Decision: the due date is optional, and only a date (DateOnly).
+- Decision: an order has one assigned employee. Only Workshop takes orders, and anyone in Workshop can take an order from another employee, who is notified.
+- Decision: a notification belongs to one employee: a customer replied (to the assigned employee, or to every Workshop employee when nobody has the order), or my order was taken over.
+- Decision: a note is internal. SMS and email go to the customer. Customers have no access to their orders.
+- Decision: Twilio for SMS and Mailgun for email (EU region), behind ISmsSender and IEmailSender, with the free trial and the free plan while developing. Another provider is another class in Infrastructure.
+- Decision: outgoing messages are queued in the database first, and a BackgroundService in the API sends them (an outbox), so an order action never fails because a provider is down.
+- Decision: a reply never approves a change by itself. It is recorded in the order, and an employee records the decision from it.
+- Decision: an email is sent with a reply address that holds the message id, so the reply finds its order. An SMS reply is matched by the phone number's digits (without +47 and spaces).
+- Decision: the webhooks are open to the internet without JWT, and check the provider's signature instead. A provider can send the same webhook twice, so a message is only recorded once per provider id.
+- Decision: the automated messages are fixed texts in Norwegian, sent by both SMS and email when an order enters WaitingForCustomer, for each fitting, and when it enters ReadyForPickup. Templates and macros are Later.
+- Decision: the provider keys are environment settings (Twilio__AuthToken, Mailgun__ApiKey and the like), never in the repository. Without them, the API logs the messages instead of sending them.
+- Decision: no status for garments on their way between the counter and the workshop (a ten-minute walk). "Newest orders" shows the submitted ones instead.
+- Decision: "ready for a long time" means ReadyForPickup for more than 14 days.
+- Decision: the website has a menu down the left side, with an icon and a name per item, and a start page per part. New order and New customer are windows over the page.
+- Decision: the API keeps the history oldest first, and the website shows it newest first in one timeline.
+
 Assumptions:
 
 - Assumption: customers do not log in. Only employees use the system.
-- Assumption: an order is either a new garment or a repair.
+- Assumption: an order is a new garment, a repair or a reclamation.
 - Assumption: WaitingForCustomer and WaitingForFitting are temporary statuses.
 - Assumption: a fitting needs a date and time, and an employee records when it is completed.
 - Assumption: communication and written approvals belong to an order and are kept in its history.
@@ -1182,9 +1755,9 @@ Questions:
 - Question: which details are required for a new garment order, and which for a repair? (the shop)
 - Question: should the address be one field, or street, postal code and city? (the shop)
 - Question: can an order wait for a customer decision and a fitting at the same time? (the shop)
-- Question: should a reclamation be its own OrderType, or a kind of Repair? (me)
-- Question: who decides that reclamation grounds are valid, and how is it documented? (the shop)
+- Question: how is a reclamation documented, beyond the link to the earlier order? (the shop)
 - Question: how is the inspection fee calculated? (the shop)
 - Question: which payment terminal is used, and how does it report confirmed payments? (the shop)
-- Question: which email and SMS providers should be used, and how are replies matched to the right order? (the shop)
-- Question: should automated notifications use email, SMS or both? (the shop)
+- Question: can a customer say no to SMS or email, and should the order remember it? (the shop)
+- Question: how long are customers and orders kept, and how is a customer deleted? (the shop, GDPR)
+- Question: which products and services, at which prices, should the list have? (the shop; the list in §4 is examples)
