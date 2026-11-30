@@ -1609,6 +1609,8 @@ The same rules as above: one heading per function, the main flow first, then log
 ### A webhook without a valid signature
 
 - [ ] API: POST /webhooks/sms and /webhooks/email with a missing or wrong signature → 401 Unauthorized, and nothing is recorded
+- [ ] Infrastructure: a saved Twilio webhook is read (From, Body, MessageSid), and X-Twilio-Signature is checked against the auth token
+- [ ] Infrastructure: a saved Mailgun webhook is read (recipient, sender, stripped-text, Message-Id), and its signature (timestamp, token, signature) is checked against the signing key
 
 ### (Both) The menu
 
@@ -1661,6 +1663,8 @@ Manual checks (milestone 2):
 - [ ] An email from the order arrives, and the reply shows in the order
 - [ ] The automated messages arrive when the order enters WaitingForCustomer, WaitingForFitting and ReadyForPickup
 - [ ] The provider keys are not in the repository
+- [ ] The queued messages are sent by the BackgroundService within a minute, without anyone calling the API
+- [ ] The pages look like the mockups: the menu with icons on the left, the fixed column to the right on the order page, and the timeline that scrolls to the start of the order
 
 ## 6 Questions, assumptions and decisions
 
