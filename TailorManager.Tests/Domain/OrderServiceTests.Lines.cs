@@ -168,4 +168,17 @@ public partial class OrderServiceTests
             _service.AddOrder(earlier.CustomerId, OrderType.Reclamation, Examples.WorkDescription, lines, earlier.Id, null, _app.Employee));
         Assert.Equal("A reclamation is covered: a manual line cannot have a price.", error.Message);
     }
+
+    [Fact]
+    public void AddOrder_DueDateBeforeToday_ThrowsArgumentException()
+    {
+        // Arrange
+        var customer = _app.AddCustomer();
+        var yesterday = DateOnly.FromDateTime(_app.Clock.Now.UtcDateTime).AddDays(-1);
+
+        // Act + Assert
+        var error = Assert.Throws<ArgumentException>(() =>
+            _service.AddOrder(customer.Id, OrderType.NewGarment, Examples.WorkDescription, TestData.ManualLine(), null, yesterday, _app.Employee));
+        Assert.Equal("The due date has passed.", error.Message);
+    }
 }
