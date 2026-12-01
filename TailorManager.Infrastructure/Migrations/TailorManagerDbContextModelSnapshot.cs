@@ -22,6 +22,9 @@ namespace TailorManager.Infrastructure.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.HasSequence<int>("OrderNumbers")
+                .StartsAt(1001L);
+
             modelBuilder.Entity("TailorManager.Core.CommunicationEntry", b =>
                 {
                     b.Property<Guid>("Id")
@@ -192,6 +195,11 @@ namespace TailorManager.Infrastructure.Migrations
                     b.Property<decimal>("InitialAgreedPrice")
                         .HasColumnType("numeric");
 
+                    b.Property<int>("OrderNumber")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValueSql("nextval('\"OrderNumbers\"')");
+
                     b.Property<Guid?>("RelatedOrderId")
                         .HasColumnType("uuid");
 
@@ -206,6 +214,9 @@ namespace TailorManager.Infrastructure.Migrations
                         .HasColumnType("text");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("OrderNumber")
+                        .IsUnique();
 
                     b.ToTable("Orders");
                 });

@@ -38,4 +38,16 @@ public partial class OrderServiceTests
         Assert.Equal(Examples.ManualLineDescription, line.Description);
         Assert.Equal(Examples.ManualLinePrice, order.InitialAgreedPrice);
     }
+
+    [Fact]
+    public void AddOrder_TwoOrders_GetTheNextNumbersFrom1001()
+    {
+        // Act
+        var first = _app.AddOrder();
+        var second = _app.AddOrder();
+
+        // Assert
+        Assert.Equal(Examples.FirstOrderNumber, first.OrderNumber);
+        Assert.Equal(Examples.FirstOrderNumber + 1, second.OrderNumber);
+    }
 }

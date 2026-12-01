@@ -5,6 +5,10 @@ namespace TailorManager.Core;
 public class Order
 {
     public Guid Id { get; set; }
+
+    // The number the shop and the customer use, like 1001. The repository gives it when the order is added (§6).
+    public int OrderNumber { get; set; }
+
     public Guid CustomerId { get; set; }
     public OrderType Type { get; set; }
     public string WorkDescription { get; set; } = "";

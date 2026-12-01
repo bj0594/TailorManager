@@ -18,6 +18,12 @@ public class TailorManagerDbContext : DbContext
     {
         modelBuilder.Entity<User>().HasIndex(u => u.Username).IsUnique();
 
+        // The order numbers come from a sequence that starts at 1001 (§6). The column's default takes the next one,
+        // and EF reads it back after SaveChanges.
+        modelBuilder.HasSequence<int>("OrderNumbers").StartsAt(1001);
+        modelBuilder.Entity<Order>().Property(o => o.OrderNumber).HasDefaultValueSql("nextval('\"OrderNumbers\"')");
+        modelBuilder.Entity<Order>().HasIndex(o => o.OrderNumber).IsUnique();
+
         // The lines on an order get their id in Core (Guid.NewGuid()), not from the database.
         // Without ValueGeneratedNever, EF thinks a new line with an id is an old one, and the save fails.
         modelBuilder.Entity<OrderHistoryEntry>().Property(e => e.Id).ValueGeneratedNever();
