@@ -147,4 +147,19 @@ public partial class OrdersApiTests
         // Assert
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
+
+    [Fact]
+    public async Task PostOrders_ReclamationWithPrice_ReturnsBadRequest()
+    {
+        // Arrange
+        var client = await _factory.LogInAsFrontDeskAsync();
+        var earlier = await client.CreateOrderAsync();
+        var lines = new[] { new { productId = (Guid?)null, description = Examples.ManualLineDescription, quantity = 1, unitPrice = Examples.ManualLinePrice } };
+
+        // Act
+        var response = await client.PostAsJsonAsync("/orders", new { customerId = earlier.CustomerId, type = "Reclamation", workDescription = Examples.WorkDescription, lines, relatedOrderId = earlier.Id });
+
+        // Assert
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
 }
