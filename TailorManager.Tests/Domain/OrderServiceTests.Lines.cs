@@ -142,4 +142,17 @@ public partial class OrderServiceTests
             _service.AddOrder(customer.Id, OrderType.Repair, Examples.WorkDescription, lines, null, null, _app.Employee));
         Assert.Equal("Bunad apron is not for Repair orders.", error.Message);
     }
+
+    [Fact]
+    public void AddOrder_ReclamationWithoutEarlierOrder_ThrowsArgumentException()
+    {
+        // Arrange
+        var customer = _app.AddCustomer();
+        var lines = new[] { new NewOrderLine(ProductCatalog.ShortenTrousers.Id, null, 1, null) };
+
+        // Act + Assert
+        var error = Assert.Throws<ArgumentException>(() =>
+            _service.AddOrder(customer.Id, OrderType.Reclamation, Examples.WorkDescription, lines, null, null, _app.Employee));
+        Assert.Equal("A reclamation needs the earlier order.", error.Message);
+    }
 }
