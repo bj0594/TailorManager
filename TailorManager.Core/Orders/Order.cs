@@ -12,6 +12,7 @@ public class Order
     public OrderStatus Status { get; set; }
     public DateTimeOffset CreatedAt { get; set; }
     public Guid? RelatedOrderId { get; set; }
+    public List<OrderLine> Lines { get; set; } = [];
     public List<OrderHistoryEntry> History { get; set; } = [];
     public List<Payment> Payments { get; set; } = [];
     public List<CustomerDecisionRequest> CustomerDecisionRequests { get; set; } = [];

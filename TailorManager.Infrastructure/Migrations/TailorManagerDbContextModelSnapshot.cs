@@ -243,6 +243,37 @@ namespace TailorManager.Infrastructure.Migrations
                     b.ToTable("OrderHistoryEntry");
                 });
 
+            modelBuilder.Entity("TailorManager.Core.OrderLine", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("DecisionRequestId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<Guid?>("OrderId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("ProductId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Quantity")
+                        .HasColumnType("integer");
+
+                    b.Property<decimal>("UnitPrice")
+                        .HasColumnType("numeric");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OrderId");
+
+                    b.ToTable("OrderLine");
+                });
+
             modelBuilder.Entity("TailorManager.Core.Payment", b =>
                 {
                     b.Property<Guid>("Id")
@@ -452,6 +483,13 @@ namespace TailorManager.Infrastructure.Migrations
                         .HasForeignKey("OrderId");
                 });
 
+            modelBuilder.Entity("TailorManager.Core.OrderLine", b =>
+                {
+                    b.HasOne("TailorManager.Core.Order", null)
+                        .WithMany("Lines")
+                        .HasForeignKey("OrderId");
+                });
+
             modelBuilder.Entity("TailorManager.Core.Payment", b =>
                 {
                     b.HasOne("TailorManager.Core.Order", null)
@@ -479,6 +517,8 @@ namespace TailorManager.Infrastructure.Migrations
                     b.Navigation("Fittings");
 
                     b.Navigation("History");
+
+                    b.Navigation("Lines");
 
                     b.Navigation("Payments");
                 });

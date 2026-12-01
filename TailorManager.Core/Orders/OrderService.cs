@@ -63,6 +63,10 @@ public partial class OrderService
         return order;
     }
 
+    // An order with lines (§4, milestone 2). InitialAgreedPrice is the sum of the line totals.
+    public Order AddOrder(Guid customerId, OrderType type, string workDescription, IReadOnlyList<NewOrderLine> lines, Guid? relatedOrderId, DateOnly? dueDate, User employee) =>
+        throw new NotImplementedException();
+
     // The filters run in the repository, so with EF they run in the database (§5, List orders).
     public List<Order> ListOrders(OrderStatus? status = null, Guid? customerId = null) =>
         _repository.GetAll(status, customerId);

@@ -27,6 +27,7 @@ public class TailorManagerDbContext : DbContext
         modelBuilder.Entity<PriceAdjustment>().Property(a => a.Id).ValueGeneratedNever();
         modelBuilder.Entity<FittingAppointment>().Property(f => f.Id).ValueGeneratedNever();
         modelBuilder.Entity<CommunicationEntry>().Property(c => c.Id).ValueGeneratedNever();
+        modelBuilder.Entity<OrderLine>().Property(l => l.Id).ValueGeneratedNever();
 
         // The fixed product list (§6): the same products and ids as FakeProductRepository. OrderTypes is an integer array.
         modelBuilder.Entity<Product>().Property(p => p.Id).ValueGeneratedNever();

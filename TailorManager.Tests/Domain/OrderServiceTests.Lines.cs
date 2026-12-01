@@ -1,0 +1,24 @@
+using TailorManager.Core;
+
+namespace TailorManager.Tests;
+
+// The order lines (§4, milestone 2): products from the list, manual lines, and reclamations. The fields are in OrderServiceTests.cs.
+public partial class OrderServiceTests
+{
+    [Fact]
+    public void AddOrder_ProductLine_TakesTheProductsNameAndPrice()
+    {
+        // Arrange
+        var customer = _app.AddCustomer();
+        var lines = new[] { new NewOrderLine(ProductCatalog.ShortenTrousers.Id, null, 2, null) };
+
+        // Act
+        var order = _service.AddOrder(customer.Id, OrderType.Repair, Examples.WorkDescription, lines, null, null, _app.Employee);
+
+        // Assert
+        var line = Assert.Single(order.Lines);
+        Assert.Equal(ProductCatalog.ShortenTrousers.Name, line.Description);
+        Assert.Equal(ProductCatalog.ShortenTrousers.Price, line.UnitPrice);
+        Assert.Equal(2 * ProductCatalog.ShortenTrousers.Price, order.InitialAgreedPrice);
+    }
+}
