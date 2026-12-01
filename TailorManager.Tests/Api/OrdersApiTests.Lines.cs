@@ -178,4 +178,19 @@ public partial class OrdersApiTests
         // Assert
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
+
+    [Fact]
+    public async Task PostOrders_UnknownProduct_ReturnsNotFound()
+    {
+        // Arrange
+        var client = await _factory.LogInAsFrontDeskAsync();
+        var customer = await client.CreateCustomerAsync();
+        var lines = new[] { new { productId = Guid.NewGuid(), quantity = 1 } };
+
+        // Act
+        var response = await client.PostAsJsonAsync("/orders", new { customerId = customer.Id, type = "NewGarment", workDescription = Examples.WorkDescription, lines });
+
+        // Assert
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
 }
