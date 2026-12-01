@@ -42,4 +42,9 @@ public static class Examples
     public const string CommunicationContent = "Yes, please take in the waist as well.";
     public const decimal PaymentAmount = 450m;
     public const string TransactionReference = "TX-1001";
+
+    // Milestone 2 (§4): a manual order line, and the first order number.
+    public const string ManualLineDescription = "Extra lining";
+    public const decimal ManualLinePrice = 200m;
+    public const int FirstOrderNumber = 1001;
 }

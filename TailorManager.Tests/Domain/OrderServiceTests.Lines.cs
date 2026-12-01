@@ -21,4 +21,21 @@ public partial class OrderServiceTests
         Assert.Equal(ProductCatalog.ShortenTrousers.Price, line.UnitPrice);
         Assert.Equal(2 * ProductCatalog.ShortenTrousers.Price, order.InitialAgreedPrice);
     }
+
+    [Fact]
+    public void AddOrder_ManualLine_KeepsItsDescriptionAndPrice()
+    {
+        // Arrange
+        var customer = _app.AddCustomer();
+        var lines = new[] { new NewOrderLine(null, Examples.ManualLineDescription, 1, Examples.ManualLinePrice) };
+
+        // Act
+        var order = _service.AddOrder(customer.Id, OrderType.NewGarment, Examples.WorkDescription, lines, null, null, _app.Employee);
+
+        // Assert
+        var line = Assert.Single(order.Lines);
+        Assert.Null(line.ProductId);
+        Assert.Equal(Examples.ManualLineDescription, line.Description);
+        Assert.Equal(Examples.ManualLinePrice, order.InitialAgreedPrice);
+    }
 }
