@@ -491,7 +491,7 @@ flowchart LR
 | PriceAdjustment | Id (Guid), Description (string), Amount (decimal), ApprovedAt (DateTimeOffset), CustomerApprovalId (Guid) |
 | CommunicationEntry | Id (Guid), Channel (CommunicationChannel), Direction (CommunicationDirection), Source (CommunicationSource), Content (string), Outcome (CommunicationOutcome), OccurredAt (DateTimeOffset), Address (string?), Subject (string?), ProviderMessageId (string?) |
 | Payment | Id (Guid), Amount (decimal), TransactionReference (string) |
-| OrderLine | Id (Guid), ProductId (Guid?), Description (string), Quantity (int), UnitPrice (decimal), LineTotal (decimal, calculated) |
+| OrderLine | Id (Guid), ProductId (Guid?), Description (string), Quantity (int), UnitPrice (decimal), DecisionRequestId (Guid?, the request the line was approved in), LineTotal (decimal, calculated) |
 | Product | Id (Guid), Name (string), Kind (ProductKind), Price (decimal), OrderTypes (List<OrderType>) |
 | Notification | Id (Guid), EmployeeId (Guid), OrderId (Guid), OrderNumber (int), Type (NotificationType), CreatedAt (DateTimeOffset), ReadAt (DateTimeOffset?) |
 | NewOrderLine (record) | ProductId (Guid?), Description (string?), Quantity (int), UnitPrice (decimal?) |
@@ -1376,81 +1376,81 @@ The same rules as above: one heading per function, the main flow first, then log
 
 ### (FrontDesk) List the products for an order type
 
-- [ ] Core: the products for an order type, sorted by name, and every product without a type
-- [ ] API: GET /products?orderType={orderType} → 200 OK
-- [ ] Web client: ListProductsAsync gets /products with the type
-- [ ] EF: the fixed products are in the database, and the filter runs there
+- [x] Core: the products for an order type, sorted by name, and every product without a type
+- [x] API: GET /products?orderType={orderType} → 200 OK
+- [x] Web client: ListProductsAsync gets /products with the type
+- [x] EF: the fixed products are in the database, and the filter runs there
 
 ### Products require login
 
-- [ ] API: GET /products without a token → 401 Unauthorized
+- [x] API: GET /products without a token → 401 Unauthorized
 
 ### (FrontDesk) Create an order with products
 
-- [ ] Core: a product line gets the product's name and price, and the agreed price is the sum of the lines
-- [ ] Core: a manual line keeps its own description and price
-- [ ] API: POST /orders with lines → 201 Created, with the lines and the agreed price
-- [ ] Web client: CreateOrderAsync posts the lines
-- [ ] EF: the lines are read back with the order
+- [x] Core: a product line gets the product's name and price, and the agreed price is the sum of the lines
+- [x] Core: a manual line keeps its own description and price
+- [x] API: POST /orders with lines → 201 Created, with the lines and the agreed price
+- [x] Web client: CreateOrderAsync posts the lines
+- [x] EF: the lines are read back with the order
 
 ### (FrontDesk) The order number
 
-- [ ] Core: a new order gets the next order number, starting at 1001
-- [ ] API: POST /orders → 201 Created, with orderNumber
-- [ ] API: GET /orders/number/{orderNumber} → 200 OK
-- [ ] Web client: GetOrderByNumberAsync gets /orders/number/{orderNumber}
-- [ ] EF: the numbers come from the database sequence, and an order is found by its number
+- [x] Core: a new order gets the next order number, starting at 1001
+- [x] API: POST /orders → 201 Created, with orderNumber
+- [x] API: GET /orders/number/{orderNumber} → 200 OK
+- [x] Web client: GetOrderByNumberAsync gets /orders/number/{orderNumber}
+- [x] EF: the numbers come from the database sequence, and an order is found by its number
 
 ### (FrontDesk) Create a reclamation
 
-- [ ] Core: a reclamation gets price 0 on every line, and is covered
-- [ ] API: POST /orders with type Reclamation → 201 Created, with isCovered true
+- [x] Core: a reclamation gets price 0 on every line, and is covered
+- [x] API: POST /orders with type Reclamation → 201 Created, with isCovered true
 
 ### (FrontDesk) Create an order with a due date
 
-- [ ] Core: the due date is stored, and an order without one has none
-- [ ] API: POST /orders with dueDate → 201 Created
-- [ ] EF: the due date is saved
+- [x] Core: the due date is stored, and an order without one has none
+- [x] API: POST /orders with dueDate → 201 Created
+- [x] EF: the due date is saved
 
 ### (FrontDesk) Create an order without lines
 
-- [ ] Core: creating an order without lines fails
-- [ ] API: POST /orders → 400 Bad Request
+- [x] Core: creating an order without lines fails
+- [x] API: POST /orders → 400 Bad Request
 
 ### (FrontDesk) Create an order with an invalid line
 
-- [ ] Core: a quantity below 1, a manual line without description or price, and a negative price fail (one Theory)
-- [ ] API: POST /orders → 400 Bad Request
+- [x] Core: a quantity below 1, a manual line without description or price, and a negative price fail (one Theory)
+- [x] API: POST /orders → 400 Bad Request
 
 ### (FrontDesk) Pick a product for the wrong order type
 
-- [ ] Core: a product that does not belong to the order type fails
-- [ ] API: POST /orders → 400 Bad Request
+- [x] Core: a product that does not belong to the order type fails
+- [x] API: POST /orders → 400 Bad Request
 
 ### (FrontDesk) Create a reclamation without an earlier order
 
-- [ ] Core: a reclamation without an earlier order fails
-- [ ] API: POST /orders → 400 Bad Request
+- [x] Core: a reclamation without an earlier order fails
+- [x] API: POST /orders → 400 Bad Request
 
 ### (FrontDesk) Create a reclamation with a price
 
-- [ ] Core: a reclamation with a manual line that has a price fails
-- [ ] API: POST /orders → 400 Bad Request
+- [x] Core: a reclamation with a manual line that has a price fails
+- [x] API: POST /orders → 400 Bad Request
 
 ### (FrontDesk) Create an order with a due date in the past
 
-- [ ] Core: a due date before today fails
-- [ ] API: POST /orders → 400 Bad Request
+- [x] Core: a due date before today fails
+- [x] API: POST /orders → 400 Bad Request
 
 ### (FrontDesk) Create an order with an unknown product
 
-- [ ] Core: creating an order fails when the product does not exist
-- [ ] API: POST /orders → 404 Not Found
+- [x] Core: creating an order fails when the product does not exist
+- [x] API: POST /orders → 404 Not Found
 
 ### (FrontDesk) Open an unknown order number
 
-- [ ] Core: finding an order fails when the number does not exist
-- [ ] API: GET /orders/number/{orderNumber} → 404 Not Found
+- [x] Core: finding an order fails when the number does not exist
+- [x] API: GET /orders/number/{orderNumber} → 404 Not Found
 
 ### (Workshop) The queues
 
