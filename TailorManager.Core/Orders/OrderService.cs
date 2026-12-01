@@ -46,6 +46,11 @@ public partial class OrderService
         {
             RequireValidReclamation(lines, relatedOrderId);
         }
+        // The due date can be today, but not before (§2). Today is the date in UTC, like the clock.
+        if (dueDate < DateOnly.FromDateTime(_clock.GetUtcNow().UtcDateTime))
+        {
+            throw new ArgumentException("The due date has passed.");
+        }
         if (_customerRepository.GetById(customerId) is null)
         {
             throw new CustomerNotFoundException(customerId);
