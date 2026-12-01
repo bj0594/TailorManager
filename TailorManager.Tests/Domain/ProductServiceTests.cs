@@ -19,4 +19,14 @@ public class ProductServiceTests
             new[] { ProductCatalog.BunadApron.Name, ProductCatalog.BunadShirt.Name, ProductCatalog.SewOnSilverButtons.Name, ProductCatalog.SilverButton.Name },
             products.Select(p => p.Name));
     }
+
+    [Fact]
+    public void ListProducts_WithoutType_ReturnsEveryProduct()
+    {
+        // Act
+        var products = _service.ListProducts(null);
+
+        // Assert
+        Assert.Equal(ProductCatalog.All.Count, products.Count);
+    }
 }
