@@ -71,4 +71,21 @@ public partial class OrdersApiTests
         Assert.True(order.IsCovered);
         Assert.Equal(0m, order.OutstandingBalance);
     }
+
+    [Fact]
+    public async Task PostOrders_WithDueDate_ReturnsIt()
+    {
+        // Arrange
+        var client = await _factory.LogInAsFrontDeskAsync();
+        var customer = await client.CreateCustomerAsync();
+        var dueDate = DateOnly.FromDateTime(DateTime.UtcNow).AddDays(7);
+        var lines = new[] { new { productId = ProductCatalog.BunadApron.Id, quantity = 1 } };
+
+        // Act
+        var response = await client.PostAsJsonAsync("/orders", new { customerId = customer.Id, type = "NewGarment", workDescription = Examples.WorkDescription, lines, dueDate });
+
+        // Assert
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        Assert.Equal(dueDate, (await response.ReadOrderAsync()).DueDate);
+    }
 }
