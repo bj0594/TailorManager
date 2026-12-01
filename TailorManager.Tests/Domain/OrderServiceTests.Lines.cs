@@ -194,4 +194,14 @@ public partial class OrderServiceTests
             _service.AddOrder(customer.Id, OrderType.NewGarment, Examples.WorkDescription, lines, null, null, _app.Employee));
         Assert.Empty(_service.ListOrders());
     }
+
+    [Fact]
+    public void GetOrderByNumber_UnknownNumber_ThrowsOrderNotFoundException()
+    {
+        // Arrange
+        _app.AddOrder();
+
+        // Act + Assert
+        Assert.Throws<OrderNotFoundException>(() => _service.GetOrderByNumber(9999));
+    }
 }
