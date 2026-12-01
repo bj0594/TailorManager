@@ -162,4 +162,20 @@ public partial class OrdersApiTests
         // Assert
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
+
+    [Fact]
+    public async Task PostOrders_DueDateBeforeToday_ReturnsBadRequest()
+    {
+        // Arrange
+        var client = await _factory.LogInAsFrontDeskAsync();
+        var customer = await client.CreateCustomerAsync();
+        var lines = new[] { new { productId = ProductCatalog.BunadApron.Id, quantity = 1 } };
+        var dueDate = DateOnly.FromDateTime(DateTime.UtcNow).AddDays(-1);
+
+        // Act
+        var response = await client.PostAsJsonAsync("/orders", new { customerId = customer.Id, type = "NewGarment", workDescription = Examples.WorkDescription, lines, dueDate });
+
+        // Assert
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
 }
