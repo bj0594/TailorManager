@@ -106,4 +106,27 @@ public partial class OrderServiceTests
             _service.AddOrder(customer.Id, OrderType.NewGarment, Examples.WorkDescription, [], null, null, _app.Employee));
         Assert.Equal("Add at least one line.", error.Message);
     }
+
+    [Theory]
+    [InlineData("no quantity", "The quantity must be at least 1.")]
+    [InlineData("no description", "A manual line needs a description and a price.")]
+    [InlineData("no price", "A manual line needs a description and a price.")]
+    [InlineData("negative price", "The price cannot be negative.")]
+    public void AddOrder_InvalidLine_ThrowsArgumentException(string problem, string message)
+    {
+        // Arrange
+        var customer = _app.AddCustomer();
+        var line = problem switch
+        {
+            "no quantity" => new NewOrderLine(ProductCatalog.BunadApron.Id, null, 0, null),
+            "no description" => new NewOrderLine(null, null, 1, Examples.ManualLinePrice),
+            "no price" => new NewOrderLine(null, Examples.ManualLineDescription, 1, null),
+            _ => new NewOrderLine(null, Examples.ManualLineDescription, 1, -1m)
+        };
+
+        // Act + Assert
+        var error = Assert.Throws<ArgumentException>(() =>
+            _service.AddOrder(customer.Id, OrderType.NewGarment, Examples.WorkDescription, [line], null, null, _app.Employee));
+        Assert.Equal(message, error.Message);
+    }
 }
