@@ -88,4 +88,18 @@ public partial class OrdersApiTests
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
         Assert.Equal(dueDate, (await response.ReadOrderAsync()).DueDate);
     }
+
+    [Fact]
+    public async Task PostOrders_NoLines_ReturnsBadRequest()
+    {
+        // Arrange
+        var client = await _factory.LogInAsFrontDeskAsync();
+        var customer = await client.CreateCustomerAsync();
+
+        // Act
+        var response = await client.PostAsJsonAsync("/orders", new { customerId = customer.Id, type = "NewGarment", workDescription = Examples.WorkDescription, lines = Array.Empty<object>() });
+
+        // Assert
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
 }
