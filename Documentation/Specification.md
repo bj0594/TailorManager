@@ -806,6 +806,15 @@ OrderDetailsPage         /orders/{id}               shows: at the top the order 
                                                     errors: shows the message from 400 and 409
 ~~~
 
+Mockups (milestone 2), drawn in Excalidraw. `Documentation/mockups/tailormanager.excalidraw` is the source, and each page is exported on its own with the scene embedded, so the SVG opens in Excalidraw again:
+
+| Page | Mockup |
+|---|---|
+| FrontDeskHomePage | ![FrontDesk start page](mockups/frontdesk-home.svg) |
+| WorkshopHomePage | ![Workshop start page](mockups/workshop-home.svg) |
+| NewOrderWindow | ![New order window](mockups/new-order-window.svg) |
+| OrderDetailsPage | ![Order page](mockups/order-page.svg) |
+
 Stored in: PostgreSQL with EF Core (tables: Customers, Orders, Users, Products and Notifications, and the lists on an order in tables of their own). The products are fixed data (HasData in TailorManagerDbContext), and the order numbers come from a sequence that starts at 1001.
 
 Notes:
@@ -1664,7 +1673,7 @@ Manual checks (milestone 2):
 - [ ] The automated messages arrive when the order enters WaitingForCustomer, WaitingForFitting and ReadyForPickup
 - [ ] The provider keys are not in the repository
 - [ ] The queued messages are sent by the BackgroundService within a minute, without anyone calling the API
-- [ ] The pages look like the mockups: the menu with icons on the left, the fixed column to the right on the order page, and the timeline that scrolls to the start of the order
+- [ ] The pages look like the mockups in `Documentation/mockups` (§4, Web pages): the menu with icons on the left, the fixed column to the right on the order page, and the timeline that scrolls to the start of the order
 
 ## 6 Questions, assumptions and decisions
 

@@ -104,3 +104,4 @@ The long test classes are split like `OrderService`: `OrderServiceTests.Payments
 
 - [Specification](Documentation/Specification.md): requirements, flow, interface, test list and decisions
 - [API contract](Documentation/api.md): endpoints, requests, responses and status codes
+- [Mockups](Documentation/mockups): the sketches of the start pages, the new order window and the order page, made in Excalidraw. They are shown in the specification (§4, Web pages)
