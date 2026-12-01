@@ -53,4 +53,22 @@ public partial class OrdersApiTests
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal(order.Id, (await response.ReadOrderAsync()).Id);
     }
+
+    [Fact]
+    public async Task PostOrders_Reclamation_ReturnsCovered()
+    {
+        // Arrange
+        var client = await _factory.LogInAsFrontDeskAsync();
+        var earlier = await client.CreateOrderAsync();
+        var lines = new[] { new { productId = ProductCatalog.ShortenTrousers.Id, quantity = 1 } };
+
+        // Act
+        var response = await client.PostAsJsonAsync("/orders", new { customerId = earlier.CustomerId, type = "Reclamation", workDescription = Examples.WorkDescription, lines, relatedOrderId = earlier.Id });
+
+        // Assert
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        var order = await response.ReadOrderAsync();
+        Assert.True(order.IsCovered);
+        Assert.Equal(0m, order.OutstandingBalance);
+    }
 }
