@@ -38,10 +38,9 @@ public partial class OrderService
         {
             throw new ArgumentException("Add at least one line.");
         }
-        // Zero is allowed: an order can be free of charge (§4, Calculated values).
-        foreach (var line in lines.Where(l => l.UnitPrice is not null))
+        foreach (var line in lines)
         {
-            RequireNotNegative(line.UnitPrice!.Value, "The price cannot be negative.");
+            RequireValidLine(line);
         }
         if (_customerRepository.GetById(customerId) is null)
         {
@@ -65,6 +64,24 @@ public partial class OrderService
         AddHistory(order, employee, ActivityType.OrderCreated);
         _repository.Add(order);
         return order;
+    }
+
+    // A line needs a quantity, and a manual line a description and a price.
+    // Zero is allowed: an order can be free of charge (§4, Calculated values).
+    private static void RequireValidLine(NewOrderLine line)
+    {
+        if (line.Quantity < 1)
+        {
+            throw new ArgumentException("The quantity must be at least 1.");
+        }
+        if (line.ProductId is null && (string.IsNullOrWhiteSpace(line.Description) || line.UnitPrice is null))
+        {
+            throw new ArgumentException("A manual line needs a description and a price.");
+        }
+        if (line.UnitPrice is { } price)
+        {
+            RequireNotNegative(price, "The price cannot be negative.");
+        }
     }
 
     // A linked order (like a reclamation) must exist, and belong to the same customer (§6).
