@@ -25,9 +25,9 @@ public static partial class ApiTestData
     public static object NewPaymentRequest(decimal amount = Examples.PaymentAmount) =>
         new { amount, transactionReference = Examples.TransactionReference };
 
-    // POST /orders
+    // POST /orders, with one manual line for the agreed price.
     public static object NewOrderRequest(Guid customerId, string workDescription = Examples.WorkDescription, decimal agreedPrice = Examples.AgreedPrice, Guid? relatedOrderId = null) =>
-        new { customerId, type = "NewGarment", workDescription, agreedPrice, relatedOrderId };
+        new { customerId, type = "NewGarment", workDescription, lines = new[] { new { productId = (Guid?)null, description = workDescription, quantity = 1, unitPrice = agreedPrice } }, relatedOrderId };
 
     // Kari Nordmann at the front desk: she makes customers and orders.
     public static Task<HttpClient> LogInAsFrontDeskAsync(this WebApplicationFactory<Program> factory) =>

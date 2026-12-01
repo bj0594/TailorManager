@@ -25,7 +25,7 @@ public class OrdersController : ControllerBase
     [HttpPost]
     public IActionResult Create(CreateOrderRequest request)
     {
-        var order = _service.AddOrder(request.CustomerId, request.Type, request.WorkDescription, request.AgreedPrice, request.RelatedOrderId, CurrentEmployee());
+        var order = _service.AddOrder(request.CustomerId, request.Type, request.WorkDescription, request.Lines, request.RelatedOrderId, null, CurrentEmployee());
         return Created($"/orders/{order.Id}", order);
     }
 

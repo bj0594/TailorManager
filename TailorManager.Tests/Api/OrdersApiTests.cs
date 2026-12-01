@@ -32,16 +32,7 @@ public partial class OrdersApiTests : ApiTestBase
         var customer = await client.CreateCustomerAsync();
 
         // Act
-        var response = await client.PostAsJsonAsync(
-            "/orders",
-            new
-            {
-                customerId = customer.Id,
-                type = "NewGarment",
-                workDescription = Examples.WorkDescription,
-                agreedPrice = 0m,
-                relatedOrderId = (Guid?)null
-            });
+        var response = await client.PostAsJsonAsync("/orders", ApiTestData.NewOrderRequest(customer.Id, agreedPrice: 0m));
 
         // Assert
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);

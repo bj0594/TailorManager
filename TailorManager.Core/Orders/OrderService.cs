@@ -68,6 +68,23 @@ public partial class OrderService
     // An order with lines (§4, milestone 2). InitialAgreedPrice is the sum of the line totals.
     public Order AddOrder(Guid customerId, OrderType type, string workDescription, IReadOnlyList<NewOrderLine> lines, Guid? relatedOrderId, DateOnly? dueDate, User employee)
     {
+        RequireText(workDescription, "The work description is required.");
+        foreach (var line in lines.Where(l => l.UnitPrice is not null))
+        {
+            RequireNotNegative(line.UnitPrice!.Value, "The price cannot be negative.");
+        }
+        if (_customerRepository.GetById(customerId) is null)
+        {
+            throw new CustomerNotFoundException(customerId);
+        }
+        if (relatedOrderId is not null)
+        {
+            var related = _repository.GetById(relatedOrderId.Value) ?? throw new OrderNotFoundException(relatedOrderId.Value);
+            if (related.CustomerId != customerId)
+            {
+                throw new InvalidOperationException("The earlier order belongs to another customer.");
+            }
+        }
         var orderLines = lines.Select(ToOrderLine).ToList();
         var order = new Order
         {
