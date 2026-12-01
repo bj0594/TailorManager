@@ -79,4 +79,19 @@ public partial class OrderServiceTests
         Assert.Equal(0m, Assert.Single(order.Lines).UnitPrice);
         Assert.True(order.IsCovered);
     }
+
+    [Fact]
+    public void AddOrder_WithDueDate_StoresIt()
+    {
+        // Arrange: one week after the order is created (§4)
+        var customer = _app.AddCustomer();
+        var dueDate = DateOnly.FromDateTime(_app.Clock.Now.UtcDateTime).AddDays(7);
+
+        // Act
+        var order = _service.AddOrder(customer.Id, OrderType.NewGarment, Examples.WorkDescription, TestData.ManualLine(), null, dueDate, _app.Employee);
+
+        // Assert
+        Assert.Equal(dueDate, _service.GetOrder(order.Id).DueDate);
+        Assert.Null(_app.AddOrder().DueDate);
+    }
 }

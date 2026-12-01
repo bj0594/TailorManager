@@ -16,6 +16,9 @@ public class Order
     public OrderStatus Status { get; set; }
     public DateTimeOffset CreatedAt { get; set; }
     public Guid? RelatedOrderId { get; set; }
+
+    // When the order should be ready, or null. Only a date (§6).
+    public DateOnly? DueDate { get; set; }
     public List<OrderLine> Lines { get; set; } = [];
     public List<OrderHistoryEntry> History { get; set; } = [];
     public List<Payment> Payments { get; set; } = [];

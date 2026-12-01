@@ -192,6 +192,9 @@ namespace TailorManager.Infrastructure.Migrations
                     b.Property<Guid>("CustomerId")
                         .HasColumnType("uuid");
 
+                    b.Property<DateOnly?>("DueDate")
+                        .HasColumnType("date");
+
                     b.Property<decimal>("InitialAgreedPrice")
                         .HasColumnType("numeric");
 
