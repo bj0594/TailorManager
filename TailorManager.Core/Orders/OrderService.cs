@@ -85,10 +85,14 @@ public partial class OrderService
         return order;
     }
 
-    // A product line copies the product's name and price (§4).
+    // A product line copies the product's name and price, and a manual line keeps its own (§4).
     private OrderLine ToOrderLine(NewOrderLine line)
     {
-        var product = _productRepository.GetById(line.ProductId!.Value)!;
+        if (line.ProductId is null)
+        {
+            return new OrderLine { Id = Guid.NewGuid(), Description = line.Description!, Quantity = line.Quantity, UnitPrice = line.UnitPrice!.Value };
+        }
+        var product = _productRepository.GetById(line.ProductId.Value)!;
         return new OrderLine { Id = Guid.NewGuid(), ProductId = product.Id, Description = product.Name, Quantity = line.Quantity, UnitPrice = product.Price };
     }
 
