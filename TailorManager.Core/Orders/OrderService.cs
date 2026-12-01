@@ -145,7 +145,8 @@ public partial class OrderService
         _repository.GetById(id) ?? throw new OrderNotFoundException(id);
 
     // The order number the shop and the customer use (§5, The order number).
-    public Order GetOrderByNumber(int orderNumber) => _repository.GetByNumber(orderNumber)!;
+    public Order GetOrderByNumber(int orderNumber) =>
+        _repository.GetByNumber(orderNumber) ?? throw new OrderNotFoundException(orderNumber);
 
     public Order StartOrder(Guid id, User employee)
     {
