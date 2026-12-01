@@ -316,4 +316,22 @@ public class OrdersClientTests
         var body = JsonDocument.Parse(_handler.Bodies.Single()!).RootElement;
         Assert.Equal(relatedOrderId, body.GetProperty("relatedOrderId").GetGuid());
     }
+
+    [Fact]
+    public async Task CreateOrderAsync_WithLines_PostsTheLines()
+    {
+        // Arrange
+        var customerId = Guid.NewGuid();
+        var productId = Guid.NewGuid();
+        _handler.Respond("/orders", TestDtos.ToJson(TestDtos.NewOrder(customerId)), HttpStatusCode.Created);
+
+        // Act
+        await _client.CreateOrderAsync(customerId, "Repair", Examples.WorkDescription, [new NewOrderLineInput(productId, null, 2, null)]);
+
+        // Assert
+        _handler.AssertSent(HttpMethod.Post, "/orders");
+        var line = JsonDocument.Parse(_handler.Bodies.Single()!).RootElement.GetProperty("lines")[0];
+        Assert.Equal(productId, line.GetProperty("productId").GetGuid());
+        Assert.Equal(2, line.GetProperty("quantity").GetInt32());
+    }
 }
