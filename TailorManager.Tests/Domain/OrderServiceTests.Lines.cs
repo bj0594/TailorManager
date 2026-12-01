@@ -155,4 +155,17 @@ public partial class OrderServiceTests
             _service.AddOrder(customer.Id, OrderType.Reclamation, Examples.WorkDescription, lines, null, null, _app.Employee));
         Assert.Equal("A reclamation needs the earlier order.", error.Message);
     }
+
+    [Fact]
+    public void AddOrder_ReclamationWithPrice_ThrowsArgumentException()
+    {
+        // Arrange: a manual line with a price on a reclamation
+        var earlier = _app.AddOrder();
+        var lines = new[] { new NewOrderLine(null, Examples.ManualLineDescription, 1, Examples.ManualLinePrice) };
+
+        // Act + Assert
+        var error = Assert.Throws<ArgumentException>(() =>
+            _service.AddOrder(earlier.CustomerId, OrderType.Reclamation, Examples.WorkDescription, lines, earlier.Id, null, _app.Employee));
+        Assert.Equal("A reclamation is covered: a manual line cannot have a price.", error.Message);
+    }
 }
