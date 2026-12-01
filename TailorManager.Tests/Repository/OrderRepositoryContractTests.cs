@@ -315,6 +315,23 @@ public abstract class OrderRepositoryContractTests
         Assert.Equal(ProductCatalog.ShortenTrousers.Id, line.ProductId);
         Assert.Equal(2 * ProductCatalog.ShortenTrousers.Price, line.LineTotal);
     }
+
+    [Fact]
+    public void Add_TwoOrders_GetIncreasingNumbers()
+    {
+        // Arrange
+        var repository = CreateRepository();
+        var first = TestData.NewOrder();
+        var second = TestData.NewOrder();
+
+        // Act
+        repository.Add(first);
+        repository.Add(second);
+
+        // Assert: the database is shared by the tests in the class, so only the step from one number to the next is known
+        Assert.True(first.OrderNumber >= Examples.FirstOrderNumber);
+        Assert.Equal(first.OrderNumber + 1, second.OrderNumber);
+    }
 }
 
 // The contract tests against FakeOrderRepository, the list in memory the other tests use.
