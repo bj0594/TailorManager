@@ -1,4 +1,5 @@
 using TailorManager.Core;
+using TailorManager.Core.Repository;
 
 namespace TailorManager.Tests;
 
@@ -19,7 +20,7 @@ public class StorageUnavailableTests
     public void ListOrders_StorageUnavailable_LetsTheErrorThrough()
     {
         // Arrange
-        var service = new OrderService(new BrokenOrderRepository(), new BrokenCustomerRepository());
+        var service = new OrderService(new BrokenOrderRepository(), new BrokenCustomerRepository(), new FakeProductRepository());
 
         // Act + Assert
         Assert.Throws<BrokenStorageException>(() => service.ListOrders());

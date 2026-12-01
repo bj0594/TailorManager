@@ -15,15 +15,17 @@ public partial class OrderService
 {
     private readonly IOrderRepository _repository;
     private readonly ICustomerRepository _customerRepository;
+    private readonly IProductRepository _productRepository;
     private readonly TimeProvider _clock;
 
     // The clock is TimeProvider.System in the API, and a TestClock in the tests (§4, Dependencies).
     // Times are stored in UTC, because PostgreSQL only takes DateTimeOffset with offset 0. A time from the website
     // (like a fitting at 10:00 +01:00) is the same moment in UTC, so the tests that compare times still pass.
-    public OrderService(IOrderRepository repository, ICustomerRepository customerRepository, TimeProvider? clock = null)
+    public OrderService(IOrderRepository repository, ICustomerRepository customerRepository, IProductRepository productRepository, TimeProvider? clock = null)
     {
         _repository = repository;
         _customerRepository = customerRepository;
+        _productRepository = productRepository;
         _clock = clock ?? TimeProvider.System;
     }
 
@@ -64,8 +66,31 @@ public partial class OrderService
     }
 
     // An order with lines (§4, milestone 2). InitialAgreedPrice is the sum of the line totals.
-    public Order AddOrder(Guid customerId, OrderType type, string workDescription, IReadOnlyList<NewOrderLine> lines, Guid? relatedOrderId, DateOnly? dueDate, User employee) =>
-        throw new NotImplementedException();
+    public Order AddOrder(Guid customerId, OrderType type, string workDescription, IReadOnlyList<NewOrderLine> lines, Guid? relatedOrderId, DateOnly? dueDate, User employee)
+    {
+        var orderLines = lines.Select(ToOrderLine).ToList();
+        var order = new Order
+        {
+            Id = Guid.NewGuid(),
+            CustomerId = customerId,
+            Type = type,
+            WorkDescription = workDescription,
+            Lines = orderLines,
+            InitialAgreedPrice = orderLines.Sum(l => l.LineTotal),
+            CreatedAt = _clock.GetUtcNow(),
+            RelatedOrderId = relatedOrderId
+        };
+        AddHistory(order, employee, ActivityType.OrderCreated);
+        _repository.Add(order);
+        return order;
+    }
+
+    // A product line copies the product's name and price (§4).
+    private OrderLine ToOrderLine(NewOrderLine line)
+    {
+        var product = _productRepository.GetById(line.ProductId!.Value)!;
+        return new OrderLine { Id = Guid.NewGuid(), ProductId = product.Id, Description = product.Name, Quantity = line.Quantity, UnitPrice = product.Price };
+    }
 
     // The filters run in the repository, so with EF they run in the database (§5, List orders).
     public List<Order> ListOrders(OrderStatus? status = null, Guid? customerId = null) =>

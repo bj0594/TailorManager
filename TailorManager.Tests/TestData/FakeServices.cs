@@ -10,6 +10,7 @@ public class FakeServices
 {
     public FakeCustomerRepository CustomerRepository { get; } = new();
     public FakeOrderRepository OrderRepository { get; } = new();
+    public FakeProductRepository ProductRepository { get; } = new();
 
     public CustomerService Customers { get; }
     public OrderService Orders { get; }
@@ -23,7 +24,7 @@ public class FakeServices
     public FakeServices()
     {
         Customers = new CustomerService(CustomerRepository);
-        Orders = new OrderService(OrderRepository, CustomerRepository, Clock);
+        Orders = new OrderService(OrderRepository, CustomerRepository, ProductRepository, Clock);
     }
 
     public Customer AddCustomer(string name = Examples.CustomerName) =>
