@@ -347,6 +347,21 @@ public abstract class OrderRepositoryContractTests
         // Assert
         Assert.Equal(order.Id, found?.Id);
     }
+
+    [Fact]
+    public void Add_OrderWithDueDate_SavesIt()
+    {
+        // Arrange
+        var repository = CreateRepository();
+        var order = TestData.NewOrder();
+        order.DueDate = new DateOnly(2026, 11, 9);
+
+        // Act
+        repository.Add(order);
+
+        // Assert
+        Assert.Equal(new DateOnly(2026, 11, 9), Reopen(repository).GetById(order.Id)!.DueDate);
+    }
 }
 
 // The contract tests against FakeOrderRepository, the list in memory the other tests use.
