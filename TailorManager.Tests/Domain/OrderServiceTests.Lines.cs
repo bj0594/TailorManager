@@ -181,4 +181,17 @@ public partial class OrderServiceTests
             _service.AddOrder(customer.Id, OrderType.NewGarment, Examples.WorkDescription, TestData.ManualLine(), null, yesterday, _app.Employee));
         Assert.Equal("The due date has passed.", error.Message);
     }
+
+    [Fact]
+    public void AddOrder_UnknownProduct_ThrowsProductNotFoundException()
+    {
+        // Arrange
+        var customer = _app.AddCustomer();
+        var lines = new[] { new NewOrderLine(Guid.NewGuid(), null, 1, null) };
+
+        // Act + Assert
+        Assert.Throws<ProductNotFoundException>(() =>
+            _service.AddOrder(customer.Id, OrderType.NewGarment, Examples.WorkDescription, lines, null, null, _app.Employee));
+        Assert.Empty(_service.ListOrders());
+    }
 }
