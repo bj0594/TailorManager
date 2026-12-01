@@ -5,7 +5,12 @@ public class FakeOrderRepository : IOrderRepository
 {
     private readonly List<Order> _orders = [];
 
-    public void Add(Order order) => _orders.Add(order);
+    // The next order number, like the database sequence: 1001 for the first order (§6).
+    public void Add(Order order)
+    {
+        order.OrderNumber = _orders.Count == 0 ? 1001 : _orders.Max(o => o.OrderNumber) + 1;
+        _orders.Add(order);
+    }
 
     public List<Order> GetAll(OrderStatus? status = null, Guid? customerId = null) =>
         _orders.Where(o => (status is null || o.Status == status)
