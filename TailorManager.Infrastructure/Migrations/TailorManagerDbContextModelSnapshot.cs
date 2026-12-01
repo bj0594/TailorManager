@@ -293,6 +293,96 @@ namespace TailorManager.Infrastructure.Migrations
                     b.ToTable("PriceAdjustment");
                 });
 
+            modelBuilder.Entity("TailorManager.Core.Product", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Kind")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.PrimitiveCollection<int[]>("OrderTypes")
+                        .IsRequired()
+                        .HasColumnType("integer[]");
+
+                    b.Property<decimal>("Price")
+                        .HasColumnType("numeric");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Products");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("a1000000-0000-0000-0000-000000000001"),
+                            Kind = 1,
+                            Name = "Shorten trousers",
+                            OrderTypes = new[] { 1, 2 },
+                            Price = 450m
+                        },
+                        new
+                        {
+                            Id = new Guid("a1000000-0000-0000-0000-000000000002"),
+                            Kind = 1,
+                            Name = "Take in the waist",
+                            OrderTypes = new[] { 1, 2 },
+                            Price = 300m
+                        },
+                        new
+                        {
+                            Id = new Guid("a1000000-0000-0000-0000-000000000003"),
+                            Kind = 1,
+                            Name = "Replace zipper",
+                            OrderTypes = new[] { 1, 2 },
+                            Price = 350m
+                        },
+                        new
+                        {
+                            Id = new Guid("a1000000-0000-0000-0000-000000000004"),
+                            Kind = 1,
+                            Name = "Cleaning and pressing",
+                            OrderTypes = new[] { 1, 2 },
+                            Price = 400m
+                        },
+                        new
+                        {
+                            Id = new Guid("a1000000-0000-0000-0000-000000000005"),
+                            Kind = 1,
+                            Name = "Sew on silver buttons",
+                            OrderTypes = new[] { 0, 1, 2 },
+                            Price = 250m
+                        },
+                        new
+                        {
+                            Id = new Guid("a1000000-0000-0000-0000-000000000006"),
+                            Kind = 0,
+                            Name = "Bunad shirt, made to measure",
+                            OrderTypes = new[] { 0 },
+                            Price = 2400m
+                        },
+                        new
+                        {
+                            Id = new Guid("a1000000-0000-0000-0000-000000000007"),
+                            Kind = 0,
+                            Name = "Bunad apron",
+                            OrderTypes = new[] { 0 },
+                            Price = 1800m
+                        },
+                        new
+                        {
+                            Id = new Guid("a1000000-0000-0000-0000-000000000008"),
+                            Kind = 0,
+                            Name = "Silver button",
+                            OrderTypes = new[] { 0, 1 },
+                            Price = 120m
+                        });
+                });
+
             modelBuilder.Entity("TailorManager.Core.User", b =>
                 {
                     b.Property<Guid>("Id")
