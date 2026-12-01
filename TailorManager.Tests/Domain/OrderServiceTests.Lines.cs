@@ -50,4 +50,18 @@ public partial class OrderServiceTests
         Assert.Equal(Examples.FirstOrderNumber, first.OrderNumber);
         Assert.Equal(Examples.FirstOrderNumber + 1, second.OrderNumber);
     }
+
+    [Fact]
+    public void GetOrderByNumber_ExistingNumber_ReturnsThatOrder()
+    {
+        // Arrange
+        _app.AddOrder(workDescription: Examples.OtherWorkDescription);
+        var order = _app.AddOrder();
+
+        // Act
+        var found = _service.GetOrderByNumber(order.OrderNumber);
+
+        // Assert
+        Assert.Equal(order.Id, found.Id);
+    }
 }
