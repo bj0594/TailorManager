@@ -22,4 +22,14 @@ public class ProductsApiTests : ApiTestBase
         Assert.Equal(ProductCatalog.All.Count(p => p.OrderTypes.Contains(OrderType.Repair)), products.Count);
         Assert.All(products, p => Assert.Contains("Repair", p.OrderTypes));
     }
+
+    [Fact]
+    public async Task GetProducts_NoToken_ReturnsUnauthorized()
+    {
+        // Act
+        var response = await _client.GetAsync("/products");
+
+        // Assert
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+    }
 }
