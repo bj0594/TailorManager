@@ -38,4 +38,19 @@ public partial class OrdersApiTests
         // Assert
         Assert.Equal(Examples.FirstOrderNumber, order.OrderNumber);
     }
+
+    [Fact]
+    public async Task GetOrderByNumber_ExistingNumber_ReturnsTheOrder()
+    {
+        // Arrange
+        var client = await _factory.LogInAsFrontDeskAsync();
+        var order = await client.CreateOrderAsync();
+
+        // Act
+        var response = await client.GetAsync($"/orders/number/{order.OrderNumber}");
+
+        // Assert
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal(order.Id, (await response.ReadOrderAsync()).Id);
+    }
 }
