@@ -46,6 +46,10 @@ public partial class OrderService
         {
             throw new ArgumentException("A reclamation needs the earlier order.");
         }
+        if (type == OrderType.Reclamation && lines.Any(l => l.ProductId is null && l.UnitPrice > 0))
+        {
+            throw new ArgumentException("A reclamation is covered: a manual line cannot have a price.");
+        }
         if (_customerRepository.GetById(customerId) is null)
         {
             throw new CustomerNotFoundException(customerId);
