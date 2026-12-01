@@ -129,4 +129,17 @@ public partial class OrderServiceTests
             _service.AddOrder(customer.Id, OrderType.NewGarment, Examples.WorkDescription, [line], null, null, _app.Employee));
         Assert.Equal(message, error.Message);
     }
+
+    [Fact]
+    public void AddOrder_ProductForAnotherType_ThrowsArgumentException()
+    {
+        // Arrange: a bunad apron is only for new garments
+        var customer = _app.AddCustomer();
+        var lines = new[] { new NewOrderLine(ProductCatalog.BunadApron.Id, null, 1, null) };
+
+        // Act + Assert
+        var error = Assert.Throws<ArgumentException>(() =>
+            _service.AddOrder(customer.Id, OrderType.Repair, Examples.WorkDescription, lines, null, null, _app.Employee));
+        Assert.Equal("Bunad apron is not for Repair orders.", error.Message);
+    }
 }
