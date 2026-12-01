@@ -10,3 +10,4 @@ public record CustomerDecisionRequestResponse(Guid Id, string ProposedWorkChange
 public record FittingResponse(Guid Id, DateTimeOffset ScheduledAt, DateTimeOffset? CompletedAt, string? Outcome);
 public record CommunicationResponse(Guid Id, string Channel, string Direction, string Source, string Content, string Outcome, DateTimeOffset OccurredAt);
 public record ApprovalResponse(Guid Id, string Scope, string Method, string? DocumentReference, decimal? ApprovedAmount);
+public record ProductResponse(Guid Id, string Name, string Kind, decimal Price, List<string> OrderTypes);
