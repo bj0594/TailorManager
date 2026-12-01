@@ -24,4 +24,18 @@ public partial class OrdersApiTests
         Assert.Equal(ProductCatalog.ShortenTrousers.Name, Assert.Single(order.Lines!).Description);
         Assert.Equal(2 * ProductCatalog.ShortenTrousers.Price, order.InitialAgreedPrice);
     }
+
+    [Fact]
+    public async Task PostOrders_Valid_ReturnsTheOrderNumber()
+    {
+        // Arrange
+        var client = await _factory.LogInAsFrontDeskAsync();
+        var customer = await client.CreateCustomerAsync();
+
+        // Act
+        var order = await (await client.PostOrderAsync(customer.Id)).ReadOrderAsync();
+
+        // Assert
+        Assert.Equal(Examples.FirstOrderNumber, order.OrderNumber);
+    }
 }
