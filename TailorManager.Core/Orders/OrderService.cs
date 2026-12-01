@@ -29,46 +29,12 @@ public partial class OrderService
         _clock = clock ?? TimeProvider.System;
     }
 
-    public Order AddOrder(Guid customerId, OrderType type, string workDescription, decimal agreedPrice, Guid? relatedOrderId, User employee)
-    {
-        RequireText(workDescription, "The work description is required.");
-
-        // Zero is allowed: an order can be free of charge (§4, Calculated values).
-        RequireNotNegative(agreedPrice, "The price cannot be negative.");
-        if (_customerRepository.GetById(customerId) is null)
-        {
-            throw new CustomerNotFoundException(customerId);
-        }
-
-        // A linked order (like a reclamation) must belong to the same customer (§6).
-        if (relatedOrderId is not null)
-        {
-            var related = _repository.GetById(relatedOrderId.Value) ?? throw new OrderNotFoundException(relatedOrderId.Value);
-            if (related.CustomerId != customerId)
-            {
-                throw new InvalidOperationException("The earlier order belongs to another customer.");
-            }
-        }
-
-        var order = new Order
-        {
-            Id = Guid.NewGuid(),
-            CustomerId = customerId,
-            Type = type,
-            WorkDescription = workDescription,
-            InitialAgreedPrice = agreedPrice,
-            CreatedAt = _clock.GetUtcNow(),
-            RelatedOrderId = relatedOrderId
-        };
-        AddHistory(order, employee, ActivityType.OrderCreated);
-        _repository.Add(order);
-        return order;
-    }
-
-    // An order with lines (§4, milestone 2). InitialAgreedPrice is the sum of the line totals.
+    // A new order with its lines (§4). InitialAgreedPrice is the sum of the line totals.
+    // Milestone 1 had decimal agreedPrice instead of the lines: it is now one manual line.
     public Order AddOrder(Guid customerId, OrderType type, string workDescription, IReadOnlyList<NewOrderLine> lines, Guid? relatedOrderId, DateOnly? dueDate, User employee)
     {
         RequireText(workDescription, "The work description is required.");
+        // Zero is allowed: an order can be free of charge (§4, Calculated values).
         foreach (var line in lines.Where(l => l.UnitPrice is not null))
         {
             RequireNotNegative(line.UnitPrice!.Value, "The price cannot be negative.");
@@ -77,14 +43,8 @@ public partial class OrderService
         {
             throw new CustomerNotFoundException(customerId);
         }
-        if (relatedOrderId is not null)
-        {
-            var related = _repository.GetById(relatedOrderId.Value) ?? throw new OrderNotFoundException(relatedOrderId.Value);
-            if (related.CustomerId != customerId)
-            {
-                throw new InvalidOperationException("The earlier order belongs to another customer.");
-            }
-        }
+        RequireSameCustomer(relatedOrderId, customerId);
+
         var orderLines = lines.Select(ToOrderLine).ToList();
         var order = new Order
         {
@@ -100,6 +60,20 @@ public partial class OrderService
         AddHistory(order, employee, ActivityType.OrderCreated);
         _repository.Add(order);
         return order;
+    }
+
+    // A linked order (like a reclamation) must exist, and belong to the same customer (§6).
+    private void RequireSameCustomer(Guid? relatedOrderId, Guid customerId)
+    {
+        if (relatedOrderId is null)
+        {
+            return;
+        }
+        var related = _repository.GetById(relatedOrderId.Value) ?? throw new OrderNotFoundException(relatedOrderId.Value);
+        if (related.CustomerId != customerId)
+        {
+            throw new InvalidOperationException("The earlier order belongs to another customer.");
+        }
     }
 
     // A product line copies the product's name and price, and a manual line keeps its own (§4).

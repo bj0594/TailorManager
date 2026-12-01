@@ -22,7 +22,7 @@ public partial class OrderServiceTests
         var customer = _app.AddCustomer();
 
         // Act
-        var order = _service.AddOrder(customer.Id, OrderType.NewGarment, Examples.WorkDescription, Examples.AgreedPrice, null, _app.Employee);
+        var order = _service.AddOrder(customer.Id, OrderType.NewGarment, Examples.WorkDescription, TestData.ManualLine(Examples.AgreedPrice), null, null, _app.Employee);
 
         // Assert
         Assert.Equal(Examples.WorkDescription, order.WorkDescription);
@@ -38,7 +38,7 @@ public partial class OrderServiceTests
         var customer = _app.AddCustomer();
 
         // Act
-        var order = _service.AddOrder(customer.Id, OrderType.NewGarment, Examples.WorkDescription, Examples.AgreedPrice, null, _app.Employee);
+        var order = _service.AddOrder(customer.Id, OrderType.NewGarment, Examples.WorkDescription, TestData.ManualLine(Examples.AgreedPrice), null, null, _app.Employee);
 
         // Assert
         Assert.Equal(Examples.EmployeeDisplayName, order.History.First().ActorDisplayName);
@@ -216,7 +216,7 @@ public partial class OrderServiceTests
         var earlier = _app.AddOrder();
 
         // Act
-        var order = _service.AddOrder(earlier.CustomerId, OrderType.Repair, Examples.OtherWorkDescription, Examples.AgreedPrice, earlier.Id, _app.Employee);
+        var order = _service.AddOrder(earlier.CustomerId, OrderType.Repair, Examples.OtherWorkDescription, TestData.ManualLine(Examples.AgreedPrice), earlier.Id, null, _app.Employee);
 
         // Assert
         Assert.Equal(earlier.Id, _service.GetOrder(order.Id).RelatedOrderId);
@@ -284,7 +284,7 @@ public partial class OrderServiceTests
 
         // Act + Assert
         var error = Assert.Throws<InvalidOperationException>(() =>
-            _service.AddOrder(customer.Id, OrderType.Repair, Examples.OtherWorkDescription, Examples.AgreedPrice, otherCustomersOrder.Id, _app.Employee));
+            _service.AddOrder(customer.Id, OrderType.Repair, Examples.OtherWorkDescription, TestData.ManualLine(Examples.AgreedPrice), otherCustomersOrder.Id, null, _app.Employee));
         Assert.Equal("The earlier order belongs to another customer.", error.Message);
     }
 
@@ -296,7 +296,7 @@ public partial class OrderServiceTests
 
         // Act + Assert
         var error = Assert.Throws<ArgumentException>(() =>
-            _service.AddOrder(customer.Id, OrderType.NewGarment, Examples.WorkDescription, -1m, null, _app.Employee));
+            _service.AddOrder(customer.Id, OrderType.NewGarment, Examples.WorkDescription, TestData.ManualLine(-1m), null, null, _app.Employee));
         Assert.Equal("The price cannot be negative.", error.Message);
     }
 
@@ -308,7 +308,7 @@ public partial class OrderServiceTests
 
         // Act + Assert
         var error = Assert.Throws<ArgumentException>(() =>
-            _service.AddOrder(customer.Id, OrderType.NewGarment, "", Examples.AgreedPrice, null, _app.Employee));
+            _service.AddOrder(customer.Id, OrderType.NewGarment, "", TestData.ManualLine(Examples.AgreedPrice), null, null, _app.Employee));
         Assert.Equal("The work description is required.", error.Message);
     }
 
@@ -328,7 +328,7 @@ public partial class OrderServiceTests
     {
         // Act + Assert
         Assert.Throws<CustomerNotFoundException>(() =>
-            _service.AddOrder(Guid.NewGuid(), OrderType.NewGarment, Examples.WorkDescription, Examples.AgreedPrice, null, _app.Employee));
+            _service.AddOrder(Guid.NewGuid(), OrderType.NewGarment, Examples.WorkDescription, TestData.ManualLine(Examples.AgreedPrice), null, null, _app.Employee));
         Assert.Empty(_service.ListOrders());
     }
 
@@ -340,7 +340,7 @@ public partial class OrderServiceTests
 
         // Act + Assert
         Assert.Throws<OrderNotFoundException>(() =>
-            _service.AddOrder(customer.Id, OrderType.Repair, Examples.WorkDescription, Examples.AgreedPrice, Guid.NewGuid(), _app.Employee));
+            _service.AddOrder(customer.Id, OrderType.Repair, Examples.WorkDescription, TestData.ManualLine(Examples.AgreedPrice), Guid.NewGuid(), null, _app.Employee));
     }
 
     [Fact]
@@ -397,7 +397,7 @@ public partial class OrderServiceTests
         var customer = _app.AddCustomer();
 
         // Act
-        var order = _service.AddOrder(customer.Id, OrderType.NewGarment, Examples.WorkDescription, Examples.AgreedPrice, null, _app.Employee);
+        var order = _service.AddOrder(customer.Id, OrderType.NewGarment, Examples.WorkDescription, TestData.ManualLine(Examples.AgreedPrice), null, null, _app.Employee);
 
         // Assert
         Assert.Equal(_app.Clock.Now, order.CreatedAt);

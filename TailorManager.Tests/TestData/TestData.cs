@@ -41,6 +41,10 @@ public static class TestData
         InitialAgreedPrice = agreedPrice
     };
 
+    // One manual line with the agreed price, for the orders that only need a price (milestone 1 had agreedPrice instead of lines).
+    public static NewOrderLine[] ManualLine(decimal price = Examples.AgreedPrice, string description = Examples.WorkDescription) =>
+        [new NewOrderLine(null, description, 1, price)];
+
     // The logged-in employee the order methods take last. The username is new every time, so two employees never collide.
     public static User NewEmployee(string role = Roles.FrontDesk) => new()
     {
