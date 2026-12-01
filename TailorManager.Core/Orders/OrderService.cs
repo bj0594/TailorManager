@@ -108,6 +108,10 @@ public partial class OrderService
             return new OrderLine { Id = Guid.NewGuid(), Description = line.Description!, Quantity = line.Quantity, UnitPrice = covered ? 0 : line.UnitPrice!.Value };
         }
         var product = _productRepository.GetById(line.ProductId.Value)!;
+        if (!product.OrderTypes.Contains(type))
+        {
+            throw new ArgumentException($"{product.Name} is not for {type} orders.");
+        }
         return new OrderLine { Id = Guid.NewGuid(), ProductId = product.Id, Description = product.Name, Quantity = line.Quantity, UnitPrice = covered ? 0 : product.Price };
     }
 
