@@ -1,0 +1,17 @@
+using System.Net.Http.Json;
+
+namespace TailorManager.Web.Api;
+
+// Calls GET /products over HTTP. The pages only know IProductsClient.
+public class ProductsClient : IProductsClient
+{
+    private readonly HttpClient _http;
+
+    public ProductsClient(HttpClient http, TokenStore tokens)
+    {
+        _http = http;
+        _http.UseToken(tokens);
+    }
+
+    public Task<List<ProductDto>> ListProductsAsync(string? orderType = null) => throw new NotImplementedException();
+}
