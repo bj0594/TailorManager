@@ -94,4 +94,16 @@ public partial class OrderServiceTests
         Assert.Equal(dueDate, _service.GetOrder(order.Id).DueDate);
         Assert.Null(_app.AddOrder().DueDate);
     }
+
+    [Fact]
+    public void AddOrder_NoLines_ThrowsArgumentException()
+    {
+        // Arrange
+        var customer = _app.AddCustomer();
+
+        // Act + Assert
+        var error = Assert.Throws<ArgumentException>(() =>
+            _service.AddOrder(customer.Id, OrderType.NewGarment, Examples.WorkDescription, [], null, null, _app.Employee));
+        Assert.Equal("Add at least one line.", error.Message);
+    }
 }
