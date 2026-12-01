@@ -1,0 +1,27 @@
+using System.Net;
+using System.Net.Http.Json;
+using TailorManager.Core;
+
+namespace TailorManager.Tests;
+
+// POST /orders with lines, order numbers and reclamations (api.md, milestone 2). The base class is in OrdersApiTests.cs.
+public partial class OrdersApiTests
+{
+    [Fact]
+    public async Task PostOrders_WithLines_ReturnsTheLinesAndThePrice()
+    {
+        // Arrange
+        var client = await _factory.LogInAsFrontDeskAsync();
+        var customer = await client.CreateCustomerAsync();
+        var lines = new[] { new { productId = ProductCatalog.ShortenTrousers.Id, quantity = 2 } };
+
+        // Act
+        var response = await client.PostAsJsonAsync("/orders", new { customerId = customer.Id, type = "Repair", workDescription = Examples.WorkDescription, lines });
+
+        // Assert
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        var order = await response.ReadOrderAsync();
+        Assert.Equal(ProductCatalog.ShortenTrousers.Name, Assert.Single(order.Lines!).Description);
+        Assert.Equal(2 * ProductCatalog.ShortenTrousers.Price, order.InitialAgreedPrice);
+    }
+}
