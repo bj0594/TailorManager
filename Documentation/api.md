@@ -4,6 +4,8 @@ Enums are sent as text, like `"NewGarment"` and `"Submitted"`. Times are ISO 860
 
 Every endpoint except register and login needs a token from POST /auth/login. The role in parentheses after Auth is the part that may use the endpoint. The history records the logged-in employee from the token.
 
+Every endpoint except GET /health and the webhooks needs a token. The webhooks are called by Twilio and Mailgun, and check their signature instead (milestone 2).
+
 Every endpoint except GET /health answers 503 Service Unavailable + the database's message when the database does not answer. The errors below leave it out.
 
 ```
@@ -54,9 +56,13 @@ Errors: 401 Unauthorized (no valid token)
 
 POST /orders
 Auth: Bearer token (FrontDesk)
-Request: { "customerId": "3fa85f64-5717-4562-b3fc-2c963f66afa6", "type": "NewGarment", "workDescription": "Shorten the trousers by 3 cm", "agreedPrice": 450, "relatedOrderId": null }
+Request: { "customerId": "3fa85f64-5717-4562-b3fc-2c963f66afa6", "type": "NewGarment", "workDescription": "Shorten the trousers by 3 cm",
+           "lines": [ { "productId": "a1000000-0000-0000-0000-000000000001", "description": null, "quantity": 1, "unitPrice": null } ],
+           "relatedOrderId": null, "dueDate": "2026-01-08" }
+         (a manual line: "productId": null, with "description" and "unitPrice"; type is NewGarment, Repair or Reclamation)
 Response: 201 Created + {
   "id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+  "orderNumber": 1001,
   "customerId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
   "type": "NewGarment",
   "workDescription": "Shorten the trousers by 3 cm",
@@ -66,6 +72,12 @@ Response: 201 Created + {
   "status": "Submitted",
   "createdAt": "2026-01-01T09:00:00+00:00",
   "relatedOrderId": null,
+  "dueDate": "2026-01-08",
+  "assignedEmployeeId": null,
+  "assignedEmployeeName": null,
+  "readyForPickupAt": null,
+  "isCovered": false,
+  "lines": [ { "id": "5d6e7f80-1a2b-4c3d-8e9f-0a1b2c3d4e5f", "productId": "a1000000-0000-0000-0000-000000000001", "description": "Shorten trousers", "quantity": 1, "unitPrice": 450, "lineTotal": 450, "decisionRequestId": null } ],
   "approvedPriceAdjustments": [],
   "history": [ { "id": "1b4e28ba-2fa1-11d2-883f-0016d3cca427", "type": "OrderCreated", "occurredAt": "2026-01-01T09:00:00+00:00", "actorId": "2c1f4a7e-9d3b-4e8a-b6f5-1a2b3c4d5e6f", "actorDisplayName": "Kari N.", "relatedEntityId": null, "note": null, "fromStatus": null, "toStatus": "Submitted" } ],
   "fittings": [],
@@ -76,8 +88,9 @@ Response: 201 Created + {
 }
 Errors: 401 Unauthorized (no valid token)
         403 Forbidden (not FrontDesk)
-        400 Bad Request (negative price or empty work description)
-        404 Not Found (customer does not exist)
+        400 Bad Request (empty work description, no lines, an invalid line, a product that does not belong to the type,
+                         a reclamation without an earlier order or with a price, a due date before today)
+        404 Not Found (customer or product does not exist)
         404 Not Found (related order does not exist)
         409 Conflict (related order belongs to another customer)
 
@@ -99,10 +112,37 @@ Errors: 401 Unauthorized (no valid token)
         400 Bad Request (negative amount or missing document reference)
         404 Not Found (order does not exist)
 
-GET /orders?status={status}&customerId={customerId}
+GET /orders?status={status}&customerId={customerId}&assignedTo=me&readyBefore={time}&sort={oldest|newest|dueDate}
 Auth: Bearer token (FrontDesk, Workshop)
 Request: none
-Response: 200 OK + array of the orders that match, all orders when both are left out, each with the same fields as in the POST /orders response
+Response: 200 OK + array of the orders that match, all orders when every filter is left out, each with the same fields as in the POST /orders response
+          sort=dueDate leaves out the Delivered orders, and puts the ones without a due date last
+Errors: 401 Unauthorized (no valid token)
+
+GET /orders/number/{orderNumber}
+Auth: Bearer token (FrontDesk, Workshop)
+Request: none
+Response: 200 OK + the order, with the same fields as in the POST /orders response
+Errors: 401 Unauthorized (no valid token)
+        404 Not Found (no order has the number)
+
+GET /orders/summary
+Auth: Bearer token (FrontDesk, Workshop)
+Request: none
+Response: 200 OK + [ { "status": "Submitted", "payable": 3, "covered": 1 }, … ], one per status except Delivered
+Errors: 401 Unauthorized (no valid token)
+
+GET /fittings?from={time}&to={time}
+Auth: Bearer token (FrontDesk, Workshop)
+Request: none
+Response: 200 OK + [ { "orderId": "…", "orderNumber": 1001, "customerName": "Anna Hansen", "fittingId": "…", "scheduledAt": "…", "completedAt": null } ], earliest first
+Errors: 401 Unauthorized (no valid token)
+
+GET /products?orderType={orderType}
+Auth: Bearer token (FrontDesk, Workshop)
+Request: none
+Response: 200 OK + [ { "id": "a1000000-0000-0000-0000-000000000001", "name": "Shorten trousers", "kind": "Service", "price": 450, "orderTypes": [ "Repair", "Reclamation" ] }, … ], sorted by name,
+          every product when orderType is left out
 Errors: 401 Unauthorized (no valid token)
 
 GET /orders/{orderId}
@@ -133,13 +173,14 @@ Errors: 401 Unauthorized (no valid token)
 
 POST /orders/{orderId}/decision-requests
 Auth: Bearer token (Workshop)
-Request: { "proposedWorkChange": "Also take in the waist by 2 cm", "proposedPriceAdjustment": 150 }
+Request: { "proposedWorkChange": "Also take in the waist by 2 cm", "proposedPriceAdjustment": 150, "productId": null }
+         (with a productId, leave proposedPriceAdjustment out: the price is the product's)
 Response: 200 OK + the order, with a pending request in "customerDecisionRequests" and "status": "WaitingForCustomer"
-Also: raises a notification request to the customer when the status changes
+Also: raises a notification request, and queues an SMS and an email to the customer, when the status changes
 Errors: 401 Unauthorized (no valid token)
         403 Forbidden (not Workshop)
-        400 Bad Request (empty work change)
-        404 Not Found (order does not exist)
+        400 Bad Request (empty work change, or a product and a price together)
+        404 Not Found (order or product does not exist)
         409 Conflict (order is not InProgress or WaitingForCustomer)
 
 POST /orders/{orderId}/decision-requests/{requestId}/decision
@@ -214,4 +255,62 @@ Errors: 401 Unauthorized (no valid token)
         404 Not Found (order does not exist)
         409 Conflict (order is not ReadyForPickup)
         409 Conflict (outstanding balance is not zero)
+
+PATCH /orders/{orderId}/assign
+Auth: Bearer token (Workshop)
+Request: none
+Response: 200 OK + the order, with the logged-in employee in "assignedEmployeeId" and "assignedEmployeeName", and an OrderAssigned entry in "history"
+Also: the employee who had the order gets an OrderTakenOver notification
+Errors: 401 Unauthorized (no valid token)
+        403 Forbidden (not Workshop)
+        404 Not Found (order does not exist)
+        409 Conflict (order is Delivered)
+
+POST /orders/{orderId}/messages
+Auth: Bearer token (Workshop)
+Request: { "channel": "SMS", "content": "Hei! Vi har et spørsmål om ordren din." }
+Response: 200 OK + the order, with the message in "communications" ("direction": "Outgoing", "source": "Manual", "outcome": "Queued",
+          "address": the customer's phone number or email address) and a CommunicationRecorded entry in "history"
+Errors: 401 Unauthorized (no valid token)
+        403 Forbidden (not Workshop)
+        400 Bad Request (empty content)
+        404 Not Found (order does not exist)
+
+GET /notifications
+Auth: Bearer token (FrontDesk, Workshop)
+Request: none
+Response: 200 OK + [ { "id": "…", "orderId": "…", "orderNumber": 1001, "type": "CustomerReplied", "createdAt": "…", "readAt": null } ],
+          the logged-in employee's notifications, unread first, then newest first
+Errors: 401 Unauthorized (no valid token)
+
+PATCH /notifications/{notificationId}/read
+Auth: Bearer token (FrontDesk, Workshop)
+Request: none
+Response: 200 OK + the notification, with "readAt"
+Errors: 401 Unauthorized (no valid token)
+        404 Not Found (the notification does not exist, or belongs to another employee)
+
+POST /webhooks/sms
+Auth: X-Twilio-Signature (Twilio's signature of the address and the form, with the auth token)
+Request: form, from Twilio: From=+4798765432&Body=Ja, det er greit&MessageSid=SM-1001
+Response: 200 OK (also when the reply matches no order, or is already recorded)
+Errors: 401 Unauthorized (missing or wrong signature)
+
+POST /webhooks/sms/status
+Auth: X-Twilio-Signature
+Request: form, from Twilio: MessageSid=SM-1001&MessageStatus=delivered (or failed, undelivered)
+Response: 200 OK
+Errors: 401 Unauthorized (missing or wrong signature)
+
+POST /webhooks/email
+Auth: Mailgun's signature in the form (timestamp, token, signature: HMAC-SHA256 of timestamp + token with the signing key)
+Request: form, from Mailgun's inbound route: recipient=reply+{messageId}@…, sender=anna@example.com, stripped-text=Ja, det er greit, Message-Id=MG-1001, timestamp, token, signature
+Response: 200 OK (also when the reply matches no order, or is already recorded)
+Errors: 401 Unauthorized (missing or wrong signature)
+
+POST /webhooks/email/status
+Auth: Mailgun's signature in the JSON ("signature": { "timestamp", "token", "signature" })
+Request: JSON, from Mailgun: { "signature": { … }, "event-data": { "event": "delivered" (or "failed"), "message": { "headers": { "message-id": "MG-1001" } } } }
+Response: 200 OK
+Errors: 401 Unauthorized (missing or wrong signature)
 ```
