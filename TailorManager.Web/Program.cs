@@ -10,6 +10,7 @@ builder.Services.AddRazorComponents()
 var apiBaseUrl = new Uri(builder.Configuration["ApiBaseUrl"]!);
 builder.Services.AddHttpClient<ICustomersClient, CustomersClient>(client => client.BaseAddress = apiBaseUrl);
 builder.Services.AddHttpClient<IOrdersClient, OrdersClient>(client => client.BaseAddress = apiBaseUrl);
+builder.Services.AddHttpClient<IProductsClient, ProductsClient>(client => client.BaseAddress = apiBaseUrl);
 
 // One TokenStore per browser tab. AuthClient logs in and fills it.
 builder.Services.AddScoped<TokenStore>();

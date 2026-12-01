@@ -13,5 +13,9 @@ public class ProductsClient : IProductsClient
         _http.UseToken(tokens);
     }
 
-    public Task<List<ProductDto>> ListProductsAsync(string? orderType = null) => throw new NotImplementedException();
+    public async Task<List<ProductDto>> ListProductsAsync(string? orderType = null)
+    {
+        var url = orderType is null ? "products" : $"products?orderType={orderType}";
+        return await _http.GetFromJsonAsync<List<ProductDto>>(url) ?? [];
+    }
 }
