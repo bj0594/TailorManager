@@ -43,12 +43,13 @@ public class FakeOrdersClient : IOrdersClient
             : Task.FromException<OrderDto>(new HttpRequestException($"Order {id} was not found.", null, HttpStatusCode.NotFound));
 
     // A new order is Submitted, with the agreed price as the current price and the balance, like the API answers.
-    public Task<OrderDto> CreateOrderAsync(Guid customerId, string type, string workDescription, decimal agreedPrice, Guid? relatedOrderId = null)
+    public Task<OrderDto> CreateOrderAsync(Guid customerId, string type, string workDescription, IReadOnlyList<NewOrderLineInput> lines, Guid? relatedOrderId = null, DateOnly? dueDate = null)
     {
         if (Fail is not null)
         {
             throw Fail;
         }
+        var agreedPrice = lines.Sum(l => l.Quantity * (l.UnitPrice ?? 0));
         var order = new OrderDto(Guid.NewGuid(), customerId, type, workDescription, agreedPrice, agreedPrice, agreedPrice, "Submitted", DateTimeOffset.Now, relatedOrderId);
         Items.Add(order);
         return Task.FromResult(order);

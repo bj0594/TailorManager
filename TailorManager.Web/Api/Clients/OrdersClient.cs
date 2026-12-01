@@ -33,12 +33,6 @@ public class OrdersClient : IOrdersClient
     public async Task<OrderDto> GetOrderAsync(Guid id) =>
         (await _http.GetFromJsonAsync<OrderDto>($"orders/{id}"))!;
 
-    public async Task<OrderDto> CreateOrderAsync(Guid customerId, string type, string workDescription, decimal agreedPrice, Guid? relatedOrderId = null)
-    {
-        var response = await _http.PostAsJsonAsync("orders", new { customerId, type, workDescription, agreedPrice, relatedOrderId }).EnsureSuccessAsync();
-        return (await response.Content.ReadFromJsonAsync<OrderDto>())!;
-    }
-
     public async Task<OrderDto> CreateOrderAsync(Guid customerId, string type, string workDescription, IReadOnlyList<NewOrderLineInput> lines, Guid? relatedOrderId = null, DateOnly? dueDate = null)
     {
         var response = await _http.PostAsJsonAsync("orders", new { customerId, type, workDescription, lines, relatedOrderId, dueDate }).EnsureSuccessAsync();

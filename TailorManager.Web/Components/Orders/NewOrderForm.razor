@@ -44,7 +44,8 @@
         Guid? relatedOrderId = _relatedOrderId == "" ? null : Guid.Parse(_relatedOrderId);
         try
         {
-            await Client.CreateOrderAsync(Customer.Id, _type, _workDescription, _agreedPrice, relatedOrderId);
+            // The price is one manual line, until the new order window picks products (milestone 2).
+            await Client.CreateOrderAsync(Customer.Id, _type, _workDescription, [new NewOrderLineInput(null, _workDescription, 1, _agreedPrice)], relatedOrderId);
         }
         catch (HttpRequestException e)
         {

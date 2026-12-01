@@ -168,14 +168,14 @@ public class OrdersClientTests
         _handler.Respond("/orders", TestDtos.ToJson(TestDtos.NewOrder(customerId)), HttpStatusCode.Created);
 
         // Act
-        var result = await _client.CreateOrderAsync(customerId, "NewGarment", Examples.WorkDescription, Examples.AgreedPrice);
+        var result = await _client.CreateOrderAsync(customerId, "NewGarment", Examples.WorkDescription, [new NewOrderLineInput(null, Examples.WorkDescription, 1, Examples.AgreedPrice)]);
 
         // Assert
         _handler.AssertSent(HttpMethod.Post, "/orders");
         var body = JsonDocument.Parse(_handler.Bodies.Single()!).RootElement;
         Assert.Equal(customerId, body.GetProperty("customerId").GetGuid());
         Assert.Equal(Examples.WorkDescription, body.GetProperty("workDescription").GetString());
-        Assert.Equal(Examples.AgreedPrice, body.GetProperty("agreedPrice").GetDecimal());
+        Assert.Equal(Examples.AgreedPrice, body.GetProperty("lines")[0].GetProperty("unitPrice").GetDecimal());
         Assert.Equal(customerId, result.CustomerId);
     }
 
@@ -310,7 +310,7 @@ public class OrdersClientTests
         _handler.Respond("/orders", TestDtos.ToJson(TestDtos.NewOrder(customerId)), HttpStatusCode.Created);
 
         // Act
-        await _client.CreateOrderAsync(customerId, "Repair", Examples.OtherWorkDescription, Examples.AgreedPrice, relatedOrderId);
+        await _client.CreateOrderAsync(customerId, "Repair", Examples.OtherWorkDescription, [new NewOrderLineInput(null, Examples.OtherWorkDescription, 1, Examples.AgreedPrice)], relatedOrderId);
 
         // Assert
         var body = JsonDocument.Parse(_handler.Bodies.Single()!).RootElement;
