@@ -42,6 +42,10 @@ public partial class OrderService
         {
             RequireValidLine(line);
         }
+        if (type == OrderType.Reclamation && relatedOrderId is null)
+        {
+            throw new ArgumentException("A reclamation needs the earlier order.");
+        }
         if (_customerRepository.GetById(customerId) is null)
         {
             throw new CustomerNotFoundException(customerId);
