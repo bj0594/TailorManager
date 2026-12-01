@@ -55,7 +55,8 @@ public partial class OrderService
             Lines = orderLines,
             InitialAgreedPrice = orderLines.Sum(l => l.LineTotal),
             CreatedAt = _clock.GetUtcNow(),
-            RelatedOrderId = relatedOrderId
+            RelatedOrderId = relatedOrderId,
+            DueDate = dueDate
         };
         AddHistory(order, employee, ActivityType.OrderCreated);
         _repository.Add(order);
