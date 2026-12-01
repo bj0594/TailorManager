@@ -298,6 +298,23 @@ public abstract class OrderRepositoryContractTests
         Assert.True(registered);
         Assert.False(other);
     }
+
+    [Fact]
+    public void Add_OrderWithLines_ReadsTheLinesBack()
+    {
+        // Arrange
+        var repository = CreateRepository();
+        var order = TestData.NewOrder();
+        order.Lines.Add(new OrderLine { Id = Guid.NewGuid(), ProductId = ProductCatalog.ShortenTrousers.Id, Description = ProductCatalog.ShortenTrousers.Name, Quantity = 2, UnitPrice = ProductCatalog.ShortenTrousers.Price });
+
+        // Act
+        repository.Add(order);
+
+        // Assert
+        var line = Assert.Single(Reopen(repository).GetById(order.Id)!.Lines);
+        Assert.Equal(ProductCatalog.ShortenTrousers.Id, line.ProductId);
+        Assert.Equal(2 * ProductCatalog.ShortenTrousers.Price, line.LineTotal);
+    }
 }
 
 // The contract tests against FakeOrderRepository, the list in memory the other tests use.
