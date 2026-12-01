@@ -334,4 +334,19 @@ public class OrdersClientTests
         Assert.Equal(productId, line.GetProperty("productId").GetGuid());
         Assert.Equal(2, line.GetProperty("quantity").GetInt32());
     }
+
+    [Fact]
+    public async Task GetOrderByNumberAsync_ExistingNumber_ReadsIt()
+    {
+        // Arrange
+        var order = TestDtos.NewOrder() with { OrderNumber = Examples.FirstOrderNumber };
+        _handler.Respond($"/orders/number/{Examples.FirstOrderNumber}", TestDtos.ToJson(order));
+
+        // Act
+        var result = await _client.GetOrderByNumberAsync(Examples.FirstOrderNumber);
+
+        // Assert
+        _handler.AssertSent(HttpMethod.Get, $"/orders/number/{Examples.FirstOrderNumber}");
+        Assert.Equal(order.Id, result.Id);
+    }
 }
