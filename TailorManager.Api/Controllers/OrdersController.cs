@@ -50,6 +50,9 @@ public class OrdersController : ControllerBase
     public IActionResult GetAll([FromQuery] OrderStatus? status, [FromQuery] Guid? customerId) =>
         Ok(_service.ListOrders(status, customerId));
 
+    [HttpGet("number/{orderNumber:int}")]
+    public IActionResult GetByNumber(int orderNumber) => Ok(_service.GetOrderByNumber(orderNumber));
+
     [HttpGet("{orderId}")]
     public IActionResult GetById(Guid orderId) => Ok(_service.GetOrder(orderId));
 
