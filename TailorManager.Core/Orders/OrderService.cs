@@ -34,6 +34,10 @@ public partial class OrderService
     public Order AddOrder(Guid customerId, OrderType type, string workDescription, IReadOnlyList<NewOrderLine> lines, Guid? relatedOrderId, DateOnly? dueDate, User employee)
     {
         RequireText(workDescription, "The work description is required.");
+        if (lines.Count == 0)
+        {
+            throw new ArgumentException("Add at least one line.");
+        }
         // Zero is allowed: an order can be free of charge (§4, Calculated values).
         foreach (var line in lines.Where(l => l.UnitPrice is not null))
         {
