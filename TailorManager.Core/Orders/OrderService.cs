@@ -42,13 +42,9 @@ public partial class OrderService
         {
             RequireValidLine(line);
         }
-        if (type == OrderType.Reclamation && relatedOrderId is null)
+        if (type == OrderType.Reclamation)
         {
-            throw new ArgumentException("A reclamation needs the earlier order.");
-        }
-        if (type == OrderType.Reclamation && lines.Any(l => l.ProductId is null && l.UnitPrice > 0))
-        {
-            throw new ArgumentException("A reclamation is covered: a manual line cannot have a price.");
+            RequireValidReclamation(lines, relatedOrderId);
         }
         if (_customerRepository.GetById(customerId) is null)
         {
@@ -89,6 +85,19 @@ public partial class OrderService
         if (line.UnitPrice is { } price)
         {
             RequireNotNegative(price, "The price cannot be negative.");
+        }
+    }
+
+    // A reclamation is linked to the earlier order, and is always covered (§6).
+    private static void RequireValidReclamation(IReadOnlyList<NewOrderLine> lines, Guid? relatedOrderId)
+    {
+        if (relatedOrderId is null)
+        {
+            throw new ArgumentException("A reclamation needs the earlier order.");
+        }
+        if (lines.Any(l => l.ProductId is null && l.UnitPrice > 0))
+        {
+            throw new ArgumentException("A reclamation is covered: a manual line cannot have a price.");
         }
     }
 
