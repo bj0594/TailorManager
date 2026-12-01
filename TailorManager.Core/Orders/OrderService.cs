@@ -45,7 +45,7 @@ public partial class OrderService
         }
         RequireSameCustomer(relatedOrderId, customerId);
 
-        var orderLines = lines.Select(ToOrderLine).ToList();
+        var orderLines = lines.Select(line => ToOrderLine(line, type)).ToList();
         var order = new Order
         {
             Id = Guid.NewGuid(),
@@ -77,14 +77,19 @@ public partial class OrderService
     }
 
     // A product line copies the product's name and price, and a manual line keeps its own (§4).
-    private OrderLine ToOrderLine(NewOrderLine line)
+    // A reclamation is always covered: every line gets price 0 (§6).
+    private OrderLine ToOrderLine(NewOrderLine line, OrderType type)
     {
+        if (type == OrderType.Reclamation)
+        {
+            line = line with { UnitPrice = 0 };
+        }
         if (line.ProductId is null)
         {
             return new OrderLine { Id = Guid.NewGuid(), Description = line.Description!, Quantity = line.Quantity, UnitPrice = line.UnitPrice!.Value };
         }
         var product = _productRepository.GetById(line.ProductId.Value)!;
-        return new OrderLine { Id = Guid.NewGuid(), ProductId = product.Id, Description = product.Name, Quantity = line.Quantity, UnitPrice = product.Price };
+        return new OrderLine { Id = Guid.NewGuid(), ProductId = product.Id, Description = product.Name, Quantity = line.Quantity, UnitPrice = line.UnitPrice ?? product.Price };
     }
 
     // The filters run in the repository, so with EF they run in the database (§5, List orders).
