@@ -34,7 +34,7 @@ public class EfOrderRepository : IOrderRepository
 
     public Order? GetById(Guid id) => WithLists().FirstOrDefault(o => o.Id == id);
 
-    public Order? GetByNumber(int orderNumber) => throw new NotImplementedException();
+    public Order? GetByNumber(int orderNumber) => WithLists().FirstOrDefault(o => o.OrderNumber == orderNumber);
 
     // One query in the database, without reading the orders.
     public bool HasPayment(string transactionReference) =>
