@@ -9,5 +9,7 @@ public class ProductService
 
     public ProductService(IProductRepository repository) => _repository = repository;
 
-    public IReadOnlyList<Product> ListProducts(OrderType? orderType) => throw new NotImplementedException();
+    // Sorted here, not in the repository, so the database's collation does not decide the order.
+    public IReadOnlyList<Product> ListProducts(OrderType? orderType) =>
+        _repository.GetAll(orderType).OrderBy(p => p.Name, StringComparer.Ordinal).ToList();
 }

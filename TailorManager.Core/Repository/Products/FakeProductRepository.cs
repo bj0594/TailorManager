@@ -5,7 +5,8 @@ public class FakeProductRepository : IProductRepository
 {
     private readonly List<Product> _products = ProductCatalog.All.ToList();
 
-    public List<Product> GetAll(OrderType? orderType = null) => throw new NotImplementedException();
+    public List<Product> GetAll(OrderType? orderType = null) =>
+        _products.Where(p => orderType is null || p.OrderTypes.Contains(orderType.Value)).ToList();
 
-    public Product? GetById(Guid id) => throw new NotImplementedException();
+    public Product? GetById(Guid id) => _products.FirstOrDefault(p => p.Id == id);
 }
