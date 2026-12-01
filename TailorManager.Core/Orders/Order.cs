@@ -1,6 +1,6 @@
 namespace TailorManager.Core;
 
-// An order for a new garment or a repair (§4). The lists are tables of their own in the database (§3),
+// An order for a new garment, a repair or a reclamation (§4). The lists are tables of their own in the database (§3),
 // and the history is append-only: OrderService adds lines, and never changes one.
 public class Order
 {

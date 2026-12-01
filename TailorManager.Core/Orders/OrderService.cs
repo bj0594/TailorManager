@@ -80,16 +80,13 @@ public partial class OrderService
     // A reclamation is always covered: every line gets price 0 (§6).
     private OrderLine ToOrderLine(NewOrderLine line, OrderType type)
     {
-        if (type == OrderType.Reclamation)
-        {
-            line = line with { UnitPrice = 0 };
-        }
+        var covered = type == OrderType.Reclamation;
         if (line.ProductId is null)
         {
-            return new OrderLine { Id = Guid.NewGuid(), Description = line.Description!, Quantity = line.Quantity, UnitPrice = line.UnitPrice!.Value };
+            return new OrderLine { Id = Guid.NewGuid(), Description = line.Description!, Quantity = line.Quantity, UnitPrice = covered ? 0 : line.UnitPrice!.Value };
         }
         var product = _productRepository.GetById(line.ProductId.Value)!;
-        return new OrderLine { Id = Guid.NewGuid(), ProductId = product.Id, Description = product.Name, Quantity = line.Quantity, UnitPrice = line.UnitPrice ?? product.Price };
+        return new OrderLine { Id = Guid.NewGuid(), ProductId = product.Id, Description = product.Name, Quantity = line.Quantity, UnitPrice = covered ? 0 : product.Price };
     }
 
     // The filters run in the repository, so with EF they run in the database (§5, List orders).
