@@ -332,6 +332,21 @@ public abstract class OrderRepositoryContractTests
         Assert.True(first.OrderNumber >= Examples.FirstOrderNumber);
         Assert.Equal(first.OrderNumber + 1, second.OrderNumber);
     }
+
+    [Fact]
+    public void GetByNumber_ExistingNumber_ReturnsTheOrder()
+    {
+        // Arrange
+        var repository = CreateRepository();
+        var order = TestData.NewOrder();
+        repository.Add(order);
+
+        // Act
+        var found = Reopen(repository).GetByNumber(order.OrderNumber);
+
+        // Assert
+        Assert.Equal(order.Id, found?.Id);
+    }
 }
 
 // The contract tests against FakeOrderRepository, the list in memory the other tests use.
