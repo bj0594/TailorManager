@@ -24,6 +24,8 @@ builder.Services.AddScoped<ICustomerRepository, EfCustomerRepository>();
 builder.Services.AddScoped<CustomerService>();
 builder.Services.AddScoped<IOrderRepository, EfOrderRepository>();
 builder.Services.AddScoped<OrderService>();
+builder.Services.AddScoped<IProductRepository, EfProductRepository>();
+builder.Services.AddScoped<ProductService>();
 
 // The clock OrderService writes the time in the history with (§4, Dependencies).
 builder.Services.AddSingleton(TimeProvider.System);

@@ -17,6 +17,7 @@ public class TestApiFactory : WebApplicationFactory<Program>
             services.AddSingleton<ICustomerRepository, FakeCustomerRepository>();
             services.AddSingleton<IOrderRepository, FakeOrderRepository>();
             services.AddSingleton<IUserRepository, FakeUserRepository>();
+            services.AddSingleton<IProductRepository, FakeProductRepository>();
         });
     }
 }
