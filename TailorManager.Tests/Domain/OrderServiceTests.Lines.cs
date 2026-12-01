@@ -64,4 +64,19 @@ public partial class OrderServiceTests
         // Assert
         Assert.Equal(order.Id, found.Id);
     }
+
+    [Fact]
+    public void AddOrder_Reclamation_GetsPriceZeroAndIsCovered()
+    {
+        // Arrange: a reclamation of an earlier order
+        var earlier = _app.AddOrder();
+        var lines = new[] { new NewOrderLine(ProductCatalog.ShortenTrousers.Id, null, 1, null) };
+
+        // Act
+        var order = _service.AddOrder(earlier.CustomerId, OrderType.Reclamation, Examples.WorkDescription, lines, earlier.Id, null, _app.Employee);
+
+        // Assert
+        Assert.Equal(0m, Assert.Single(order.Lines).UnitPrice);
+        Assert.True(order.IsCovered);
+    }
 }

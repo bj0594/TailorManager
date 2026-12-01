@@ -28,6 +28,9 @@ public class Order
     // Calculated (§4): the agreed price with the approved adjustments. Not stored.
     public decimal CurrentAgreedPrice => InitialAgreedPrice + ApprovedPriceAdjustments.Sum(adjustment => adjustment.Amount);
 
+    // Calculated (§4): a reclamation that nothing has been added to. Every other order is payable. Not stored.
+    public bool IsCovered => false;
+
     // Calculated (§4): the current agreed price minus what is paid. Not stored.
     public decimal OutstandingBalance => CurrentAgreedPrice - Payments.Sum(payment => payment.Amount);
 }
