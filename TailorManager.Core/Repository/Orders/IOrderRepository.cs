@@ -11,6 +11,8 @@ public interface IOrderRepository
 
     Order? GetById(Guid id);
 
+    Order? GetByNumber(int orderNumber);
+
     // True when a payment on any order has the transaction reference, so the same payment is not registered twice.
     bool HasPayment(string transactionReference);
 

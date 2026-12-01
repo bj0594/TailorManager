@@ -23,6 +23,12 @@ public class FakeOrderRepository : IOrderRepository
         return order is null ? null : OldestFirst(order);
     }
 
+    public Order? GetByNumber(int orderNumber)
+    {
+        var order = _orders.FirstOrDefault(o => o.OrderNumber == orderNumber);
+        return order is null ? null : OldestFirst(order);
+    }
+
     public bool HasPayment(string transactionReference) =>
         _orders.Any(o => o.Payments.Any(p => p.TransactionReference == transactionReference));
 

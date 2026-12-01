@@ -94,7 +94,8 @@ public partial class OrderService
     public Order GetOrder(Guid id) =>
         _repository.GetById(id) ?? throw new OrderNotFoundException(id);
 
-    public Order GetOrderByNumber(int orderNumber) => throw new NotImplementedException();
+    // The order number the shop and the customer use (§5, The order number).
+    public Order GetOrderByNumber(int orderNumber) => _repository.GetByNumber(orderNumber)!;
 
     public Order StartOrder(Guid id, User employee)
     {
