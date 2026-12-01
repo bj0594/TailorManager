@@ -193,4 +193,17 @@ public partial class OrdersApiTests
         // Assert
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
+
+    [Fact]
+    public async Task GetOrderByNumber_UnknownNumber_ReturnsNotFound()
+    {
+        // Arrange
+        var client = await _factory.LogInAsFrontDeskAsync();
+
+        // Act
+        var response = await client.GetAsync("/orders/number/9999");
+
+        // Assert
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
 }
