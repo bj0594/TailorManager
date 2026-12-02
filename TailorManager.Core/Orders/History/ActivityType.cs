@@ -15,5 +15,8 @@ public enum ActivityType
     PriceAdjusted,
     InspectionFeeAgreementRecorded,
     NotificationRequested,
-    PaymentReceived
+    PaymentReceived,
+    OrderAssigned,
+    LineAdded,
+    CommunicationFailed
 }
