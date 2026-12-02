@@ -29,6 +29,10 @@ public class EfOrderRepository : IOrderRepository
         {
             query = query.Where(o => o.CustomerId == filter.CustomerId);
         }
+        if (filter.ReadyForPickupBefore is not null)
+        {
+            query = query.Where(o => o.ReadyForPickupAt < filter.ReadyForPickupBefore);
+        }
         if (filter.Sort == OrderSort.DueDate)
         {
             query = query.Where(o => o.Status != OrderStatus.Delivered);
