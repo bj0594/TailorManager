@@ -187,7 +187,15 @@ public partial class OrderService
         return Save(order);
     }
 
-    public Order AssignToMe(Guid id, User employee) => throw new NotImplementedException();
+    // Workshop takes the order (§5, Take an order).
+    public Order AssignToMe(Guid id, User employee)
+    {
+        var order = GetOrder(id);
+        order.AssignedEmployeeId = employee.Id;
+        order.AssignedEmployeeName = employee.DisplayName;
+        AddHistory(order, employee, ActivityType.OrderAssigned);
+        return Save(order);
+    }
 
     // The customer is told the order is ready: a notification request in the history (§4). Nothing is sent from Core.
     public Order MarkReadyForPickup(Guid id, User employee)
