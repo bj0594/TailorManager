@@ -428,6 +428,27 @@ public abstract class OrderRepositoryContractTests
         // Assert
         Assert.Equal(waiting.Id, Assert.Single(found).Id);
     }
+
+    [Fact]
+    public void GetWithFittingsBetween_ThePeriod_ReturnsOnlyTheOrdersWithAFittingInIt()
+    {
+        // Arrange: a fitting in the period, and one a day later
+        var repository = CreateRepository();
+        var start = new DateTimeOffset(2031, 1, 6, 0, 0, 0, TimeSpan.Zero);
+        var inside = TestData.NewOrder();
+        inside.Fittings.Add(new FittingAppointment { Id = Guid.NewGuid(), ScheduledAt = start.AddHours(10) });
+        var outside = TestData.NewOrder();
+        outside.Fittings.Add(new FittingAppointment { Id = Guid.NewGuid(), ScheduledAt = start.AddDays(1).AddHours(10) });
+        repository.Add(inside);
+        repository.Add(outside);
+
+        // Act
+        var found = Reopen(repository).GetWithFittingsBetween(start, start.AddDays(1));
+
+        // Assert
+        Assert.Contains(found, o => o.Id == inside.Id);
+        Assert.DoesNotContain(found, o => o.Id == outside.Id);
+    }
 }
 
 // The contract tests against FakeOrderRepository, the list in memory the other tests use.
