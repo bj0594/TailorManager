@@ -34,6 +34,8 @@ public class OrdersClient : IOrdersClient
         return await _http.GetFromJsonAsync<List<OrderDto>>(url) ?? [];
     }
 
+    public Task<List<FittingOverviewDto>> ListFittingsAsync(DateTimeOffset from, DateTimeOffset to) => throw new NotImplementedException();
+
     public async Task<List<StatusCountDto>> GetQueueSummaryAsync() =>
         await _http.GetFromJsonAsync<List<StatusCountDto>>("orders/summary") ?? [];
 

@@ -377,4 +377,19 @@ public class OrdersClientTests
         _handler.AssertSent(HttpMethod.Get, "/orders/summary");
         Assert.Equal(new StatusCountDto("Submitted", 2, 1), Assert.Single(result));
     }
+
+    [Fact]
+    public async Task ListFittingsAsync_ThePeriod_SendsFromAndTo()
+    {
+        // Arrange
+        var from = new DateTimeOffset(2026, 11, 30, 0, 0, 0, TimeSpan.FromHours(1));
+        _handler.Respond("/fittings", "[]");
+
+        // Act
+        await _client.ListFittingsAsync(from, from.AddDays(1));
+
+        // Assert
+        var request = _handler.AssertSent(HttpMethod.Get, "/fittings");
+        Assert.Equal($"?from={Uri.EscapeDataString(from.ToString("O"))}&to={Uri.EscapeDataString(from.AddDays(1).ToString("O"))}", request.RequestUri!.Query);
+    }
 }
