@@ -141,7 +141,18 @@ public partial class OrderService
     // Without a filter, every order, oldest first.
     public List<Order> ListOrders(OrderFilter? filter = null) => _repository.GetAll(filter ?? new OrderFilter());
 
-    public IReadOnlyList<StatusCount> GetQueueSummary() => throw new NotImplementedException();
+    // The queues on the Workshop start page (§5, The queues): per status but Delivered, the payable and the covered orders.
+    public IReadOnlyList<StatusCount> GetQueueSummary()
+    {
+        var orders = _repository.GetAll(new OrderFilter());
+        return Enum.GetValues<OrderStatus>()
+            .Where(status => status != OrderStatus.Delivered)
+            .Select(status => new StatusCount(
+                status,
+                orders.Count(o => o.Status == status && !o.IsCovered),
+                orders.Count(o => o.Status == status && o.IsCovered)))
+            .ToList();
+    }
 
     public Order GetOrder(Guid id) =>
         _repository.GetById(id) ?? throw new OrderNotFoundException(id);
