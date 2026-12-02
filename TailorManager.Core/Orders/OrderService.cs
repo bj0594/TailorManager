@@ -154,6 +154,8 @@ public partial class OrderService
             .ToList();
     }
 
+    public IReadOnlyList<FittingOverview> ListFittings(DateTimeOffset from, DateTimeOffset to) => throw new NotImplementedException();
+
     public Order GetOrder(Guid id) =>
         _repository.GetById(id) ?? throw new OrderNotFoundException(id);
 

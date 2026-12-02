@@ -85,4 +85,24 @@ public partial class OrderServiceTests
         // Assert
         Assert.Equal(waiting.Id, Assert.Single(orders).Id);
     }
+
+    [Fact]
+    public void ListFittings_InThePeriod_ReturnsThemWithTheOrderNumberAndTheCustomer()
+    {
+        // Arrange: a fitting in two days, and one in five days
+        var order = _app.AddOrderInProgress();
+        var scheduledAt = _app.Clock.Now.AddDays(2);
+        _service.ScheduleFitting(order.Id, scheduledAt, _app.Employee);
+        var other = _app.AddOrderInProgress();
+        _service.ScheduleFitting(other.Id, _app.Clock.Now.AddDays(5), _app.Employee);
+
+        // Act
+        var fittings = _service.ListFittings(scheduledAt.AddHours(-1), scheduledAt.AddHours(1));
+
+        // Assert
+        var fitting = Assert.Single(fittings);
+        Assert.Equal(order.OrderNumber, fitting.OrderNumber);
+        Assert.Equal(Examples.CustomerName, fitting.CustomerName);
+        Assert.Equal(scheduledAt, fitting.ScheduledAt);
+    }
 }
