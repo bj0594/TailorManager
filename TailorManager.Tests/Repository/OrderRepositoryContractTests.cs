@@ -408,6 +408,26 @@ public abstract class OrderRepositoryContractTests
         // Assert
         Assert.Equal(new[] { sooner.Id, later.Id, withoutDueDate.Id }, found.Select(o => o.Id));
     }
+
+    [Fact]
+    public void GetAll_ReadyForPickupBefore_ReturnsOnlyTheOlderOnes()
+    {
+        // Arrange: one customer's orders: one ready for a long time, and one ready later
+        var repository = CreateRepository();
+        var customerId = Guid.NewGuid();
+        var waiting = TestData.NewOrder(customerId);
+        waiting.ReadyForPickupAt = new DateTimeOffset(2026, 11, 2, 9, 0, 0, TimeSpan.Zero);
+        var recent = TestData.NewOrder(customerId);
+        recent.ReadyForPickupAt = waiting.ReadyForPickupAt.Value.AddDays(15);
+        repository.Add(waiting);
+        repository.Add(recent);
+
+        // Act
+        var found = Reopen(repository).GetAll(new OrderFilter(CustomerId: customerId, ReadyForPickupBefore: waiting.ReadyForPickupAt.Value.AddDays(1)));
+
+        // Assert
+        Assert.Equal(waiting.Id, Assert.Single(found).Id);
+    }
 }
 
 // The contract tests against FakeOrderRepository, the list in memory the other tests use.
