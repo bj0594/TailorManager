@@ -57,4 +57,17 @@ public partial class OrderServiceTests
         Assert.DoesNotContain(summary, s => s.Status == OrderStatus.Delivered);
         Assert.Equal(new StatusCount(OrderStatus.Submitted, 2, 1), summary.Single(s => s.Status == OrderStatus.Submitted));
     }
+
+    [Fact]
+    public void MarkReadyForPickup_Always_SetsReadyForPickupAt()
+    {
+        // Arrange
+        var order = _app.AddOrderInProgress();
+
+        // Act
+        var result = _service.MarkReadyForPickup(order.Id, _app.Employee);
+
+        // Assert
+        Assert.Equal(_app.Clock.Now, result.ReadyForPickupAt);
+    }
 }

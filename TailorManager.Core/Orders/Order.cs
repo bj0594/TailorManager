@@ -19,6 +19,9 @@ public class Order
 
     // When the order should be ready, or null. Only a date (§6).
     public DateOnly? DueDate { get; set; }
+
+    // When the order became ReadyForPickup, for "ready for a long time" (§6).
+    public DateTimeOffset? ReadyForPickupAt { get; set; }
     public List<OrderLine> Lines { get; set; } = [];
     public List<OrderHistoryEntry> History { get; set; } = [];
     public List<Payment> Payments { get; set; } = [];

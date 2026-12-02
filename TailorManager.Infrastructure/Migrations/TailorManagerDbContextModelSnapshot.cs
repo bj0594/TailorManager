@@ -203,6 +203,9 @@ namespace TailorManager.Infrastructure.Migrations
                         .HasColumnType("integer")
                         .HasDefaultValueSql("nextval('\"OrderNumbers\"')");
 
+                    b.Property<DateTimeOffset?>("ReadyForPickupAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<Guid?>("RelatedOrderId")
                         .HasColumnType("uuid");
 
