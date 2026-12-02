@@ -362,6 +362,26 @@ public abstract class OrderRepositoryContractTests
         // Assert
         Assert.Equal(new DateOnly(2026, 11, 9), Reopen(repository).GetById(order.Id)!.DueDate);
     }
+
+    [Fact]
+    public void GetAll_SortNewest_ReturnsTheNewestFirst()
+    {
+        // Arrange: one customer's orders, so the other tests' orders in the database do not count
+        var repository = CreateRepository();
+        var customerId = Guid.NewGuid();
+        var older = TestData.NewOrder(customerId);
+        older.CreatedAt = new DateTimeOffset(2026, 11, 2, 9, 0, 0, TimeSpan.Zero);
+        var newer = TestData.NewOrder(customerId);
+        newer.CreatedAt = older.CreatedAt.AddHours(1);
+        repository.Add(older);
+        repository.Add(newer);
+
+        // Act
+        var found = Reopen(repository).GetAll(new OrderFilter(CustomerId: customerId, Sort: OrderSort.Newest));
+
+        // Assert
+        Assert.Equal(new[] { newer.Id, older.Id }, found.Select(o => o.Id));
+    }
 }
 
 // The contract tests against FakeOrderRepository, the list in memory the other tests use.
