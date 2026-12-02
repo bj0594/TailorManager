@@ -34,7 +34,8 @@ public class OrdersClient : IOrdersClient
         return await _http.GetFromJsonAsync<List<OrderDto>>(url) ?? [];
     }
 
-    public Task<List<StatusCountDto>> GetQueueSummaryAsync() => throw new NotImplementedException();
+    public async Task<List<StatusCountDto>> GetQueueSummaryAsync() =>
+        await _http.GetFromJsonAsync<List<StatusCountDto>>("orders/summary") ?? [];
 
     public async Task<OrderDto> GetOrderByNumberAsync(int orderNumber) =>
         (await _http.GetFromJsonAsync<OrderDto>($"orders/number/{orderNumber}"))!;
