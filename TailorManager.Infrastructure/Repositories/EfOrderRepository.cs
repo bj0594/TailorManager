@@ -32,6 +32,8 @@ public class EfOrderRepository : IOrderRepository
         return query.ToList();
     }
 
+    public List<Order> GetAll(OrderFilter filter) => throw new NotImplementedException();
+
     public Order? GetById(Guid id) => WithLists().FirstOrDefault(o => o.Id == id);
 
     public Order? GetByNumber(int orderNumber) => WithLists().FirstOrDefault(o => o.OrderNumber == orderNumber);

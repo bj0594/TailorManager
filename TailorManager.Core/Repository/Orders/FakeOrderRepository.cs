@@ -17,6 +17,18 @@ public class FakeOrderRepository : IOrderRepository
                         && (customerId is null || o.CustomerId == customerId))
                .Select(OldestFirst).ToList();
 
+    public List<Order> GetAll(OrderFilter filter)
+    {
+        var orders = _orders.Where(o => (filter.Status is null || o.Status == filter.Status)
+                                     && (filter.CustomerId is null || o.CustomerId == filter.CustomerId));
+        var sorted = filter.Sort switch
+        {
+            OrderSort.Newest => orders.OrderByDescending(o => o.CreatedAt),
+            _ => orders.OrderBy(o => o.CreatedAt)
+        };
+        return sorted.Select(OldestFirst).ToList();
+    }
+
     public Order? GetById(Guid id)
     {
         var order = _orders.FirstOrDefault(o => o.Id == id);
