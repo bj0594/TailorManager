@@ -20,10 +20,12 @@ public class FakeOrderRepository : IOrderRepository
     public List<Order> GetAll(OrderFilter filter)
     {
         var orders = _orders.Where(o => (filter.Status is null || o.Status == filter.Status)
-                                     && (filter.CustomerId is null || o.CustomerId == filter.CustomerId));
+                                     && (filter.CustomerId is null || o.CustomerId == filter.CustomerId)
+                                     && (filter.Sort != OrderSort.DueDate || o.Status != OrderStatus.Delivered));
         var sorted = filter.Sort switch
         {
             OrderSort.Newest => orders.OrderByDescending(o => o.CreatedAt),
+            OrderSort.DueDate => orders.OrderBy(o => o.DueDate == null).ThenBy(o => o.DueDate),
             _ => orders.OrderBy(o => o.CreatedAt)
         };
         return sorted.Select(OldestFirst).ToList();
