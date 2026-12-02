@@ -154,7 +154,14 @@ public partial class OrderService
             .ToList();
     }
 
-    public IReadOnlyList<FittingOverview> ListFittings(DateTimeOffset from, DateTimeOffset to) => throw new NotImplementedException();
+    // The fittings in the period, earliest first, with the order number and the customer's name (§5, Today's fittings).
+    public IReadOnlyList<FittingOverview> ListFittings(DateTimeOffset from, DateTimeOffset to) =>
+        _repository.GetWithFittingsBetween(from, to)
+            .SelectMany(order => order.Fittings
+                .Where(f => f.ScheduledAt >= from && f.ScheduledAt < to)
+                .Select(f => new FittingOverview(order.Id, order.OrderNumber, _customerRepository.GetById(order.CustomerId)?.Name ?? "", f.Id, f.ScheduledAt, f.CompletedAt)))
+            .OrderBy(f => f.ScheduledAt)
+            .ToList();
 
     public Order GetOrder(Guid id) =>
         _repository.GetById(id) ?? throw new OrderNotFoundException(id);

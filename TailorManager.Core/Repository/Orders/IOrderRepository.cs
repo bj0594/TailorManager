@@ -13,6 +13,9 @@ public interface IOrderRepository
 
     Order? GetByNumber(int orderNumber);
 
+    // The orders with a fitting from the time, and before the other.
+    List<Order> GetWithFittingsBetween(DateTimeOffset from, DateTimeOffset to);
+
     // True when a payment on any order has the transaction reference, so the same payment is not registered twice.
     bool HasPayment(string transactionReference);
 

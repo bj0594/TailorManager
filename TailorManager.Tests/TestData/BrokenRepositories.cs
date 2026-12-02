@@ -24,6 +24,7 @@ public class BrokenOrderRepository : IOrderRepository
     public List<Order> GetAll(OrderFilter filter) => throw new BrokenStorageException();
     public Order? GetById(Guid id) => throw new BrokenStorageException();
     public Order? GetByNumber(int orderNumber) => throw new BrokenStorageException();
+    public List<Order> GetWithFittingsBetween(DateTimeOffset from, DateTimeOffset to) => throw new BrokenStorageException();
     public bool HasPayment(string transactionReference) => throw new BrokenStorageException();
     public void Update(Order order) => throw new BrokenStorageException();
 }

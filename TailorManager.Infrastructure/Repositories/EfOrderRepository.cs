@@ -50,6 +50,8 @@ public class EfOrderRepository : IOrderRepository
 
     public Order? GetByNumber(int orderNumber) => WithLists().FirstOrDefault(o => o.OrderNumber == orderNumber);
 
+    public List<Order> GetWithFittingsBetween(DateTimeOffset from, DateTimeOffset to) => throw new NotImplementedException();
+
     // One query in the database, without reading the orders.
     public bool HasPayment(string transactionReference) =>
         _db.Orders.Any(o => o.Payments.Any(p => p.TransactionReference == transactionReference));

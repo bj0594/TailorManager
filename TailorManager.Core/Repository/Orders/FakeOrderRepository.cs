@@ -39,6 +39,9 @@ public class FakeOrderRepository : IOrderRepository
         return order is null ? null : OldestFirst(order);
     }
 
+    public List<Order> GetWithFittingsBetween(DateTimeOffset from, DateTimeOffset to) =>
+        _orders.Where(o => o.Fittings.Any(f => f.ScheduledAt >= from && f.ScheduledAt < to)).Select(OldestFirst).ToList();
+
     public bool HasPayment(string transactionReference) =>
         _orders.Any(o => o.Payments.Any(p => p.TransactionReference == transactionReference));
 
