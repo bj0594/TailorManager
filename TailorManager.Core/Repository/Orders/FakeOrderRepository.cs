@@ -16,7 +16,8 @@ public class FakeOrderRepository : IOrderRepository
     {
         var orders = _orders.Where(o => (filter.Status is null || o.Status == filter.Status)
                                      && (filter.CustomerId is null || o.CustomerId == filter.CustomerId)
-                                     && (filter.Sort != OrderSort.DueDate || o.Status != OrderStatus.Delivered));
+                                     && (filter.Sort != OrderSort.DueDate || o.Status != OrderStatus.Delivered)
+                                     && (filter.ReadyForPickupBefore is null || o.ReadyForPickupAt < filter.ReadyForPickupBefore));
         var sorted = filter.Sort switch
         {
             OrderSort.Newest => orders.OrderByDescending(o => o.CreatedAt),
