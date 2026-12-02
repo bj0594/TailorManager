@@ -12,11 +12,6 @@ public class FakeOrderRepository : IOrderRepository
         _orders.Add(order);
     }
 
-    public List<Order> GetAll(OrderStatus? status = null, Guid? customerId = null) =>
-        _orders.Where(o => (status is null || o.Status == status)
-                        && (customerId is null || o.CustomerId == customerId))
-               .Select(OldestFirst).ToList();
-
     public List<Order> GetAll(OrderFilter filter)
     {
         var orders = _orders.Where(o => (filter.Status is null || o.Status == filter.Status)

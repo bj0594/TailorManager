@@ -48,7 +48,7 @@ public class OrdersController : ControllerBase
     // Both filters are optional: without them, every order (§5, List orders).
     [HttpGet]
     public IActionResult GetAll([FromQuery] OrderStatus? status, [FromQuery] Guid? customerId) =>
-        Ok(_service.ListOrders(status, customerId));
+        Ok(_service.ListOrders(new OrderFilter(status, customerId)));
 
     [HttpGet("number/{orderNumber:int}")]
     public IActionResult GetByNumber(int orderNumber) => Ok(_service.GetOrderByNumber(orderNumber));

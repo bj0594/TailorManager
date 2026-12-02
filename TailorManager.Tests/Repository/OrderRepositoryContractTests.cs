@@ -68,7 +68,7 @@ public abstract class OrderRepositoryContractTests
         repository.Add(second);
 
         // Act
-        var all = repository.GetAll();
+        var all = repository.GetAll(new OrderFilter());
 
         // Assert
         Assert.Contains(all, o => o.Id == first.Id);
@@ -144,7 +144,7 @@ public abstract class OrderRepositoryContractTests
         repository.Add(otherCustomer);
 
         // Act
-        var found = Reopen(repository).GetAll(OrderStatus.InProgress, customerId);
+        var found = Reopen(repository).GetAll(new OrderFilter(OrderStatus.InProgress, customerId));
 
         // Assert
         Assert.Equal(match.Id, Assert.Single(found).Id);

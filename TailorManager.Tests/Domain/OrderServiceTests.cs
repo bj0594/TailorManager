@@ -146,7 +146,7 @@ public partial class OrderServiceTests
         _app.AddOrder();
 
         // Act
-        var result = _service.ListOrders(null, null);
+        var result = _service.ListOrders(new OrderFilter());
 
         // Assert
         Assert.Equal(2, result.Count);
@@ -160,7 +160,7 @@ public partial class OrderServiceTests
         _app.AddOrder();
 
         // Act
-        var result = _service.ListOrders(OrderStatus.InProgress, null);
+        var result = _service.ListOrders(new OrderFilter(Status: OrderStatus.InProgress));
 
         // Assert
         var found = Assert.Single(result);
@@ -176,7 +176,7 @@ public partial class OrderServiceTests
         _app.AddOrder();
 
         // Act
-        var result = _service.ListOrders(null, customer.Id);
+        var result = _service.ListOrders(new OrderFilter(CustomerId: customer.Id));
 
         // Assert
         var found = Assert.Single(result);

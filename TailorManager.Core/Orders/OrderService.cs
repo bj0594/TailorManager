@@ -137,11 +137,9 @@ public partial class OrderService
         return new OrderLine { Id = Guid.NewGuid(), ProductId = product.Id, Description = product.Name, Quantity = line.Quantity, UnitPrice = covered ? 0 : product.Price };
     }
 
-    // The filters run in the repository, so with EF they run in the database (§5, List orders).
-    public List<Order> ListOrders(OrderStatus? status = null, Guid? customerId = null) =>
-        _repository.GetAll(status, customerId);
-
-    public List<Order> ListOrders(OrderFilter filter) => _repository.GetAll(filter);
+    // The filters and the sorting run in the repository, so with EF they run in the database (§5, List orders).
+    // Without a filter, every order, oldest first.
+    public List<Order> ListOrders(OrderFilter? filter = null) => _repository.GetAll(filter ?? new OrderFilter());
 
     public Order GetOrder(Guid id) =>
         _repository.GetById(id) ?? throw new OrderNotFoundException(id);

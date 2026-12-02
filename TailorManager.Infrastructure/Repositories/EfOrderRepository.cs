@@ -17,21 +17,6 @@ public class EfOrderRepository : IOrderRepository
         _db.SaveChanges();
     }
 
-    // The filters run in the database (§5, List orders).
-    public List<Order> GetAll(OrderStatus? status = null, Guid? customerId = null)
-    {
-        var query = WithLists();
-        if (status is not null)
-        {
-            query = query.Where(o => o.Status == status);
-        }
-        if (customerId is not null)
-        {
-            query = query.Where(o => o.CustomerId == customerId);
-        }
-        return query.ToList();
-    }
-
     // The filters and the sorting run in the database (§5, Newest and most urgent orders).
     public List<Order> GetAll(OrderFilter filter)
     {

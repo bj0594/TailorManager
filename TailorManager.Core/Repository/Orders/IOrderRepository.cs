@@ -6,9 +6,6 @@ public interface IOrderRepository
 {
     void Add(Order order);
 
-    // Every order, or only the ones with the status and the customer that are given.
-    List<Order> GetAll(OrderStatus? status = null, Guid? customerId = null);
-
     // The orders that match the filter, in its sort order (§4).
     List<Order> GetAll(OrderFilter filter);
 
