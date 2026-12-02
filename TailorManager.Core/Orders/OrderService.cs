@@ -141,6 +141,8 @@ public partial class OrderService
     public List<Order> ListOrders(OrderStatus? status = null, Guid? customerId = null) =>
         _repository.GetAll(status, customerId);
 
+    public List<Order> ListOrders(OrderFilter filter) => throw new NotImplementedException();
+
     public Order GetOrder(Guid id) =>
         _repository.GetById(id) ?? throw new OrderNotFoundException(id);
 
