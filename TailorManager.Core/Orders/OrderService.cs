@@ -184,6 +184,7 @@ public partial class OrderService
         var order = GetOrder(id);
         RequireStatus(order, "The order is not in progress.", OrderStatus.InProgress);
         MoveTo(order, OrderStatus.ReadyForPickup, employee);
+        order.ReadyForPickupAt = _clock.GetUtcNow();
         AddHistory(order, employee, ActivityType.NotificationRequested);
         return Save(order);
     }
