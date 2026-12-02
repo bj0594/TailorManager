@@ -32,7 +32,30 @@ public class EfOrderRepository : IOrderRepository
         return query.ToList();
     }
 
-    public List<Order> GetAll(OrderFilter filter) => throw new NotImplementedException();
+    // The filters and the sorting run in the database (§5, Newest and most urgent orders).
+    public List<Order> GetAll(OrderFilter filter)
+    {
+        var query = WithLists();
+        if (filter.Status is not null)
+        {
+            query = query.Where(o => o.Status == filter.Status);
+        }
+        if (filter.CustomerId is not null)
+        {
+            query = query.Where(o => o.CustomerId == filter.CustomerId);
+        }
+        if (filter.Sort == OrderSort.DueDate)
+        {
+            query = query.Where(o => o.Status != OrderStatus.Delivered);
+        }
+        query = filter.Sort switch
+        {
+            OrderSort.Newest => query.OrderByDescending(o => o.CreatedAt),
+            OrderSort.DueDate => query.OrderBy(o => o.DueDate == null).ThenBy(o => o.DueDate),
+            _ => query.OrderBy(o => o.CreatedAt)
+        };
+        return query.ToList();
+    }
 
     public Order? GetById(Guid id) => WithLists().FirstOrDefault(o => o.Id == id);
 
