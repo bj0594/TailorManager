@@ -50,7 +50,9 @@ public class EfOrderRepository : IOrderRepository
 
     public Order? GetByNumber(int orderNumber) => WithLists().FirstOrDefault(o => o.OrderNumber == orderNumber);
 
-    public List<Order> GetWithFittingsBetween(DateTimeOffset from, DateTimeOffset to) => throw new NotImplementedException();
+    // The fittings are found in the database (§5, Today's fittings).
+    public List<Order> GetWithFittingsBetween(DateTimeOffset from, DateTimeOffset to) =>
+        WithLists().Where(o => o.Fittings.Any(f => f.ScheduledAt >= from && f.ScheduledAt < to)).ToList();
 
     // One query in the database, without reading the orders.
     public bool HasPayment(string transactionReference) =>
