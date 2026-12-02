@@ -50,6 +50,10 @@ public class OrdersController : ControllerBase
     public IActionResult GetAll([FromQuery] OrderStatus? status, [FromQuery] Guid? customerId, [FromQuery] OrderSort sort = OrderSort.Oldest) =>
         Ok(_service.ListOrders(new OrderFilter(status, customerId, sort)));
 
+    // The queues: per status but Delivered, the payable and the covered orders.
+    [HttpGet("summary")]
+    public IActionResult GetSummary() => Ok(_service.GetQueueSummary());
+
     [HttpGet("number/{orderNumber:int}")]
     public IActionResult GetByNumber(int orderNumber) => Ok(_service.GetOrderByNumber(orderNumber));
 
