@@ -45,10 +45,10 @@ public class OrdersController : ControllerBase
         return Created($"/orders/{orderId}", approval);
     }
 
-    // Both filters are optional: without them, every order (§5, List orders).
+    // Every filter is optional: without them, every order, oldest first (§5, List orders).
     [HttpGet]
-    public IActionResult GetAll([FromQuery] OrderStatus? status, [FromQuery] Guid? customerId) =>
-        Ok(_service.ListOrders(new OrderFilter(status, customerId)));
+    public IActionResult GetAll([FromQuery] OrderStatus? status, [FromQuery] Guid? customerId, [FromQuery] OrderSort sort = OrderSort.Oldest) =>
+        Ok(_service.ListOrders(new OrderFilter(status, customerId, sort)));
 
     [HttpGet("number/{orderNumber:int}")]
     public IActionResult GetByNumber(int orderNumber) => Ok(_service.GetOrderByNumber(orderNumber));
