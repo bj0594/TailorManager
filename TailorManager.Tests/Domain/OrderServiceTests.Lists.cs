@@ -70,4 +70,19 @@ public partial class OrderServiceTests
         // Assert
         Assert.Equal(_app.Clock.Now, result.ReadyForPickupAt);
     }
+
+    [Fact]
+    public void ListOrders_ReadyForPickupBefore_ReturnsOnlyTheOlderOnes()
+    {
+        // Arrange: one order ready for 15 days, and one ready today
+        var waiting = _app.AddOrderReadyForPickup();
+        _app.Clock.Advance(TimeSpan.FromDays(15));
+        _app.AddOrderReadyForPickup();
+
+        // Act: ready for more than 14 days
+        var orders = _service.ListOrders(new OrderFilter(ReadyForPickupBefore: _app.Clock.Now.AddDays(-14)));
+
+        // Assert
+        Assert.Equal(waiting.Id, Assert.Single(orders).Id);
+    }
 }
