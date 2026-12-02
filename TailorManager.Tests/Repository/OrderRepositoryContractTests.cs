@@ -382,6 +382,32 @@ public abstract class OrderRepositoryContractTests
         // Assert
         Assert.Equal(new[] { newer.Id, older.Id }, found.Select(o => o.Id));
     }
+
+    [Fact]
+    public void GetAll_SortDueDate_LeavesOutDeliveredAndPutsNoDueDateLast()
+    {
+        // Arrange: one customer's orders: two with a due date, one without, and one that is Delivered
+        var repository = CreateRepository();
+        var customerId = Guid.NewGuid();
+        var later = TestData.NewOrder(customerId);
+        later.DueDate = new DateOnly(2026, 11, 20);
+        var sooner = TestData.NewOrder(customerId);
+        sooner.DueDate = new DateOnly(2026, 11, 10);
+        var withoutDueDate = TestData.NewOrder(customerId);
+        var delivered = TestData.NewOrder(customerId);
+        delivered.Status = OrderStatus.Delivered;
+        delivered.DueDate = new DateOnly(2026, 11, 5);
+        foreach (var order in new[] { later, sooner, withoutDueDate, delivered })
+        {
+            repository.Add(order);
+        }
+
+        // Act
+        var found = Reopen(repository).GetAll(new OrderFilter(CustomerId: customerId, Sort: OrderSort.DueDate));
+
+        // Assert
+        Assert.Equal(new[] { sooner.Id, later.Id, withoutDueDate.Id }, found.Select(o => o.Id));
+    }
 }
 
 // The contract tests against FakeOrderRepository, the list in memory the other tests use.
