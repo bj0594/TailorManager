@@ -26,6 +26,10 @@ public class OrdersClient : IOrdersClient
         {
             filters.Add($"customerId={customerId}");
         }
+        if (sort is not null)
+        {
+            filters.Add($"sort={sort}");
+        }
         var url = filters.Count == 0 ? "orders" : $"orders?{string.Join("&", filters)}";
         return await _http.GetFromJsonAsync<List<OrderDto>>(url) ?? [];
     }
