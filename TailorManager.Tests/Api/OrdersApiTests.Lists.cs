@@ -60,4 +60,21 @@ public partial class OrdersApiTests
         var summary = (await response.Content.ReadFromJsonAsync<List<StatusCountResponse>>())!;
         Assert.Equal(new StatusCountResponse("Submitted", 1, 0), summary.Single(s => s.Status == "Submitted"));
     }
+
+    [Fact]
+    public async Task GetOrders_ReadyBefore_ReturnsOnlyTheOlderOnes()
+    {
+        // Arrange: an order that is ready now
+        var frontDesk = await _factory.LogInAsFrontDeskAsync();
+        var workshop = await _factory.LogInAsWorkshopAsync();
+        await frontDesk.CreateOrderReadyForPickupAsync(workshop);
+        var anHourAgo = Uri.EscapeDataString(DateTimeOffset.UtcNow.AddHours(-1).ToString("O"));
+
+        // Act
+        var response = await frontDesk.GetAsync($"/orders?status=ReadyForPickup&readyBefore={anHourAgo}");
+
+        // Assert
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Empty((await response.Content.ReadFromJsonAsync<List<OrderResponse>>())!);
+    }
 }
