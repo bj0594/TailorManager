@@ -39,4 +39,22 @@ public partial class OrderServiceTests
         // Assert
         Assert.Equal(new[] { sooner.Id, later.Id, withoutDueDate.Id }, orders.Select(o => o.Id));
     }
+
+    [Fact]
+    public void GetQueueSummary_PayableAndCovered_CountsThemPerStatus()
+    {
+        // Arrange: two payable orders and a covered reclamation, all Submitted
+        _app.AddOrder();
+        var earlier = _app.AddOrder();
+        var lines = new[] { new NewOrderLine(ProductCatalog.ShortenTrousers.Id, null, 1, null) };
+        _service.AddOrder(earlier.CustomerId, OrderType.Reclamation, Examples.WorkDescription, lines, earlier.Id, null, _app.Employee);
+
+        // Act
+        var summary = _service.GetQueueSummary();
+
+        // Assert: one row per status but Delivered
+        Assert.Equal(Enum.GetValues<OrderStatus>().Length - 1, summary.Count);
+        Assert.DoesNotContain(summary, s => s.Status == OrderStatus.Delivered);
+        Assert.Equal(new StatusCount(OrderStatus.Submitted, 2, 1), summary.Single(s => s.Status == OrderStatus.Submitted));
+    }
 }

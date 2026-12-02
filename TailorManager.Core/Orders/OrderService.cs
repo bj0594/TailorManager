@@ -141,6 +141,8 @@ public partial class OrderService
     // Without a filter, every order, oldest first.
     public List<Order> ListOrders(OrderFilter? filter = null) => _repository.GetAll(filter ?? new OrderFilter());
 
+    public IReadOnlyList<StatusCount> GetQueueSummary() => throw new NotImplementedException();
+
     public Order GetOrder(Guid id) =>
         _repository.GetById(id) ?? throw new OrderNotFoundException(id);
 
