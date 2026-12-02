@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
+using TailorManager.Core;
 
 namespace TailorManager.Tests;
 
@@ -23,5 +24,24 @@ public partial class OrdersApiTests
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var orders = (await response.Content.ReadFromJsonAsync<List<OrderResponse>>())!;
         Assert.Equal(new[] { newer.Id, older.Id }, orders.Select(o => o.Id));
+    }
+
+    [Fact]
+    public async Task GetOrders_SortDueDate_PutsTheOrdersWithoutDueDateLast()
+    {
+        // Arrange: an order without a due date, and then one with
+        var client = await _factory.LogInAsFrontDeskAsync();
+        var withoutDueDate = await client.CreateOrderAsync();
+        var customer = await client.CreateCustomerAsync();
+        var lines = new[] { new { productId = ProductCatalog.BunadApron.Id, quantity = 1 } };
+        var dueDate = DateOnly.FromDateTime(DateTime.UtcNow).AddDays(2);
+        var withDueDate = await (await client.PostAsJsonAsync("/orders", new { customerId = customer.Id, type = "NewGarment", workDescription = Examples.WorkDescription, lines, dueDate })).ReadOrderAsync();
+
+        // Act
+        var response = await client.GetAsync("/orders?sort=dueDate");
+
+        // Assert
+        var orders = (await response.Content.ReadFromJsonAsync<List<OrderResponse>>())!;
+        Assert.Equal(new[] { withDueDate.Id, withoutDueDate.Id }, orders.Select(o => o.Id));
     }
 }
