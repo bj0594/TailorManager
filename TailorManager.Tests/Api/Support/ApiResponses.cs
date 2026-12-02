@@ -13,3 +13,5 @@ public record FittingResponse(Guid Id, DateTimeOffset ScheduledAt, DateTimeOffse
 public record CommunicationResponse(Guid Id, string Channel, string Direction, string Source, string Content, string Outcome, DateTimeOffset OccurredAt);
 public record ApprovalResponse(Guid Id, string Scope, string Method, string? DocumentReference, decimal? ApprovedAmount);
 public record ProductResponse(Guid Id, string Name, string Kind, decimal Price, List<string> OrderTypes);
+public record StatusCountResponse(string Status, int Payable, int Covered);
+public record FittingOverviewResponse(Guid OrderId, int OrderNumber, string CustomerName, Guid FittingId, DateTimeOffset ScheduledAt, DateTimeOffset? CompletedAt);

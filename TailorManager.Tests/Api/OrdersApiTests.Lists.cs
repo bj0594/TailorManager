@@ -44,4 +44,20 @@ public partial class OrdersApiTests
         var orders = (await response.Content.ReadFromJsonAsync<List<OrderResponse>>())!;
         Assert.Equal(new[] { withDueDate.Id, withoutDueDate.Id }, orders.Select(o => o.Id));
     }
+
+    [Fact]
+    public async Task GetOrdersSummary_OneSubmittedOrder_CountsItAsPayable()
+    {
+        // Arrange
+        var client = await _factory.LogInAsFrontDeskAsync();
+        await client.CreateOrderAsync();
+
+        // Act
+        var response = await client.GetAsync("/orders/summary");
+
+        // Assert
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var summary = (await response.Content.ReadFromJsonAsync<List<StatusCountResponse>>())!;
+        Assert.Equal(new StatusCountResponse("Submitted", 1, 0), summary.Single(s => s.Status == "Submitted"));
+    }
 }
