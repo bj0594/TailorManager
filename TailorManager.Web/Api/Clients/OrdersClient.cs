@@ -34,7 +34,12 @@ public class OrdersClient : IOrdersClient
         return await _http.GetFromJsonAsync<List<OrderDto>>(url) ?? [];
     }
 
-    public Task<List<FittingOverviewDto>> ListFittingsAsync(DateTimeOffset from, DateTimeOffset to) => throw new NotImplementedException();
+    // The times go in ISO 8601 with their offset, escaped, because "+01:00" has a plus.
+    public async Task<List<FittingOverviewDto>> ListFittingsAsync(DateTimeOffset from, DateTimeOffset to)
+    {
+        var url = $"fittings?from={Uri.EscapeDataString(from.ToString("O"))}&to={Uri.EscapeDataString(to.ToString("O"))}";
+        return await _http.GetFromJsonAsync<List<FittingOverviewDto>>(url) ?? [];
+    }
 
     public async Task<List<StatusCountDto>> GetQueueSummaryAsync() =>
         await _http.GetFromJsonAsync<List<StatusCountDto>>("orders/summary") ?? [];
