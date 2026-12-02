@@ -363,4 +363,18 @@ public class OrdersClientTests
         var request = _handler.AssertSent(HttpMethod.Get, "/orders");
         Assert.Equal("?status=Submitted&sort=newest", request.RequestUri!.Query);
     }
+
+    [Fact]
+    public async Task GetQueueSummaryAsync_Always_GetsTheSummary()
+    {
+        // Arrange
+        _handler.Respond("/orders/summary", TestDtos.ToJson(new[] { new StatusCountDto("Submitted", 2, 1) }));
+
+        // Act
+        var result = await _client.GetQueueSummaryAsync();
+
+        // Assert
+        _handler.AssertSent(HttpMethod.Get, "/orders/summary");
+        Assert.Equal(new StatusCountDto("Submitted", 2, 1), Assert.Single(result));
+    }
 }
