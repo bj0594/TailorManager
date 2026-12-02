@@ -15,7 +15,7 @@ public class OrdersClient : IOrdersClient
     }
 
     // The filters go in the query, like orders?status=ReadyForPickup. Without them, every order.
-    public async Task<List<OrderDto>> ListOrdersAsync(string? status = null, Guid? customerId = null)
+    public async Task<List<OrderDto>> ListOrdersAsync(string? status = null, Guid? customerId = null, string? sort = null)
     {
         var filters = new List<string>();
         if (status is not null)

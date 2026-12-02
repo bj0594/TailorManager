@@ -349,4 +349,18 @@ public class OrdersClientTests
         _handler.AssertSent(HttpMethod.Get, $"/orders/number/{Examples.FirstOrderNumber}");
         Assert.Equal(order.Id, result.Id);
     }
+
+    [Fact]
+    public async Task ListOrdersAsync_WithSort_SendsTheSort()
+    {
+        // Arrange
+        _handler.Respond("/orders", "[]");
+
+        // Act
+        await _client.ListOrdersAsync(status: "Submitted", sort: "newest");
+
+        // Assert
+        var request = _handler.AssertSent(HttpMethod.Get, "/orders");
+        Assert.Equal("?status=Submitted&sort=newest", request.RequestUri!.Query);
+    }
 }

@@ -28,7 +28,7 @@ public class FakeOrdersClient : IOrdersClient
     public List<(Guid Id, string Method, string? DocumentReference)> InitialApprovals { get; } = [];
     public List<(Guid Id, decimal Amount, string DocumentReference)> InspectionFeeAgreements { get; } = [];
 
-    public Task<List<OrderDto>> ListOrdersAsync(string? status = null, Guid? customerId = null) =>
+    public Task<List<OrderDto>> ListOrdersAsync(string? status = null, Guid? customerId = null, string? sort = null) =>
         LoadFail is not null
             ? Task.FromException<List<OrderDto>>(LoadFail)
             : Task.FromResult(Items
