@@ -49,4 +49,16 @@ public class NotificationServiceTests
         // Assert
         Assert.Equal(_clock.Now, result.ReadAt);
     }
+
+    [Fact]
+    public void MarkRead_AnotherEmployeesNotification_ThrowsNotificationNotFoundException()
+    {
+        // Arrange
+        var notification = TestData.NewNotification(Guid.NewGuid(), _clock.Now);
+        _repository.Add(notification);
+
+        // Act + Assert
+        Assert.Throws<NotificationNotFoundException>(() => _service.MarkRead(notification.Id, _employee));
+        Assert.Null(notification.ReadAt);
+    }
 }
