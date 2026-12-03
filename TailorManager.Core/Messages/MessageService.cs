@@ -54,7 +54,19 @@ public class MessageService
         return sent;
     }
 
-    public void UpdateDeliveryStatus(string providerMessageId, CommunicationOutcome outcome) => throw new NotImplementedException();
+    // The provider tells us the message arrived (Delivered) or not (Failed). Failed is shown in the timeline,
+    // and the status of the order stays the same (§4).
+    public void UpdateDeliveryStatus(string providerMessageId, CommunicationOutcome outcome)
+    {
+        var order = _orders.FindByProviderMessageId(providerMessageId)!;
+        var message = order.Communications.Single(c => c.ProviderMessageId == providerMessageId);
+        message.Outcome = outcome;
+        if (outcome == CommunicationOutcome.Failed)
+        {
+            AddHistory(order, ActivityType.CommunicationFailed, message.Id);
+        }
+        _orders.Update(order);
+    }
 
     // A line in the history that no employee did: the provider told us, so there is no actor.
     private void AddHistory(Order order, ActivityType type, Guid relatedEntityId) =>
