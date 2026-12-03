@@ -50,4 +50,23 @@ public partial class OrderServiceTests
         // Assert
         Assert.Equal(mine.Id, Assert.Single(orders).Id);
     }
+
+    [Fact]
+    public void AssignToMe_AnotherEmployeesOrder_MovesItAndNotifiesThem()
+    {
+        // Arrange: Ola has the order
+        var order = _app.AddOrder();
+        var ola = TestData.NewEmployee(Roles.Workshop);
+        var kari = TestData.NewEmployee(Roles.Workshop);
+        _service.AssignToMe(order.Id, ola);
+
+        // Act: Kari takes it
+        var result = _service.AssignToMe(order.Id, kari);
+
+        // Assert
+        Assert.Equal(kari.Id, result.AssignedEmployeeId);
+        var notification = Assert.Single(_app.NotificationRepository.GetForEmployee(ola.Id));
+        Assert.Equal(NotificationType.OrderTakenOver, notification.Type);
+        Assert.Equal(order.OrderNumber, notification.OrderNumber);
+    }
 }

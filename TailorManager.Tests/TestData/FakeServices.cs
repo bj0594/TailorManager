@@ -11,6 +11,7 @@ public class FakeServices
     public FakeCustomerRepository CustomerRepository { get; } = new();
     public FakeOrderRepository OrderRepository { get; } = new();
     public FakeProductRepository ProductRepository { get; } = new();
+    public FakeNotificationRepository NotificationRepository { get; } = new();
 
     public CustomerService Customers { get; }
     public OrderService Orders { get; }
