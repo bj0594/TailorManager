@@ -73,8 +73,37 @@ public class MessageService
         _orders.Update(order);
     }
 
-    public Order? RecordIncomingSms(string fromPhone, string content, string providerMessageId, DateTimeOffset receivedAt) =>
-        throw new NotImplementedException();
+    // An SMS from the customer (§4): matched by the phone number to the customer's only order that is not Delivered.
+    public Order? RecordIncomingSms(string fromPhone, string content, string providerMessageId, DateTimeOffset receivedAt)
+    {
+        var orders = _customers.FindByPhone(fromPhone)
+            .SelectMany(customer => _orders.GetAll(new OrderFilter(CustomerId: customer.Id)))
+            .ToList();
+        var order = orders.Single(o => o.Status != OrderStatus.Delivered);
+        return RecordReply(order, CommunicationChannel.SMS, fromPhone, content, providerMessageId, receivedAt);
+    }
+
+    // The customer's reply as an incoming message in the order, with a line in the history.
+    // An employee records the decision from it: the reply never approves a change by itself (§4).
+    private Order RecordReply(Order order, CommunicationChannel channel, string from, string content, string providerMessageId, DateTimeOffset receivedAt)
+    {
+        var reply = new CommunicationEntry
+        {
+            Id = Guid.NewGuid(),
+            Channel = channel,
+            Direction = CommunicationDirection.Incoming,
+            Source = CommunicationSource.Customer,
+            Content = content,
+            Outcome = CommunicationOutcome.Received,
+            OccurredAt = receivedAt.ToUniversalTime(),
+            Address = from,
+            ProviderMessageId = providerMessageId
+        };
+        order.Communications.Add(reply);
+        AddHistory(order, ActivityType.CommunicationRecorded, reply.Id);
+        _orders.Update(order);
+        return order;
+    }
 
     // A line in the history that no employee did: the provider told us, so there is no actor.
     private void AddHistory(Order order, ActivityType type, Guid relatedEntityId) =>
