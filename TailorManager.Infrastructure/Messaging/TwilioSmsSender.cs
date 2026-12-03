@@ -17,13 +17,18 @@ public class TwilioSmsSender : ISmsSender
 
     public async Task<string> SendAsync(string to, string text)
     {
+        var form = new Dictionary<string, string>
+        {
+            ["To"] = ToE164(to),
+            ["From"] = _settings.FromNumber,
+            ["Body"] = text
+        };
+        if (_settings.StatusCallbackUrl is not null)
+        {
+            form["StatusCallback"] = _settings.StatusCallbackUrl;
+        }
         var answer = await _http.PostFormAsync("Twilio", $"https://api.twilio.com/2010-04-01/Accounts/{_settings.AccountSid}/Messages.json",
-            _settings.AccountSid, _settings.AuthToken, new Dictionary<string, string>
-            {
-                ["To"] = ToE164(to),
-                ["From"] = _settings.FromNumber,
-                ["Body"] = text
-            });
+            _settings.AccountSid, _settings.AuthToken, form);
         return answer.GetProperty("sid").GetString()!;
     }
 
