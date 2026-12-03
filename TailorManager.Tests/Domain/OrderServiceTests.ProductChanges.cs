@@ -59,4 +59,16 @@ public partial class OrderServiceTests
         Assert.False(result.IsCovered);
         Assert.Equal(ProductCatalog.SewOnSilverButtons.Price, result.OutstandingBalance);
     }
+
+    [Fact]
+    public void RequestCustomerDecision_ProductAndPrice_ThrowsArgumentException()
+    {
+        // Arrange
+        var order = _app.AddOrderInProgress();
+
+        // Act + Assert
+        var error = Assert.Throws<ArgumentException>(() =>
+            _service.RequestCustomerDecision(order.Id, Examples.ProposedWorkChange, Examples.ProposedPriceAdjustment, ProductCatalog.SewOnSilverButtons.Id, _app.Employee));
+        Assert.Equal("A product has its own price: leave the price out.", error.Message);
+    }
 }
