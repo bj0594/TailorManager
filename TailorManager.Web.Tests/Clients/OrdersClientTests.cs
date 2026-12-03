@@ -392,4 +392,18 @@ public class OrdersClientTests
         var request = _handler.AssertSent(HttpMethod.Get, "/fittings");
         Assert.Equal($"?from={Uri.EscapeDataString(from.ToString("O"))}&to={Uri.EscapeDataString(from.AddDays(1).ToString("O"))}", request.RequestUri!.Query);
     }
+
+    [Fact]
+    public async Task AssignToMeAsync_Always_PatchesTheOrder()
+    {
+        // Arrange
+        var id = Guid.NewGuid();
+        _handler.Respond($"/orders/{id}/assign", "{}");
+
+        // Act
+        await _client.AssignToMeAsync(id);
+
+        // Assert
+        _handler.AssertSent(HttpMethod.Patch, $"/orders/{id}/assign");
+    }
 }

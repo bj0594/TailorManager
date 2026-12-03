@@ -56,6 +56,8 @@ public class OrdersClient : IOrdersClient
         return (await response.Content.ReadFromJsonAsync<OrderDto>())!;
     }
 
+    public Task AssignToMeAsync(Guid id) => throw new NotImplementedException();
+
     public Task StartWorkAsync(Guid id) =>
         _http.PatchAsync($"orders/{id}/start", null).EnsureSuccessAsync();
 
