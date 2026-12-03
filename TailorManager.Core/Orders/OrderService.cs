@@ -199,6 +199,10 @@ public partial class OrderService
     public Order AssignToMe(Guid id, User employee)
     {
         var order = GetOrder(id);
+        if (order.AssignedEmployeeId == employee.Id)
+        {
+            return order;
+        }
         // The employee who had the order is told it was taken over (§2).
         if (order.AssignedEmployeeId is { } previous)
         {
