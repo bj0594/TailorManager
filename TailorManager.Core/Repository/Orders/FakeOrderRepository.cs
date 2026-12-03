@@ -46,6 +46,8 @@ public class FakeOrderRepository : IOrderRepository
     public bool HasPayment(string transactionReference) =>
         _orders.Any(o => o.Payments.Any(p => p.TransactionReference == transactionReference));
 
+    public List<Order> GetWithQueuedMessages() => throw new NotImplementedException();
+
     // The objects in the list are the ones the services change, so there is nothing to save.
     public void Update(Order order)
     {

@@ -19,5 +19,8 @@ public interface IOrderRepository
     // True when a payment on any order has the transaction reference, so the same payment is not registered twice.
     bool HasPayment(string transactionReference);
 
+    // The orders with a message that waits to be sent (Queued).
+    List<Order> GetWithQueuedMessages();
+
     void Update(Order order);
 }

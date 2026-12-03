@@ -12,9 +12,13 @@ public class FakeServices
     public FakeOrderRepository OrderRepository { get; } = new();
     public FakeProductRepository ProductRepository { get; } = new();
     public FakeNotificationRepository NotificationRepository { get; } = new();
+    public FakeUserRepository UserRepository { get; } = new();
+    public FakeSmsSender SmsSender { get; } = new();
+    public FakeEmailSender EmailSender { get; } = new();
 
     public CustomerService Customers { get; }
     public OrderService Orders { get; }
+    public MessageService Messages { get; }
 
     // The logged-in employee the order methods get, shown as "Kari N." in the history.
     public User Employee { get; } = TestData.NewEmployee();
@@ -26,6 +30,8 @@ public class FakeServices
     {
         Customers = new CustomerService(CustomerRepository);
         Orders = new OrderService(OrderRepository, CustomerRepository, ProductRepository, NotificationRepository, Clock);
+        Messages = new MessageService(OrderRepository, CustomerRepository, UserRepository, NotificationRepository, SmsSender, EmailSender, Clock);
+        UserRepository.Add(Employee);
     }
 
     public Customer AddCustomer(string name = Examples.CustomerName) =>

@@ -62,6 +62,8 @@ public class EfOrderRepository : IOrderRepository
     public bool HasPayment(string transactionReference) =>
         _db.Orders.Any(o => o.Payments.Any(p => p.TransactionReference == transactionReference));
 
+    public List<Order> GetWithQueuedMessages() => throw new NotImplementedException();
+
     // An order read through this repository is tracked, and SaveChanges finds what changed, also new lines in the lists.
     // An order from somewhere else (Detached) is attached first.
     public void Update(Order order)
