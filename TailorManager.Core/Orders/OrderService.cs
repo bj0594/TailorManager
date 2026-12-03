@@ -199,6 +199,10 @@ public partial class OrderService
     public Order AssignToMe(Guid id, User employee)
     {
         var order = GetOrder(id);
+        if (order.Status == OrderStatus.Delivered)
+        {
+            throw new InvalidOrderStatusException("The order is delivered.");
+        }
         if (order.AssignedEmployeeId == employee.Id)
         {
             return order;
