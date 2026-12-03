@@ -35,4 +35,24 @@ public class MessageServiceTests
             Assert.NotNull(message.ProviderMessageId);
         });
     }
+
+    [Fact]
+    public async Task SendQueuedAsync_ProviderRefuses_MarksItFailedWithAHistoryEntry()
+    {
+        // Arrange
+        var order = _app.AddOrderInProgress();
+        _app.Orders.SendMessage(order.Id, CommunicationChannel.SMS, Examples.MessageContent, _app.Employee);
+        _app.SmsSender.Refuse = true;
+
+        // Act
+        var sent = await _service.SendQueuedAsync();
+
+        // Assert
+        Assert.Equal(0, sent);
+        var stored = _app.Orders.GetOrder(order.Id);
+        var message = Assert.Single(stored.Communications);
+        Assert.Equal(CommunicationOutcome.Failed, message.Outcome);
+        Assert.Single(stored.History, h => h.Type == ActivityType.CommunicationFailed && h.RelatedEntityId == message.Id);
+        Assert.Equal(OrderStatus.InProgress, stored.Status);
+    }
 }
