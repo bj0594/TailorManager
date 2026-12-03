@@ -1,0 +1,37 @@
+using System.Net;
+using System.Net.Http.Json;
+using Microsoft.Extensions.DependencyInjection;
+using TailorManager.Core.Repository;
+
+namespace TailorManager.Tests;
+
+// GET /notifications and PATCH /notifications/{notificationId}/read (api.md, milestone 2).
+public class NotificationsApiTests : ApiTestBase
+{
+    [Fact]
+    public async Task GetNotifications_OneForMe_ReturnsOnlyThat()
+    {
+        // Arrange: a notification for Ola, and one for someone else
+        var workshop = await _factory.LogInAsWorkshopAsync();
+        var mine = AddNotification("ola");
+        AddNotificationFor(Guid.NewGuid());
+
+        // Act
+        var response = await workshop.GetAsync("/notifications");
+
+        // Assert
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal(mine.Id, Assert.Single((await response.Content.ReadFromJsonAsync<List<NotificationResponse>>())!).Id);
+    }
+
+    // A notification for the logged-in user with the username, straight into the fake repository.
+    private Core.Notification AddNotification(string username) =>
+        AddNotificationFor(_factory.Services.GetRequiredService<IUserRepository>().GetByUsername(username)!.Id);
+
+    private Core.Notification AddNotificationFor(Guid employeeId)
+    {
+        var notification = TestData.NewNotification(employeeId, DateTimeOffset.UtcNow);
+        _factory.Services.GetRequiredService<INotificationRepository>().Add(notification);
+        return notification;
+    }
+}
