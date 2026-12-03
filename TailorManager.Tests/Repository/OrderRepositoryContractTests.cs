@@ -568,6 +568,23 @@ public abstract class OrderRepositoryContractTests
         Assert.Contains(queued.Id, found);
         Assert.DoesNotContain(sent.Id, found);
     }
+
+    [Fact]
+    public void FindByMessageId_KnownMessage_ReturnsItsOrder()
+    {
+        // Arrange
+        var repository = CreateRepository();
+        var order = TestData.NewOrder();
+        var message = TestData.NewCommunication(CommunicationChannel.Email, CommunicationDirection.Outgoing, CommunicationOutcome.Sent);
+        order.Communications.Add(message);
+        repository.Add(order);
+
+        // Act
+        var found = Reopen(repository).FindByMessageId(message.Id);
+
+        // Assert
+        Assert.Equal(order.Id, found?.Id);
+    }
 }
 
 // The contract tests against FakeOrderRepository, the list in memory the other tests use.
