@@ -66,7 +66,9 @@ public class EfOrderRepository : IOrderRepository
     public List<Order> GetWithQueuedMessages() =>
         WithLists().Where(o => o.Communications.Any(c => c.Outcome == CommunicationOutcome.Queued)).ToList();
 
-    public Order? FindByProviderMessageId(string providerMessageId) => throw new NotImplementedException();
+    // The provider's id is looked up in the database, for the delivery status and for a reply sent twice.
+    public Order? FindByProviderMessageId(string providerMessageId) =>
+        WithLists().FirstOrDefault(o => o.Communications.Any(c => c.ProviderMessageId == providerMessageId));
 
     public Order? FindByMessageId(Guid messageId) =>
         WithLists().FirstOrDefault(o => o.Communications.Any(c => c.Id == messageId));
