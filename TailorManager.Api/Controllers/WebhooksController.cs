@@ -61,6 +61,24 @@ public class WebhooksController : ControllerBase
         return Ok();
     }
 
+    // Mailgun: an email from the customer, through the route for the reply addresses. The signature is in the form.
+    [HttpPost("email")]
+    public async Task<IActionResult> Email()
+    {
+        var form = await ReadFormAsync();
+        if (!MailgunWebhook.HasValidSignature(_configuration["Mailgun:SigningKey"] ?? "", form.GetValueOrDefault("timestamp"),
+                form.GetValueOrDefault("token"), form.GetValueOrDefault("signature")))
+        {
+            return Unauthorized();
+        }
+        var email = MailgunWebhook.ReadEmail(form);
+        if (email.RepliedToMessageId is { } repliedTo)
+        {
+            _messages.RecordIncomingEmail(repliedTo, email.From, email.Text, email.MessageId, _clock.GetUtcNow());
+        }
+        return Ok();
+    }
+
     // Mailgun: the delivery status of an email we sent, as JSON with the signature inside.
     // A temporary failure is tried again by Mailgun, so only a permanent one marks the message Failed.
     [HttpPost("email/status")]
