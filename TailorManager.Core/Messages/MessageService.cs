@@ -54,6 +54,8 @@ public class MessageService
         return sent;
     }
 
+    public void UpdateDeliveryStatus(string providerMessageId, CommunicationOutcome outcome) => throw new NotImplementedException();
+
     // A line in the history that no employee did: the provider told us, so there is no actor.
     private void AddHistory(Order order, ActivityType type, Guid relatedEntityId) =>
         order.History.Add(new OrderHistoryEntry

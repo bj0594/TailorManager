@@ -22,5 +22,8 @@ public interface IOrderRepository
     // The orders with a message that waits to be sent (Queued).
     List<Order> GetWithQueuedMessages();
 
+    // The order with a message that has the provider's id (Twilio's sid or Mailgun's message id), or null.
+    Order? FindByProviderMessageId(string providerMessageId);
+
     void Update(Order order);
 }

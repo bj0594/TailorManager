@@ -66,6 +66,8 @@ public class EfOrderRepository : IOrderRepository
     public List<Order> GetWithQueuedMessages() =>
         WithLists().Where(o => o.Communications.Any(c => c.Outcome == CommunicationOutcome.Queued)).ToList();
 
+    public Order? FindByProviderMessageId(string providerMessageId) => throw new NotImplementedException();
+
     // An order read through this repository is tracked, and SaveChanges finds what changed, also new lines in the lists.
     // An order from somewhere else (Detached) is attached first.
     public void Update(Order order)

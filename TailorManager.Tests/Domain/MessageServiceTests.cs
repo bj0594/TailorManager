@@ -55,4 +55,24 @@ public class MessageServiceTests
         Assert.Single(stored.History, h => h.Type == ActivityType.CommunicationFailed && h.RelatedEntityId == message.Id);
         Assert.Equal(OrderStatus.InProgress, stored.Status);
     }
+
+    [Theory]
+    [InlineData(CommunicationOutcome.Delivered, 0)]
+    [InlineData(CommunicationOutcome.Failed, 1)]
+    public async Task UpdateDeliveryStatus_KnownProviderId_SetsTheOutcome(CommunicationOutcome outcome, int failedEntries)
+    {
+        // Arrange: a sent SMS, with the id the fake provider gave it
+        var order = _app.AddOrderInProgress();
+        _app.Orders.SendMessage(order.Id, CommunicationChannel.SMS, Examples.MessageContent, _app.Employee);
+        await _service.SendQueuedAsync();
+        var providerId = Assert.Single(_app.Orders.GetOrder(order.Id).Communications).ProviderMessageId!;
+
+        // Act
+        _service.UpdateDeliveryStatus(providerId, outcome);
+
+        // Assert
+        var stored = _app.Orders.GetOrder(order.Id);
+        Assert.Equal(outcome, Assert.Single(stored.Communications).Outcome);
+        Assert.Equal(failedEntries, stored.History.Count(h => h.Type == ActivityType.CommunicationFailed));
+    }
 }

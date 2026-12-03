@@ -49,6 +49,8 @@ public class FakeOrderRepository : IOrderRepository
     public List<Order> GetWithQueuedMessages() =>
         _orders.Where(o => o.Communications.Any(c => c.Outcome == CommunicationOutcome.Queued)).Select(OldestFirst).ToList();
 
+    public Order? FindByProviderMessageId(string providerMessageId) => throw new NotImplementedException();
+
     // The objects in the list are the ones the services change, so there is nothing to save.
     public void Update(Order order)
     {
