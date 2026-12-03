@@ -12,6 +12,10 @@ public partial class OrderService
         RequireText(proposedWorkChange, "The proposed change is required.");
         if (productId is not null)
         {
+            if (proposedPriceAdjustment is not null)
+            {
+                throw new ArgumentException("A product has its own price: leave the price out.");
+            }
             proposedPriceAdjustment = _productRepository.GetById(productId.Value)!.Price;
         }
 
