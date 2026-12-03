@@ -253,6 +253,7 @@ public partial class OrderServiceTests
     [InlineData("CompleteFitting")]
     [InlineData("RegisterPayment")]
     [InlineData("MarkDelivered")]
+    [InlineData("AssignToMe")]
     public void OrderAction_DeliveredOrder_ThrowsInvalidOrderStatusException(string action)
     {
         // Arrange: a free order that is delivered
@@ -268,6 +269,7 @@ public partial class OrderServiceTests
             "ScheduleFitting" => () => _service.ScheduleFitting(order.Id, _app.Clock.Now.AddDays(2), employee),
             "CompleteFitting" => () => _service.CompleteFitting(order.Id, Guid.NewGuid(), Examples.FittingOutcome, employee),
             "RegisterPayment" => () => _service.RegisterPayment(order.Id, 0m, Examples.TransactionReference, employee),
+            "AssignToMe" => () => _service.AssignToMe(order.Id, employee),
             _ => () => _service.MarkDelivered(order.Id, employee)
         };
 
