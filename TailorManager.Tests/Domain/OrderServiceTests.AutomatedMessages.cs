@@ -50,6 +50,20 @@ public partial class OrderServiceTests
         AssertQueuedToTheCustomer(result, "Hei Anna Hansen! Ordre 1001 er klar til henting. Å betale: 450 kr.");
     }
 
+    [Fact]
+    public void RequestCustomerDecision_AlreadyWaiting_QueuesNoNewMessages()
+    {
+        // Arrange: the first request told the customer
+        var order = _app.AddOrderInProgress();
+        _service.RequestCustomerDecision(order.Id, Examples.ProposedWorkChange, Examples.ProposedPriceAdjustment, null, _app.Employee);
+
+        // Act
+        var result = _service.RequestCustomerDecision(order.Id, Examples.ProposedWorkChange, null, null, _app.Employee);
+
+        // Assert
+        Assert.Equal(2, result.Communications.Count(c => c.Source == CommunicationSource.Automated));
+    }
+
     // One SMS to the phone and one email to the address, both Automated and Queued, with the text.
     private static void AssertQueuedToTheCustomer(Order order, string text)
     {
