@@ -36,4 +36,18 @@ public class MailgunWebhookTests
         Assert.Equal(Examples.ReplyContent, email.Text);
         Assert.Equal(Examples.EmailProviderId, email.MessageId);
     }
+
+    [Theory]
+    [InlineData("mailgun-signing-key", SavedSignature, true)]
+    [InlineData("another-key", SavedSignature, false)]
+    [InlineData("mailgun-signing-key", "0000", false)]
+    [InlineData("mailgun-signing-key", null, false)]
+    public void HasValidSignature_SavedWebhook_ChecksItAgainstTheSigningKey(string signingKey, string? signature, bool expected)
+    {
+        // Act
+        var valid = MailgunWebhook.HasValidSignature(signingKey, Timestamp, Token, signature);
+
+        // Assert
+        Assert.Equal(expected, valid);
+    }
 }
