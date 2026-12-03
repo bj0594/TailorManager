@@ -24,6 +24,10 @@ public class NotificationsController : ControllerBase
     [HttpGet]
     public IActionResult GetAll() => Ok(_service.ListNotifications(CurrentEmployee()));
 
+    // Another employee's notification answers 404, like one that does not exist.
+    [HttpPatch("{notificationId}/read")]
+    public IActionResult MarkRead(Guid notificationId) => Ok(_service.MarkRead(notificationId, CurrentEmployee()));
+
     // The logged-in employee, from the username in the token.
     private User CurrentEmployee() => _userRepository.GetByUsername(User.Identity!.Name!)!;
 }
