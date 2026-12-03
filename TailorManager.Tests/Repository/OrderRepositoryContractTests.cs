@@ -469,6 +469,24 @@ public abstract class OrderRepositoryContractTests
         Assert.Equal(employee.Id, stored.AssignedEmployeeId);
         Assert.Equal(Examples.EmployeeDisplayName, stored.AssignedEmployeeName);
     }
+
+    [Fact]
+    public void GetAll_AssignedEmployee_ReturnsOnlyTheirOrders()
+    {
+        // Arrange: an order the employee has, and one nobody has
+        var repository = CreateRepository();
+        var employeeId = Guid.NewGuid();
+        var mine = TestData.NewOrder();
+        mine.AssignedEmployeeId = employeeId;
+        repository.Add(mine);
+        repository.Add(TestData.NewOrder());
+
+        // Act
+        var found = Reopen(repository).GetAll(new OrderFilter(AssignedEmployeeId: employeeId));
+
+        // Assert
+        Assert.Equal(mine.Id, Assert.Single(found).Id);
+    }
 }
 
 // The contract tests against FakeOrderRepository, the list in memory the other tests use.
