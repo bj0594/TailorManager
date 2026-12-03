@@ -134,4 +134,20 @@ public class WebhooksApiTests : ApiTestBase
         var stored = await frontDesk.GetFromJsonAsync<OrderResponse>($"/orders/{order.Id}");
         Assert.Empty(stored!.Communications);
     }
+
+    [Fact]
+    public async Task PostWebhooksEmail_WrongSignature_ReturnsUnauthorizedAndRecordsNothing()
+    {
+        // Arrange
+        var (orderId, _, workshop) = await SendThroughTheLogAsync("Email");
+        var sent = await workshop.GetFromJsonAsync<OrderResponse>($"/orders/{orderId}");
+
+        // Act: signed with another key
+        var response = await _client.PostMailgunEmailAsync(sent!.Communications.Single().Id, validSignature: false);
+
+        // Assert
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+        var order = await workshop.GetFromJsonAsync<OrderResponse>($"/orders/{orderId}");
+        Assert.DoesNotContain(order!.Communications, c => c.Direction == "Incoming");
+    }
 }
