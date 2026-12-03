@@ -84,6 +84,9 @@ public class OrdersClient : IOrdersClient
     public Task RecordCommunicationAsync(Guid id, CommunicationInput communication) =>
         _http.PostAsJsonAsync($"orders/{id}/communications", communication).EnsureSuccessAsync();
 
+    // An SMS or email to the customer, queued by the API (milestone 2). channel is "SMS" or "Email".
+    public Task SendMessageAsync(Guid id, string channel, string content) => throw new NotImplementedException();
+
     public Task RecordInitialApprovalAsync(Guid id, string method, string? documentReference) =>
         _http.PostAsJsonAsync($"orders/{id}/approvals", new { method, documentReference }).EnsureSuccessAsync();
 

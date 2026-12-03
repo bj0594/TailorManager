@@ -422,4 +422,21 @@ public class OrdersClientTests
         var body = JsonDocument.Parse(_handler.Bodies.Single()!).RootElement;
         Assert.Equal(productId, body.GetProperty("productId").GetGuid());
     }
+
+    [Fact]
+    public async Task SendMessageAsync_Sms_PostsTheChannelAndContent()
+    {
+        // Arrange
+        var id = Guid.NewGuid();
+        _handler.Respond($"/orders/{id}/messages", "{}");
+
+        // Act
+        await _client.SendMessageAsync(id, "SMS", Examples.MessageContent);
+
+        // Assert
+        _handler.AssertSent(HttpMethod.Post, $"/orders/{id}/messages");
+        var body = JsonDocument.Parse(_handler.Bodies.Single()!).RootElement;
+        Assert.Equal("SMS", body.GetProperty("channel").GetString());
+        Assert.Equal(Examples.MessageContent, body.GetProperty("content").GetString());
+    }
 }
