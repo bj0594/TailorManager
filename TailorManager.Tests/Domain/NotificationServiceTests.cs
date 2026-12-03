@@ -34,4 +34,19 @@ public class NotificationServiceTests
         // Assert
         Assert.Equal(new[] { unreadNewer.Id, unreadOlder.Id, read.Id }, notifications.Select(n => n.Id));
     }
+
+    [Fact]
+    public void MarkRead_MyNotification_SetsReadAt()
+    {
+        // Arrange
+        var notification = TestData.NewNotification(_employee.Id, _clock.Now);
+        _repository.Add(notification);
+        _clock.Advance(TimeSpan.FromMinutes(5));
+
+        // Act
+        var result = _service.MarkRead(notification.Id, _employee);
+
+        // Assert
+        Assert.Equal(_clock.Now, result.ReadAt);
+    }
 }

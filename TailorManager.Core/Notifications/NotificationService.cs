@@ -20,4 +20,6 @@ public class NotificationService
             .OrderBy(n => n.ReadAt is not null)
             .ThenByDescending(n => n.CreatedAt)
             .ToList();
+
+    public Notification MarkRead(Guid id, User employee) => throw new NotImplementedException();
 }
