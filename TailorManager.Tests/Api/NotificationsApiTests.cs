@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using Microsoft.Extensions.DependencyInjection;
+using TailorManager.Core;
 using TailorManager.Core.Repository;
 
 namespace TailorManager.Tests;
@@ -25,10 +26,10 @@ public class NotificationsApiTests : ApiTestBase
     }
 
     // A notification for the logged-in user with the username, straight into the fake repository.
-    private Core.Notification AddNotification(string username) =>
+    private Notification AddNotification(string username) =>
         AddNotificationFor(_factory.Services.GetRequiredService<IUserRepository>().GetByUsername(username)!.Id);
 
-    private Core.Notification AddNotificationFor(Guid employeeId)
+    private Notification AddNotificationFor(Guid employeeId)
     {
         var notification = TestData.NewNotification(employeeId, DateTimeOffset.UtcNow);
         _factory.Services.GetRequiredService<INotificationRepository>().Add(notification);
