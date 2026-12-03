@@ -16,5 +16,6 @@ public class NotificationsClient : INotificationsClient
     public async Task<List<NotificationDto>> ListNotificationsAsync() =>
         await _http.GetFromJsonAsync<List<NotificationDto>>("notifications") ?? [];
 
-    public Task MarkReadAsync(Guid id) => throw new NotImplementedException();
+    public Task MarkReadAsync(Guid id) =>
+        _http.PatchAsync($"notifications/{id}/read", null).EnsureSuccessAsync();
 }
