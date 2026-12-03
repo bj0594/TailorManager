@@ -27,6 +27,23 @@ public abstract class NotificationRepositoryContractTests
         // Assert
         Assert.Equal(theirs.Id, Assert.Single(found).Id);
     }
+
+    [Fact]
+    public void Update_ReadAt_SavesIt()
+    {
+        // Arrange
+        var repository = CreateRepository();
+        var notification = TestData.NewNotification(Guid.NewGuid(), new DateTimeOffset(2026, 11, 2, 9, 0, 0, TimeSpan.Zero));
+        repository.Add(notification);
+        var readAt = notification.CreatedAt.AddHours(1);
+
+        // Act
+        notification.ReadAt = readAt;
+        repository.Update(notification);
+
+        // Assert
+        Assert.Equal(readAt, Reopen(repository).GetById(notification.Id)!.ReadAt);
+    }
 }
 
 // The contract tests against FakeNotificationRepository, the list in memory the other tests use.
