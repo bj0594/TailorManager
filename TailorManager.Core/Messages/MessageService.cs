@@ -86,7 +86,9 @@ public class MessageService
             .ToList();
         var notDelivered = orders.Where(o => o.Status != OrderStatus.Delivered).ToList();
         var order = notDelivered.Count == 1 ? notDelivered[0] : LatestSmsTo(orders, fromPhone);
-        return RecordReply(order!, CommunicationChannel.SMS, fromPhone, content, providerMessageId, receivedAt);
+
+        // A number we do not know, or one with several orders and no SMS from us: the reply matches no order (§4).
+        return order is null ? null : RecordReply(order, CommunicationChannel.SMS, fromPhone, content, providerMessageId, receivedAt);
     }
 
     // An email from the customer (§4): in the order of the message it replies to (the id in the reply address).
