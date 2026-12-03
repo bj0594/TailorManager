@@ -152,4 +152,23 @@ public class MessageServiceTests
         Assert.Equal(NotificationType.CustomerReplied, notification.Type);
         Assert.Equal(order.Id, notification.OrderId);
     }
+
+    [Fact]
+    public void RecordIncomingSms_NobodyHasTheOrder_NotifiesEveryWorkshopEmployee()
+    {
+        // Arrange: two Workshop employees, and an order nobody has started. Employee is FrontDesk.
+        var ola = TestData.NewEmployee(Roles.Workshop);
+        var per = TestData.NewEmployee(Roles.Workshop);
+        _app.UserRepository.Add(ola);
+        _app.UserRepository.Add(per);
+        _app.AddOrder();
+
+        // Act
+        _service.RecordIncomingSms(Examples.ReplyPhone, Examples.ReplyContent, Examples.SmsProviderId, _app.Clock.Now);
+
+        // Assert
+        Assert.Single(_app.NotificationRepository.GetForEmployee(ola.Id));
+        Assert.Single(_app.NotificationRepository.GetForEmployee(per.Id));
+        Assert.Empty(_app.NotificationRepository.GetForEmployee(_app.Employee.Id));
+    }
 }

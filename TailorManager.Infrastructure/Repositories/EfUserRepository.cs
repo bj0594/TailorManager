@@ -17,4 +17,6 @@ public class EfUserRepository : IUserRepository
     }
 
     public User? GetByUsername(string username) => _db.Users.FirstOrDefault(u => u.Username == username);
+
+    public List<User> GetByRole(string role) => throw new NotImplementedException();
 }
