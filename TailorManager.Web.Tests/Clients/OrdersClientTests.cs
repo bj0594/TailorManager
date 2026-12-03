@@ -406,4 +406,20 @@ public class OrdersClientTests
         // Assert
         _handler.AssertSent(HttpMethod.Patch, $"/orders/{id}/assign");
     }
+
+    [Fact]
+    public async Task RequestCustomerDecisionAsync_WithProduct_PostsTheProductId()
+    {
+        // Arrange
+        var id = Guid.NewGuid();
+        var productId = Guid.NewGuid();
+        _handler.Respond($"/orders/{id}/decision-requests", "{}");
+
+        // Act
+        await _client.RequestCustomerDecisionAsync(id, Examples.ProposedWorkChange, null, productId);
+
+        // Assert
+        var body = JsonDocument.Parse(_handler.Bodies.Single()!).RootElement;
+        Assert.Equal(productId, body.GetProperty("productId").GetGuid());
+    }
 }

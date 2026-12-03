@@ -10,7 +10,7 @@ public interface IOrdersClient
     Task StartWorkAsync(Guid id);
     Task AddWorkNoteAsync(Guid id, string note);
     Task MarkReadyForPickupAsync(Guid id);
-    Task RequestCustomerDecisionAsync(Guid id, string proposedWorkChange, decimal? proposedPriceAdjustment);
+    Task RequestCustomerDecisionAsync(Guid id, string proposedWorkChange, decimal? proposedPriceAdjustment, Guid? productId = null);
     Task RecordCustomerDecisionAsync(Guid id, Guid requestId, Guid communicationId, bool approved);
     Task ScheduleFittingAsync(Guid id, DateTimeOffset scheduledAt);
     Task CompleteFittingAsync(Guid id, Guid fittingId, string outcome);
