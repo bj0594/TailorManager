@@ -1556,70 +1556,70 @@ The same rules as above: one heading per function, the main flow first, then log
 
 ### (Workshop) Send a message to the customer
 
-- [ ] Core: an SMS or email is queued to the customer's phone number or email address, with a history entry
-- [ ] API: POST /orders/{orderId}/messages → 200 OK, with the queued message
-- [ ] Web client: SendMessageAsync posts to /orders/{orderId}/messages
-- [ ] EF: the queued message is saved with its address
+- [x] Core: an SMS or email is queued to the customer's phone number or email address, with a history entry
+- [x] API: POST /orders/{orderId}/messages → 200 OK, with the queued message
+- [x] Web client: SendMessageAsync posts to /orders/{orderId}/messages
+- [x] EF: the queued message is saved with its address
 
 ### (Workshop) Only Workshop can send messages
 
-- [ ] API: POST /orders/{orderId}/messages as FrontDesk → 403 Forbidden
+- [x] API: POST /orders/{orderId}/messages as FrontDesk → 403 Forbidden
 
 ### (Workshop) Send an empty message
 
-- [ ] Core: sending a message without content fails
-- [ ] API: POST /orders/{orderId}/messages → 400 Bad Request
+- [x] Core: sending a message without content fails
+- [x] API: POST /orders/{orderId}/messages → 400 Bad Request
 
 ### Send the queued messages
 
-- [ ] Core: SendQueuedAsync sends each queued message through ISmsSender or IEmailSender, and marks it Sent with the provider's id
-- [ ] Core: a message the provider refuses is marked Failed, with a CommunicationFailed history entry, and the status is unchanged
-- [ ] Infrastructure: TwilioSmsSender posts the SMS to Twilio and returns its id (a stubbed HttpClient)
-- [ ] Infrastructure: MailgunEmailSender posts the email to Mailgun, with the reply address, and returns its id (a stubbed HttpClient)
-- [ ] API: without provider settings, the API starts with the senders that only write to the log
-- [ ] EF: the queued messages are found in the database
+- [x] Core: SendQueuedAsync sends each queued message through ISmsSender or IEmailSender, and marks it Sent with the provider's id
+- [x] Core: a message the provider refuses is marked Failed, with a CommunicationFailed history entry, and the status is unchanged
+- [x] Infrastructure: TwilioSmsSender posts the SMS to Twilio and returns its id (a stubbed HttpClient)
+- [x] Infrastructure: MailgunEmailSender posts the email to Mailgun, with the reply address, and returns its id (a stubbed HttpClient)
+- [x] API: without provider settings, the API starts with the senders that only write to the log
+- [x] EF: the queued messages are found in the database
 
 ### Automated messages
 
-- [ ] Core: entering WaitingForCustomer queues an SMS and an email with the customer's name, the order number, the change and the price
-- [ ] Core: each scheduled fitting queues an SMS and an email with its date and time
-- [ ] Core: ReadyForPickup queues an SMS and an email with the outstanding balance
-- [ ] Core: a second decision request while waiting queues no new messages
+- [x] Core: entering WaitingForCustomer queues an SMS and an email with the customer's name, the order number, the change and the price
+- [x] Core: each scheduled fitting queues an SMS and an email with its date and time
+- [x] Core: ReadyForPickup queues an SMS and an email with the outstanding balance
+- [x] Core: a second decision request while waiting queues no new messages
 
 ### The delivery status
 
-- [ ] Core: Delivered or Failed is set on the message with the provider's id, and Failed adds a CommunicationFailed history entry
-- [ ] Core: an unknown provider id changes nothing
-- [ ] API: POST /webhooks/sms/status and /webhooks/email/status with a valid signature → 200 OK
+- [x] Core: Delivered or Failed is set on the message with the provider's id, and Failed adds a CommunicationFailed history entry
+- [x] Core: an unknown provider id changes nothing
+- [x] API: POST /webhooks/sms/status and /webhooks/email/status with a valid signature → 200 OK
 
 ### The customer replies by SMS
 
-- [ ] Core: the reply is matched by the phone number's digits, without +47 and spaces, to the customer's only order that is not Delivered, or else to the order with the latest message to that number
-- [ ] Core: the reply is recorded as an incoming message from the customer, and the assigned employee gets a CustomerReplied notification (every Workshop employee when nobody has the order)
-- [ ] API: POST /webhooks/sms with a valid signature → 200 OK
-- [ ] EF: the customer is found by the phone number in the database
+- [x] Core: the reply is matched by the phone number's digits, without +47 and spaces, to the customer's only order that is not Delivered, or else to the order with the latest message to that number
+- [x] Core: the reply is recorded as an incoming message from the customer, and the assigned employee gets a CustomerReplied notification (every Workshop employee when nobody has the order)
+- [x] API: POST /webhooks/sms with a valid signature → 200 OK
+- [x] EF: the customer is found by the phone number in the database
 
 ### The customer replies by email
 
-- [ ] Core: the reply is recorded in the order of the message it replies to, with a notification
-- [ ] API: POST /webhooks/email with a valid signature → 200 OK
+- [x] Core: the reply is recorded in the order of the message it replies to, with a notification
+- [x] API: POST /webhooks/email with a valid signature → 200 OK
 
 ### The same reply twice
 
-- [ ] Core: a reply with a provider id that is already recorded is ignored
-- [ ] API: POST /webhooks/sms twice → 200 OK, one message in the order
-- [ ] EF: the message is found by the provider id in the database
+- [x] Core: a reply with a provider id that is already recorded is ignored
+- [x] API: POST /webhooks/sms twice → 200 OK, one message in the order
+- [x] EF: the message is found by the provider id in the database
 
 ### A reply that matches no order
 
-- [ ] Core: a reply from an unknown number, or to an unknown message, is ignored
-- [ ] API: POST /webhooks/sms → 200 OK
+- [x] Core: a reply from an unknown number, or to an unknown message, is ignored
+- [x] API: POST /webhooks/sms → 200 OK
 
 ### A webhook without a valid signature
 
-- [ ] API: POST /webhooks/sms and /webhooks/email with a missing or wrong signature → 401 Unauthorized, and nothing is recorded
-- [ ] Infrastructure: a saved Twilio webhook is read (From, Body, MessageSid), and X-Twilio-Signature is checked against the auth token
-- [ ] Infrastructure: a saved Mailgun webhook is read (recipient, sender, stripped-text, Message-Id), and its signature (timestamp, token, signature) is checked against the signing key
+- [x] API: POST /webhooks/sms and /webhooks/email with a missing or wrong signature → 401 Unauthorized, and nothing is recorded
+- [x] Infrastructure: a saved Twilio webhook is read (From, Body, MessageSid), and X-Twilio-Signature is checked against the auth token
+- [x] Infrastructure: a saved Mailgun webhook is read (recipient, sender, stripped-text, Message-Id), and its signature (timestamp, token, signature) is checked against the signing key
 
 ### (Both) The menu
 
