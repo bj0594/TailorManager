@@ -24,6 +24,8 @@ public class EfCustomerRepository : ICustomerRepository
 
     public Customer? GetById(Guid id) => _db.Customers.Find(id);
 
+    public IReadOnlyList<Customer> FindByPhone(string phone) => throw new NotImplementedException();
+
     public void Update(Customer customer)
     {
         _db.Customers.Update(customer);

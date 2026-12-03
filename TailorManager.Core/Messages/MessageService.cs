@@ -73,6 +73,9 @@ public class MessageService
         _orders.Update(order);
     }
 
+    public Order? RecordIncomingSms(string fromPhone, string content, string providerMessageId, DateTimeOffset receivedAt) =>
+        throw new NotImplementedException();
+
     // A line in the history that no employee did: the provider told us, so there is no actor.
     private void AddHistory(Order order, ActivityType type, Guid relatedEntityId) =>
         order.History.Add(new OrderHistoryEntry

@@ -92,4 +92,24 @@ public class MessageServiceTests
         Assert.Equal(CommunicationOutcome.Sent, Assert.Single(stored.Communications).Outcome);
         Assert.DoesNotContain(stored.History, h => h.Type == ActivityType.CommunicationFailed);
     }
+
+    [Fact]
+    public void RecordIncomingSms_OneOrderNotDelivered_RecordsTheReplyThere()
+    {
+        // Arrange: Anna has a delivered order (free, so it can be delivered without a payment) and one in progress
+        var customer = _app.AddCustomer();
+        var delivered = _app.AddOrder(customer.Id, agreedPrice: 0m);
+        _app.Orders.StartOrder(delivered.Id, _app.Employee);
+        _app.Orders.MarkReadyForPickup(delivered.Id, _app.Employee);
+        _app.Orders.MarkDelivered(delivered.Id, _app.Employee);
+        var open = _app.AddOrder(customer.Id, Examples.OtherWorkDescription);
+
+        // Act: the number as Twilio sends it, with +47
+        var result = _service.RecordIncomingSms("+4798765432", Examples.ReplyContent, Examples.SmsProviderId, _app.Clock.Now);
+
+        // Assert
+        Assert.Equal(open.Id, result!.Id);
+        var reply = _app.Orders.GetOrder(open.Id).Communications.Single(c => c.Direction == CommunicationDirection.Incoming);
+        Assert.Equal(Examples.ReplyContent, reply.Content);
+    }
 }

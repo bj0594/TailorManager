@@ -11,5 +11,8 @@ public interface ICustomerRepository
     IReadOnlyList<Customer> Find(string searchTerm);
 
     Customer? GetById(Guid id);
+
+    // The customers with the phone number, compared by its digits without +47 and spaces (PhoneNumber.Digits).
+    IReadOnlyList<Customer> FindByPhone(string phone);
     void Update(Customer customer);
 }

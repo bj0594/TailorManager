@@ -14,6 +14,8 @@ public class FakeCustomerRepository : ICustomerRepository
 
     public Customer? GetById(Guid id) => _customers.FirstOrDefault(c => c.Id == id);
 
+    public IReadOnlyList<Customer> FindByPhone(string phone) => throw new NotImplementedException();
+
     // The objects in the list are the ones the services change, so there is nothing to save.
     public void Update(Customer customer)
     {

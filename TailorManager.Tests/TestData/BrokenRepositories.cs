@@ -14,6 +14,7 @@ public class BrokenCustomerRepository : ICustomerRepository
     public List<Customer> GetAll() => throw new BrokenStorageException();
     public IReadOnlyList<Customer> Find(string searchTerm) => throw new BrokenStorageException();
     public Customer? GetById(Guid id) => throw new BrokenStorageException();
+    public IReadOnlyList<Customer> FindByPhone(string phone) => throw new BrokenStorageException();
     public void Update(Customer customer) => throw new BrokenStorageException();
 }
 
