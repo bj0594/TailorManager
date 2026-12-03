@@ -236,4 +236,15 @@ public class MessageServiceTests
         Assert.Null(result);
         Assert.Empty(_app.Orders.GetOrder(order.Id).Communications);
     }
+
+    [Fact]
+    public void RecordIncomingEmail_UnknownMessage_IsIgnored()
+    {
+        // Act: a reply address with an id that is no message of ours
+        var result = _service.RecordIncomingEmail(Guid.NewGuid(), Examples.CustomerEmail, Examples.ReplyContent, Examples.EmailProviderId, _app.Clock.Now);
+
+        // Assert
+        Assert.Null(result);
+        Assert.Empty(_app.NotificationRepository.GetForEmployee(_app.Employee.Id));
+    }
 }
