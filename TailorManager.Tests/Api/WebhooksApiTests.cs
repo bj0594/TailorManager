@@ -47,4 +47,22 @@ public class WebhooksApiTests : ApiTestBase
         var order = await workshop.GetFromJsonAsync<OrderResponse>($"/orders/{orderId}");
         Assert.Equal("Delivered", order!.Communications.Single().Outcome);
     }
+
+    [Fact]
+    public async Task PostWebhooksSms_ReplyFromTheCustomer_RecordsItInTheOrder()
+    {
+        // Arrange
+        var frontDesk = await _factory.LogInAsFrontDeskAsync();
+        var order = await frontDesk.CreateOrderAsync();
+
+        // Act
+        var response = await _client.PostTwilioAsync("/webhooks/sms", ApiTestData.SmsReply());
+
+        // Assert
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var stored = await frontDesk.GetFromJsonAsync<OrderResponse>($"/orders/{order.Id}");
+        var reply = Assert.Single(stored!.Communications);
+        Assert.Equal("Incoming", reply.Direction);
+        Assert.Equal(Examples.ReplyContent, reply.Content);
+    }
 }

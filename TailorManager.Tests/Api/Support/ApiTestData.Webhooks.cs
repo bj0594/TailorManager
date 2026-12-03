@@ -30,6 +30,16 @@ public static partial class ApiTestData
         return client.SendAsync(request);
     }
 
+    // The customer's reply as Twilio posts it (§4: "Ja, det er greit" from +47 987 65 432, SM-1001).
+    public static Dictionary<string, string> SmsReply(string from = "+4798765432", string messageSid = Examples.SmsProviderId) => new()
+    {
+        ["MessageSid"] = messageSid,
+        ["AccountSid"] = ProviderSettings.Twilio.AccountSid,
+        ["From"] = from,
+        ["To"] = ProviderSettings.Twilio.FromNumber,
+        ["Body"] = Examples.ReplyContent
+    };
+
     // The status Twilio posts for a sent SMS: delivered, failed or undelivered.
     public static Dictionary<string, string> SmsStatus(string messageSid, string status) => new()
     {
