@@ -1454,105 +1454,105 @@ The same rules as above: one heading per function, the main flow first, then log
 
 ### (Workshop) The queues
 
-- [ ] Core: for every status but Delivered, the number of payable and covered orders
-- [ ] API: GET /orders/summary → 200 OK
-- [ ] Web client: GetQueueSummaryAsync gets /orders/summary
+- [x] Core: for every status but Delivered, the number of payable and covered orders
+- [x] API: GET /orders/summary → 200 OK
+- [x] Web client: GetQueueSummaryAsync gets /orders/summary
 
 ### (Workshop) Newest and most urgent orders
 
-- [ ] Core: the orders can be sorted newest first, and by due date without the Delivered ones and with no due date last
-- [ ] API: GET /orders?sort=newest and GET /orders?sort=dueDate → 200 OK
-- [ ] Web client: ListOrdersAsync sends the sort
-- [ ] EF: the sorting runs in the database
+- [x] Core: the orders can be sorted newest first, and by due date without the Delivered ones and with no due date last
+- [x] API: GET /orders?sort=newest and GET /orders?sort=dueDate → 200 OK
+- [x] Web client: ListOrdersAsync sends the sort
+- [x] EF: the sorting runs in the database
 
 ### (FrontDesk) Ready for pickup for a long time
 
-- [ ] Core: marking an order ReadyForPickup sets ReadyForPickupAt, and the orders can be filtered on it
-- [ ] API: GET /orders?status=ReadyForPickup&readyBefore={time} → 200 OK
-- [ ] EF: ReadyForPickupAt is saved, and the filter runs in the database
+- [x] Core: marking an order ReadyForPickup sets ReadyForPickupAt, and the orders can be filtered on it
+- [x] API: GET /orders?status=ReadyForPickup&readyBefore={time} → 200 OK
+- [x] EF: ReadyForPickupAt is saved, and the filter runs in the database
 
 ### (FrontDesk) Today's fittings
 
-- [ ] Core: the fittings in a period, with the order number and the customer's name, earliest first
-- [ ] API: GET /fittings?from={time}&to={time} → 200 OK
-- [ ] Web client: ListFittingsAsync gets /fittings with the period
-- [ ] EF: the fittings are found in the database
+- [x] Core: the fittings in a period, with the order number and the customer's name, earliest first
+- [x] API: GET /fittings?from={time}&to={time} → 200 OK
+- [x] Web client: ListFittingsAsync gets /fittings with the period
+- [x] EF: the fittings are found in the database
 
 ### (Workshop) Take an order
 
-- [ ] Core: taking an order assigns it to the employee, with an OrderAssigned history entry
-- [ ] API: PATCH /orders/{orderId}/assign → 200 OK, with the employee's name
-- [ ] Web client: AssignToMeAsync patches /orders/{orderId}/assign
-- [ ] EF: the assigned employee is saved
+- [x] Core: taking an order assigns it to the employee, with an OrderAssigned history entry
+- [x] API: PATCH /orders/{orderId}/assign → 200 OK, with the employee's name
+- [x] Web client: AssignToMeAsync patches /orders/{orderId}/assign
+- [x] EF: the assigned employee is saved
 
 ### (Workshop) Only Workshop can take orders
 
-- [ ] API: PATCH /orders/{orderId}/assign as FrontDesk → 403 Forbidden
+- [x] API: PATCH /orders/{orderId}/assign as FrontDesk → 403 Forbidden
 
 ### (Workshop) Starting an order takes it
 
-- [ ] Core: starting an order nobody has assigns it to the employee who starts it
+- [x] Core: starting an order nobody has assigns it to the employee who starts it
 
 ### (Workshop) My orders
 
-- [ ] Core: the orders can be filtered on the assigned employee
-- [ ] API: GET /orders?assignedTo=me → 200 OK, the logged-in employee's orders
+- [x] Core: the orders can be filtered on the assigned employee
+- [x] API: GET /orders?assignedTo=me → 200 OK, the logged-in employee's orders
 
 ### (Workshop) Take over another employee's order
 
-- [ ] Core: the order moves, and the employee who had it gets an OrderTakenOver notification
-- [ ] Core: taking an order you already have changes nothing
+- [x] Core: the order moves, and the employee who had it gets an OrderTakenOver notification
+- [x] Core: taking an order you already have changes nothing
 
 ### (Workshop) My notifications
 
-- [ ] Core: the logged-in employee's notifications, unread first, then newest first
-- [ ] API: GET /notifications → 200 OK
-- [ ] Web client: ListNotificationsAsync gets /notifications
-- [ ] EF: the notifications are saved and read back per employee
+- [x] Core: the logged-in employee's notifications, unread first, then newest first
+- [x] API: GET /notifications → 200 OK
+- [x] Web client: ListNotificationsAsync gets /notifications
+- [x] EF: the notifications are saved and read back per employee
 
 ### Notifications require login
 
-- [ ] API: GET /notifications without a token → 401 Unauthorized
+- [x] API: GET /notifications without a token → 401 Unauthorized
 
 ### (Workshop) Mark a notification read
 
-- [ ] Core: marking a notification read sets ReadAt
-- [ ] API: PATCH /notifications/{notificationId}/read → 200 OK
-- [ ] Web client: MarkReadAsync patches /notifications/{notificationId}/read
+- [x] Core: marking a notification read sets ReadAt
+- [x] API: PATCH /notifications/{notificationId}/read → 200 OK
+- [x] Web client: MarkReadAsync patches /notifications/{notificationId}/read
 
 ### (Workshop) Take a delivered order
 
-- [ ] Core: taking a Delivered order fails (in the Theory "Act on a delivered order")
-- [ ] API: PATCH /orders/{orderId}/assign → 409 Conflict
+- [x] Core: taking a Delivered order fails (in the Theory "Act on a delivered order")
+- [x] API: PATCH /orders/{orderId}/assign → 409 Conflict
 
 ### (Workshop) Mark another employee's notification read
 
-- [ ] Core: marking an unknown notification or another employee's notification read fails
-- [ ] API: PATCH /notifications/{notificationId}/read → 404 Not Found
+- [x] Core: marking an unknown notification or another employee's notification read fails
+- [x] API: PATCH /notifications/{notificationId}/read → 404 Not Found
 
 ### (Workshop) Propose a product during the work
 
-- [ ] Core: a decision request with a product proposes the product's price
-- [ ] Core: an approved request with a product adds an order line and a LineAdded history entry, and a reclamation becomes payable
-- [ ] API: POST /orders/{orderId}/decision-requests with productId → 200 OK
-- [ ] Web client: RequestCustomerDecisionAsync sends the productId
-- [ ] EF: the added line is saved
+- [x] Core: a decision request with a product proposes the product's price
+- [x] Core: an approved request with a product adds an order line and a LineAdded history entry, and a reclamation becomes payable
+- [x] API: POST /orders/{orderId}/decision-requests with productId → 200 OK
+- [x] Web client: RequestCustomerDecisionAsync sends the productId
+- [x] EF: the added line is saved
 
 ### (Workshop) Propose a product and a price together
 
-- [ ] Core: a decision request with both a product and a price adjustment fails
-- [ ] API: POST /orders/{orderId}/decision-requests → 400 Bad Request
+- [x] Core: a decision request with both a product and a price adjustment fails
+- [x] API: POST /orders/{orderId}/decision-requests → 400 Bad Request
 
 ### (Workshop) Propose an unknown product
 
-- [ ] Core: a decision request fails when the product does not exist
-- [ ] API: POST /orders/{orderId}/decision-requests → 404 Not Found
+- [x] Core: a decision request fails when the product does not exist
+- [x] API: POST /orders/{orderId}/decision-requests → 404 Not Found
 
 ### Status changes in the history
 
-- [ ] Core: a StatusChanged entry stores the status before and after
-- [ ] API: GET /orders/{orderId} → 200 OK, with fromStatus and toStatus in the history
-- [ ] EF: fromStatus and toStatus are saved
+- [x] Core: a StatusChanged entry stores the status before and after
+- [x] API: GET /orders/{orderId} → 200 OK, with fromStatus and toStatus in the history
+- [x] EF: fromStatus and toStatus are saved
 
 ### (Workshop) Send a message to the customer
 
