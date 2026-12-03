@@ -32,9 +32,21 @@ public class TwilioSmsSender : ISmsSender
         var credentials = Convert.ToBase64String(Encoding.UTF8.GetBytes($"{_settings.AccountSid}:{_settings.AuthToken}"));
         request.Headers.Authorization = new AuthenticationHeaderValue("Basic", credentials);
 
-        using var response = await _http.SendAsync(request);
-        var body = await response.Content.ReadAsStringAsync();
-        return JsonDocument.Parse(body).RootElement.GetProperty("sid").GetString()!;
+        try
+        {
+            using var response = await _http.SendAsync(request);
+            var body = await response.Content.ReadAsStringAsync();
+            if (!response.IsSuccessStatusCode)
+            {
+                throw new MessageNotSentException($"Twilio answered {(int)response.StatusCode}: {body}");
+            }
+            return JsonDocument.Parse(body).RootElement.GetProperty("sid").GetString()!;
+        }
+        catch (HttpRequestException e)
+        {
+            // Twilio did not answer at all.
+            throw new MessageNotSentException("Twilio did not answer.", e);
+        }
     }
 
     // Twilio wants the number with the country code (E.164). A Norwegian number has 8 digits, so +47 is added.
