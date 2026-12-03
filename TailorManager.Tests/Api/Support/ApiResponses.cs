@@ -11,7 +11,8 @@ public record OrderHistoryResponse(string? ActorDisplayName, string Type, string
 public record PaymentResponse(Guid Id, decimal Amount, string TransactionReference);
 public record CustomerDecisionRequestResponse(Guid Id, string ProposedWorkChange, decimal? ProposedPriceAdjustment, string Status, Guid? ProductId = null);
 public record FittingResponse(Guid Id, DateTimeOffset ScheduledAt, DateTimeOffset? CompletedAt, string? Outcome);
-public record CommunicationResponse(Guid Id, string Channel, string Direction, string Source, string Content, string Outcome, DateTimeOffset OccurredAt);
+public record CommunicationResponse(Guid Id, string Channel, string Direction, string Source, string Content, string Outcome, DateTimeOffset OccurredAt,
+    string? Address = null, string? Subject = null, string? ProviderMessageId = null);
 public record ApprovalResponse(Guid Id, string Scope, string Method, string? DocumentReference, decimal? ApprovedAmount);
 public record ProductResponse(Guid Id, string Name, string Kind, decimal Price, List<string> OrderTypes);
 public record StatusCountResponse(string Status, int Payable, int Covered);

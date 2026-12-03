@@ -99,6 +99,10 @@ public static partial class ApiTestData
     public static Task<HttpResponseMessage> RecordInspectionFeeAgreementAsync(this HttpClient client, Guid orderId, decimal amount = Examples.InspectionFeeAmount, string? documentReference = Examples.InspectionFeeDocumentReference) =>
         client.PostAsJsonAsync($"/orders/{orderId}/inspection-fee-agreements", new { amount, documentReference });
 
+    // A message to the customer from the order (milestone 2). The client must be logged in as Workshop.
+    public static Task<HttpResponseMessage> SendMessageAsync(this HttpClient client, Guid orderId, string channel = "SMS", string content = Examples.MessageContent) =>
+        client.PostAsJsonAsync($"/orders/{orderId}/messages", new { channel, content });
+
     // The answer as an OrderResponse, after checking it is 200 OK: var body = await response.ReadOrderAsync();
     public static async Task<OrderResponse> ReadOrderAsync(this HttpResponseMessage response)
     {
