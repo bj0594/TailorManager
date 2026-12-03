@@ -26,5 +26,22 @@ public class MessageService
         _clock = clock ?? TimeProvider.System;
     }
 
-    public Task<int> SendQueuedAsync() => throw new NotImplementedException();
+    // Every queued message, through the SMS or the email provider. Returns how many were sent.
+    public async Task<int> SendQueuedAsync()
+    {
+        var sent = 0;
+        foreach (var order in _orders.GetWithQueuedMessages())
+        {
+            foreach (var message in order.Communications.Where(c => c.Outcome == CommunicationOutcome.Queued).ToList())
+            {
+                message.ProviderMessageId = message.Channel == CommunicationChannel.SMS
+                    ? await _sms.SendAsync(message.Address!, message.Content)
+                    : await _email.SendAsync(message.Address!, message.Subject ?? MessageTexts.Subject(order), message.Content, message.Id);
+                message.Outcome = CommunicationOutcome.Sent;
+                sent++;
+            }
+            _orders.Update(order);
+        }
+        return sent;
+    }
 }
