@@ -91,6 +91,24 @@ public abstract class CustomerRepositoryContractTests
         // Assert
         Assert.Equal(match.Id, Assert.Single(found).Id);
     }
+
+    [Fact]
+    public void FindByPhone_WithCountryCodeAndSpaces_FindsTheCustomer()
+    {
+        // Arrange: a number of its own, because the database is shared by the tests in the class.
+        // The customer was registered with spaces, and Twilio sends the number with +47.
+        var repository = CreateRepository();
+        var number = Random.Shared.Next(90000000, 99999999).ToString();
+        var customer = TestData.NewCustomer();
+        customer.Phone = $"{number[..3]} {number[3..5]} {number[5..]}";
+        repository.Add(customer);
+
+        // Act
+        var found = repository.FindByPhone($"+47{number}");
+
+        // Assert
+        Assert.Equal(customer.Id, Assert.Single(found).Id);
+    }
 }
 
 // The contract tests against FakeCustomerRepository, the list in memory the other tests use.
