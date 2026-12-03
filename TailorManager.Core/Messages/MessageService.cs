@@ -93,6 +93,10 @@ public class MessageService
     // An email from the customer (§4): in the order of the message it replies to (the id in the reply address).
     public Order? RecordIncomingEmail(Guid repliedToMessageId, string fromAddress, string content, string providerMessageId, DateTimeOffset receivedAt)
     {
+        if (_orders.FindByProviderMessageId(providerMessageId) is not null)
+        {
+            return null;
+        }
         var order = _orders.FindByMessageId(repliedToMessageId);
         return RecordReply(order!, CommunicationChannel.Email, fromAddress, content, providerMessageId, receivedAt);
     }
