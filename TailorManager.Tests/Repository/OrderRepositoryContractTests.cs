@@ -487,6 +487,25 @@ public abstract class OrderRepositoryContractTests
         // Assert
         Assert.Equal(mine.Id, Assert.Single(found).Id);
     }
+
+    [Fact]
+    public void Update_LineAddedDuringTheWork_SavesItWithTheRequest()
+    {
+        // Arrange
+        var repository = CreateRepository();
+        var order = TestData.NewOrder();
+        repository.Add(order);
+        var requestId = Guid.NewGuid();
+
+        // Act
+        order.Lines.Add(new OrderLine { Id = Guid.NewGuid(), ProductId = ProductCatalog.SewOnSilverButtons.Id, Description = ProductCatalog.SewOnSilverButtons.Name, Quantity = 1, UnitPrice = ProductCatalog.SewOnSilverButtons.Price, DecisionRequestId = requestId });
+        repository.Update(order);
+
+        // Assert
+        var stored = Reopen(repository).GetById(order.Id)!;
+        Assert.Equal(requestId, Assert.Single(stored.Lines).DecisionRequestId);
+        Assert.Equal(Examples.AgreedPrice + ProductCatalog.SewOnSilverButtons.Price, stored.CurrentAgreedPrice);
+    }
 }
 
 // The contract tests against FakeOrderRepository, the list in memory the other tests use.
