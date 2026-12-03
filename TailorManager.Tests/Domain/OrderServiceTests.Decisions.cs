@@ -12,7 +12,7 @@ public partial class OrderServiceTests
         var order = _app.AddOrderInProgress();
 
         // Act
-        var changed = _service.RequestCustomerDecision(order.Id, Examples.ProposedWorkChange, Examples.ProposedPriceAdjustment, _app.Employee);
+        var changed = _service.RequestCustomerDecision(order.Id, Examples.ProposedWorkChange, Examples.ProposedPriceAdjustment, null, _app.Employee);
 
         // Assert
         Assert.Equal(OrderStatus.WaitingForCustomer, changed.Status);
@@ -30,10 +30,10 @@ public partial class OrderServiceTests
     {
         // Arrange
         var order = _app.AddOrderInProgress();
-        _service.RequestCustomerDecision(order.Id, Examples.ProposedWorkChange, Examples.ProposedPriceAdjustment, _app.Employee);
+        _service.RequestCustomerDecision(order.Id, Examples.ProposedWorkChange, Examples.ProposedPriceAdjustment, null, _app.Employee);
 
         // Act
-        var changed = _service.RequestCustomerDecision(order.Id, Examples.ProposedWorkChange, null, _app.Employee);
+        var changed = _service.RequestCustomerDecision(order.Id, Examples.ProposedWorkChange, null, null, _app.Employee);
 
         // Assert
         Assert.Equal(OrderStatus.WaitingForCustomer, changed.Status);
@@ -46,7 +46,7 @@ public partial class OrderServiceTests
     {
         // Arrange
         var order = _app.AddOrderInProgress();
-        var request = _service.RequestCustomerDecision(order.Id, Examples.ProposedWorkChange, Examples.ProposedPriceAdjustment, _app.Employee)
+        var request = _service.RequestCustomerDecision(order.Id, Examples.ProposedWorkChange, Examples.ProposedPriceAdjustment, null, _app.Employee)
             .CustomerDecisionRequests.Single();
         var communicationId = _app.AddCustomerResponse(order.Id);
 
@@ -71,7 +71,7 @@ public partial class OrderServiceTests
     {
         // Arrange
         var order = _app.AddOrderInProgress();
-        var request = _service.RequestCustomerDecision(order.Id, Examples.ProposedWorkChange, null, _app.Employee)
+        var request = _service.RequestCustomerDecision(order.Id, Examples.ProposedWorkChange, null, null, _app.Employee)
             .CustomerDecisionRequests.Single();
 
         // Act
@@ -89,7 +89,7 @@ public partial class OrderServiceTests
     {
         // Arrange
         var order = _app.AddOrderInProgress();
-        var request = _service.RequestCustomerDecision(order.Id, Examples.ProposedWorkChange, Examples.ProposedPriceAdjustment, _app.Employee)
+        var request = _service.RequestCustomerDecision(order.Id, Examples.ProposedWorkChange, Examples.ProposedPriceAdjustment, null, _app.Employee)
             .CustomerDecisionRequests.Single();
 
         // Act
@@ -108,8 +108,8 @@ public partial class OrderServiceTests
     {
         // Arrange: two requests, and the customer answers the first
         var order = _app.AddOrderInProgress();
-        _service.RequestCustomerDecision(order.Id, Examples.ProposedWorkChange, Examples.ProposedPriceAdjustment, _app.Employee);
-        var requests = _service.RequestCustomerDecision(order.Id, Examples.ProposedWorkChange, null, _app.Employee).CustomerDecisionRequests;
+        _service.RequestCustomerDecision(order.Id, Examples.ProposedWorkChange, Examples.ProposedPriceAdjustment, null, _app.Employee);
+        var requests = _service.RequestCustomerDecision(order.Id, Examples.ProposedWorkChange, null, null, _app.Employee).CustomerDecisionRequests;
 
         // Act
         var afterFirst = _service.RecordCustomerDecision(order.Id, requests[0].Id, _app.AddCustomerResponse(order.Id), true, _app.Employee).Status;
@@ -128,7 +128,7 @@ public partial class OrderServiceTests
 
         // Act + Assert
         Assert.Throws<InvalidOrderStatusException>(() =>
-            _service.RequestCustomerDecision(order.Id, Examples.ProposedWorkChange, Examples.ProposedPriceAdjustment, _app.Employee));
+            _service.RequestCustomerDecision(order.Id, Examples.ProposedWorkChange, Examples.ProposedPriceAdjustment, null, _app.Employee));
         Assert.Empty(_service.GetOrder(order.Id).CustomerDecisionRequests);
     }
 
@@ -137,7 +137,7 @@ public partial class OrderServiceTests
     {
         // Arrange: a request, and an id that is not a message on the order
         var order = _app.AddOrderInProgress();
-        var request = _service.RequestCustomerDecision(order.Id, Examples.ProposedWorkChange, Examples.ProposedPriceAdjustment, _app.Employee)
+        var request = _service.RequestCustomerDecision(order.Id, Examples.ProposedWorkChange, Examples.ProposedPriceAdjustment, null, _app.Employee)
             .CustomerDecisionRequests.Single();
 
         // Act + Assert
@@ -152,7 +152,7 @@ public partial class OrderServiceTests
     {
         // Arrange: a request the customer has approved
         var order = _app.AddOrderInProgress();
-        var request = _service.RequestCustomerDecision(order.Id, Examples.ProposedWorkChange, Examples.ProposedPriceAdjustment, _app.Employee)
+        var request = _service.RequestCustomerDecision(order.Id, Examples.ProposedWorkChange, Examples.ProposedPriceAdjustment, null, _app.Employee)
             .CustomerDecisionRequests.Single();
         _service.RecordCustomerDecision(order.Id, request.Id, _app.AddCustomerResponse(order.Id), true, _app.Employee);
         var secondResponse = _app.AddCustomerResponse(order.Id);
@@ -173,7 +173,7 @@ public partial class OrderServiceTests
         var order = _app.AddOrderInProgress();
 
         // Act + Assert
-        Assert.Throws<ArgumentException>(() => _service.RequestCustomerDecision(order.Id, "", Examples.ProposedPriceAdjustment, _app.Employee));
+        Assert.Throws<ArgumentException>(() => _service.RequestCustomerDecision(order.Id, "", Examples.ProposedPriceAdjustment, null, _app.Employee));
         Assert.Empty(_service.GetOrder(order.Id).CustomerDecisionRequests);
     }
 
@@ -193,7 +193,7 @@ public partial class OrderServiceTests
     {
         // Arrange: the customer answers by SMS
         var order = _app.AddOrderInProgress();
-        var request = _service.RequestCustomerDecision(order.Id, Examples.ProposedWorkChange, Examples.ProposedPriceAdjustment, _app.Employee)
+        var request = _service.RequestCustomerDecision(order.Id, Examples.ProposedWorkChange, Examples.ProposedPriceAdjustment, null, _app.Employee)
             .CustomerDecisionRequests.Single();
         var sms = TestData.NewCommunication(CommunicationChannel.SMS);
         _service.RecordCommunication(order.Id, sms, _app.Employee);

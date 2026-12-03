@@ -3,9 +3,6 @@ namespace TailorManager.Core;
 // Customer decisions (§2): the workshop asks about a change, and records the customer's written answer.
 public partial class OrderService
 {
-    public Order RequestCustomerDecision(Guid id, string proposedWorkChange, decimal? proposedPriceAdjustment, User employee) =>
-        RequestCustomerDecision(id, proposedWorkChange, proposedPriceAdjustment, null, employee);
-
     // The workshop asks the customer about a change. The price stays until the customer approves it (RecordCustomerDecision).
     // With a product, the proposed price is the product's price, and the approved change adds it as a line (§4).
     public Order RequestCustomerDecision(Guid id, string proposedWorkChange, decimal? proposedPriceAdjustment, Guid? productId, User employee)
