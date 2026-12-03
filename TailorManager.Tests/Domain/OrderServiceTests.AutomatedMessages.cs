@@ -20,6 +20,23 @@ public partial class OrderServiceTests
             "Hei Anna Hansen! Vi foreslår en endring på ordre 1001: Also take in the waist by 2 cm (150 kr). Svar på denne meldingen om det er greit.");
     }
 
+    [Fact]
+    public void ScheduleFitting_EachFitting_QueuesItsDateAndTimeInNorwegianTime()
+    {
+        // Arrange: one fitting already, so the order is WaitingForFitting. 09:00 UTC is 10:00 in Oslo in November.
+        var order = _app.AddOrderInProgress();
+        _service.ScheduleFitting(order.Id, new DateTimeOffset(2026, 11, 3, 9, 0, 0, TimeSpan.Zero), _app.Employee);
+
+        // Act
+        var result = _service.ScheduleFitting(order.Id, new DateTimeOffset(2026, 11, 4, 9, 0, 0, TimeSpan.Zero), _app.Employee);
+
+        // Assert: two messages for each fitting
+        var second = result.Communications.Where(c => c.Content == "Hei Anna Hansen! Du har prøving for ordre 1001 04.11.2026 kl. 10:00.").ToList();
+        Assert.Equal(2, second.Count);
+        Assert.All(second, message => Assert.Equal(CommunicationSource.Automated, message.Source));
+        Assert.Equal(4, result.Communications.Count(c => c.Source == CommunicationSource.Automated));
+    }
+
     // One SMS to the phone and one email to the address, both Automated and Queued, with the text.
     private static void AssertQueuedToTheCustomer(Order order, string text)
     {
