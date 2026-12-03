@@ -24,7 +24,21 @@ public class EfCustomerRepository : ICustomerRepository
 
     public Customer? GetById(Guid id) => _db.Customers.Find(id);
 
-    public IReadOnlyList<Customer> FindByPhone(string phone) => throw new NotImplementedException();
+    // The database finds the numbers that end with the digits, without spaces and dashes.
+    // PhoneNumber.Digits then compares them exactly, so 12345678 does not find 9912345678.
+    public IReadOnlyList<Customer> FindByPhone(string phone)
+    {
+        var digits = PhoneNumber.Digits(phone);
+        if (digits.Length == 0)
+        {
+            return [];
+        }
+        return _db.Customers
+            .Where(c => c.Phone.Replace(" ", "").Replace("-", "").EndsWith(digits))
+            .AsEnumerable()
+            .Where(c => PhoneNumber.Digits(c.Phone) == digits)
+            .ToList();
+    }
 
     public void Update(Customer customer)
     {
