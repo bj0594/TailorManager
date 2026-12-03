@@ -90,6 +90,24 @@ public partial class OrderService
         };
         order.CustomerApprovals.Add(approval);
 
+        // A change with a product adds it as a line, with the price the customer approved (§4).
+        if (request.ProductId is { } productId)
+        {
+            var product = _productRepository.GetById(productId)!;
+            var line = new OrderLine
+            {
+                Id = Guid.NewGuid(),
+                ProductId = productId,
+                Description = product.Name,
+                Quantity = 1,
+                UnitPrice = request.ProposedPriceAdjustment!.Value,
+                DecisionRequestId = request.Id
+            };
+            order.Lines.Add(line);
+            AddHistory(order, employee, ActivityType.LineAdded, relatedEntityId: line.Id);
+            return;
+        }
+
         // A change without a price keeps the agreed price (§5, Approve a change without a price).
         if (request.ProposedPriceAdjustment is not { } amount)
         {

@@ -36,7 +36,11 @@ public class Order
     public List<PriceAdjustment> ApprovedPriceAdjustments { get; set; } = [];
 
     // Calculated (§4): the agreed price with the approved adjustments. Not stored.
-    public decimal CurrentAgreedPrice => InitialAgreedPrice + ApprovedPriceAdjustments.Sum(adjustment => adjustment.Amount);
+    // The lines added during the work (with a DecisionRequestId) count too (milestone 2).
+    public decimal CurrentAgreedPrice =>
+        InitialAgreedPrice
+        + ApprovedPriceAdjustments.Sum(adjustment => adjustment.Amount)
+        + Lines.Where(line => line.DecisionRequestId is not null).Sum(line => line.LineTotal);
 
     // Calculated (§4): a reclamation that nothing has been added to. Every other order is payable. Not stored.
     public bool IsCovered => Type == OrderType.Reclamation && CurrentAgreedPrice == 0;
