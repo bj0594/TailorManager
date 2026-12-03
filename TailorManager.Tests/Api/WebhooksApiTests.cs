@@ -6,8 +6,8 @@ namespace TailorManager.Tests;
 // POST /webhooks/... (api.md, milestone 2): what Twilio and Mailgun post to the API, signed instead of a token.
 public class WebhooksApiTests : ApiTestBase
 {
-    // An SMS (or email) from the order, sent through the sender that only logs, and the id it got.
-    private async Task<(Guid OrderId, string ProviderId, HttpClient Workshop)> SendSmsAsync(string channel = "SMS")
+    // A message from the order (SMS or Email), sent through the sender that only logs, and the provider id it got.
+    private async Task<(Guid OrderId, string ProviderId, HttpClient Workshop)> SendThroughTheLogAsync(string channel = "SMS")
     {
         var frontDesk = await _factory.LogInAsFrontDeskAsync();
         var workshop = await _factory.LogInAsWorkshopAsync();
@@ -22,7 +22,7 @@ public class WebhooksApiTests : ApiTestBase
     public async Task PostWebhooksSmsStatus_Delivered_MarksTheMessageDelivered()
     {
         // Arrange
-        var (orderId, providerId, workshop) = await SendSmsAsync();
+        var (orderId, providerId, workshop) = await SendThroughTheLogAsync();
 
         // Act
         var response = await _client.PostTwilioAsync("/webhooks/sms/status", ApiTestData.SmsStatus(providerId, "delivered"));
@@ -37,7 +37,7 @@ public class WebhooksApiTests : ApiTestBase
     public async Task PostWebhooksEmailStatus_Delivered_MarksTheMessageDelivered()
     {
         // Arrange
-        var (orderId, providerId, workshop) = await SendSmsAsync("Email");
+        var (orderId, providerId, workshop) = await SendThroughTheLogAsync("Email");
 
         // Act
         var response = await _client.PostMailgunStatusAsync(providerId, "delivered");
@@ -70,7 +70,7 @@ public class WebhooksApiTests : ApiTestBase
     public async Task PostWebhooksEmail_ReplyToAMessage_RecordsItInTheOrder()
     {
         // Arrange: an email from the order
-        var (orderId, _, workshop) = await SendSmsAsync("Email");
+        var (orderId, _, workshop) = await SendThroughTheLogAsync("Email");
         var sent = await workshop.GetFromJsonAsync<OrderResponse>($"/orders/{orderId}");
 
         // Act
