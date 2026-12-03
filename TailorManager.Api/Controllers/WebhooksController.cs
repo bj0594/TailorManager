@@ -30,7 +30,7 @@ public class WebhooksController : ControllerBase
     public async Task<IActionResult> Sms()
     {
         var form = await ReadFormAsync();
-        if (!TwilioWebhook.HasValidSignature(_configuration["Twilio:AuthToken"] ?? "", PublicUrl(), form, Request.Headers["X-Twilio-Signature"]))
+        if (!IsFromTwilio(form))
         {
             return Unauthorized();
         }
@@ -44,7 +44,7 @@ public class WebhooksController : ControllerBase
     public async Task<IActionResult> SmsStatus()
     {
         var form = await ReadFormAsync();
-        if (!TwilioWebhook.HasValidSignature(_configuration["Twilio:AuthToken"] ?? "", PublicUrl(), form, Request.Headers["X-Twilio-Signature"]))
+        if (!IsFromTwilio(form))
         {
             return Unauthorized();
         }
@@ -87,6 +87,10 @@ public class WebhooksController : ControllerBase
         }
         return Ok();
     }
+
+    // Twilio's signature of the address and the form, made with the auth token.
+    private bool IsFromTwilio(Dictionary<string, string> form) =>
+        TwilioWebhook.HasValidSignature(_configuration["Twilio:AuthToken"] ?? "", PublicUrl(), form, Request.Headers["X-Twilio-Signature"]);
 
     private async Task<Dictionary<string, string>> ReadFormAsync()
     {
