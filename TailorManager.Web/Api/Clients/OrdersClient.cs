@@ -69,7 +69,7 @@ public class OrdersClient : IOrdersClient
         _http.PatchAsync($"orders/{id}/ready-for-pickup", null).EnsureSuccessAsync();
 
     public Task RequestCustomerDecisionAsync(Guid id, string proposedWorkChange, decimal? proposedPriceAdjustment, Guid? productId = null) =>
-        _http.PostAsJsonAsync($"orders/{id}/decision-requests", new { proposedWorkChange, proposedPriceAdjustment }).EnsureSuccessAsync();
+        _http.PostAsJsonAsync($"orders/{id}/decision-requests", new { proposedWorkChange, proposedPriceAdjustment, productId }).EnsureSuccessAsync();
 
     public Task RecordCustomerDecisionAsync(Guid id, Guid requestId, Guid communicationId, bool approved) =>
         _http.PostAsJsonAsync($"orders/{id}/decision-requests/{requestId}/decision", new { communicationId, approved }).EnsureSuccessAsync();
