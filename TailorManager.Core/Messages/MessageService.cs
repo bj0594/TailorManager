@@ -34,14 +34,33 @@ public class MessageService
         {
             foreach (var message in order.Communications.Where(c => c.Outcome == CommunicationOutcome.Queued).ToList())
             {
-                message.ProviderMessageId = message.Channel == CommunicationChannel.SMS
-                    ? await _sms.SendAsync(message.Address!, message.Content)
-                    : await _email.SendAsync(message.Address!, message.Subject ?? MessageTexts.Subject(order), message.Content, message.Id);
-                message.Outcome = CommunicationOutcome.Sent;
-                sent++;
+                try
+                {
+                    message.ProviderMessageId = message.Channel == CommunicationChannel.SMS
+                        ? await _sms.SendAsync(message.Address!, message.Content)
+                        : await _email.SendAsync(message.Address!, message.Subject ?? MessageTexts.Subject(order), message.Content, message.Id);
+                    message.Outcome = CommunicationOutcome.Sent;
+                    sent++;
+                }
+                catch (MessageNotSentException)
+                {
+                    // The status of the order stays the same (§4). The timeline shows the failure.
+                    message.Outcome = CommunicationOutcome.Failed;
+                    AddHistory(order, ActivityType.CommunicationFailed, message.Id);
+                }
             }
             _orders.Update(order);
         }
         return sent;
     }
+
+    // A line in the history that no employee did: the provider told us, so there is no actor.
+    private void AddHistory(Order order, ActivityType type, Guid relatedEntityId) =>
+        order.History.Add(new OrderHistoryEntry
+        {
+            Id = Guid.NewGuid(),
+            Type = type,
+            RelatedEntityId = relatedEntityId,
+            OccurredAt = _clock.GetUtcNow()
+        });
 }
