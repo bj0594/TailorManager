@@ -112,4 +112,22 @@ public class MessageServiceTests
         var reply = _app.Orders.GetOrder(open.Id).Communications.Single(c => c.Direction == CommunicationDirection.Incoming);
         Assert.Equal(Examples.ReplyContent, reply.Content);
     }
+
+    [Fact]
+    public void RecordIncomingSms_TwoOrdersNotDelivered_RecordsTheReplyWhereTheLatestSmsWent()
+    {
+        // Arrange: an SMS on each order, the second an hour later
+        var customer = _app.AddCustomer();
+        var first = _app.AddOrder(customer.Id);
+        var second = _app.AddOrder(customer.Id, Examples.OtherWorkDescription);
+        _app.Orders.SendMessage(first.Id, CommunicationChannel.SMS, Examples.MessageContent, _app.Employee);
+        _app.Clock.Advance(TimeSpan.FromHours(1));
+        _app.Orders.SendMessage(second.Id, CommunicationChannel.SMS, Examples.MessageContent, _app.Employee);
+
+        // Act
+        var result = _service.RecordIncomingSms(Examples.ReplyPhone, Examples.ReplyContent, Examples.SmsProviderId, _app.Clock.Now);
+
+        // Assert
+        Assert.Equal(second.Id, result!.Id);
+    }
 }
