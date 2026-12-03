@@ -85,8 +85,12 @@ public class MessageService
         return RecordReply(order!, CommunicationChannel.SMS, fromPhone, content, providerMessageId, receivedAt);
     }
 
-    public Order? RecordIncomingEmail(Guid repliedToMessageId, string fromAddress, string content, string providerMessageId, DateTimeOffset receivedAt) =>
-        throw new NotImplementedException();
+    // An email from the customer (§4): in the order of the message it replies to (the id in the reply address).
+    public Order? RecordIncomingEmail(Guid repliedToMessageId, string fromAddress, string content, string providerMessageId, DateTimeOffset receivedAt)
+    {
+        var order = _orders.FindByMessageId(repliedToMessageId);
+        return RecordReply(order!, CommunicationChannel.Email, fromAddress, content, providerMessageId, receivedAt);
+    }
 
     // The order with the latest SMS we sent to the number, or null when none was sent to it.
     private static Order? LatestSmsTo(List<Order> orders, string phone) => orders

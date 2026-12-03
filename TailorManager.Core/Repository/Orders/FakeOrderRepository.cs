@@ -55,7 +55,11 @@ public class FakeOrderRepository : IOrderRepository
         return order is null ? null : OldestFirst(order);
     }
 
-    public Order? FindByMessageId(Guid messageId) => throw new NotImplementedException();
+    public Order? FindByMessageId(Guid messageId)
+    {
+        var order = _orders.FirstOrDefault(o => o.Communications.Any(c => c.Id == messageId));
+        return order is null ? null : OldestFirst(order);
+    }
 
     // The objects in the list are the ones the services change, so there is nothing to save.
     public void Update(Order order)
