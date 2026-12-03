@@ -40,4 +40,20 @@ public class TwilioSmsSenderTests
         // Act + Assert
         await Assert.ThrowsAsync<MessageNotSentException>(() => sender.SendAsync(Examples.CustomerPhone, Examples.MessageContent));
     }
+
+    [Fact]
+    public async Task SendAsync_WithStatusCallback_AsksTwilioForTheDeliveryStatus()
+    {
+        // Arrange: the API's public address (a tunnel while developing), so Twilio can post the delivery status
+        var handler = new StubHttpMessageHandler(HttpStatusCode.Created, """{ "sid": "SM-OUT-1" }""");
+        var settings = ProviderSettings.Twilio with { StatusCallbackUrl = "https://tailor.example.com/webhooks/sms/status" };
+        var sender = new TwilioSmsSender(new HttpClient(handler), settings);
+
+        // Act
+        await sender.SendAsync(Examples.CustomerPhone, Examples.MessageContent);
+
+        // Assert
+        var form = HttpUtility.ParseQueryString(handler.Bodies.Single()!);
+        Assert.Equal("https://tailor.example.com/webhooks/sms/status", form["StatusCallback"]);
+    }
 }
