@@ -60,4 +60,19 @@ public class NotificationsApiTests : ApiTestBase
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.NotNull((await response.Content.ReadFromJsonAsync<NotificationResponse>())!.ReadAt);
     }
+
+    [Fact]
+    public async Task PatchNotificationsRead_AnotherEmployeesNotification_ReturnsNotFound()
+    {
+        // Arrange: Kari's notification, marked by Ola
+        var workshop = await _factory.LogInAsWorkshopAsync();
+        await _factory.LogInAsFrontDeskAsync();
+        var karis = AddNotification("kari");
+
+        // Act
+        var response = await workshop.PatchAsync($"/notifications/{karis.Id}/read", null);
+
+        // Assert
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
 }
