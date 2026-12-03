@@ -75,4 +75,21 @@ public class MessageServiceTests
         Assert.Equal(outcome, Assert.Single(stored.Communications).Outcome);
         Assert.Equal(failedEntries, stored.History.Count(h => h.Type == ActivityType.CommunicationFailed));
     }
+
+    [Fact]
+    public async Task UpdateDeliveryStatus_UnknownProviderId_ChangesNothing()
+    {
+        // Arrange
+        var order = _app.AddOrderInProgress();
+        _app.Orders.SendMessage(order.Id, CommunicationChannel.SMS, Examples.MessageContent, _app.Employee);
+        await _service.SendQueuedAsync();
+
+        // Act
+        _service.UpdateDeliveryStatus("SM-UNKNOWN", CommunicationOutcome.Failed);
+
+        // Assert
+        var stored = _app.Orders.GetOrder(order.Id);
+        Assert.Equal(CommunicationOutcome.Sent, Assert.Single(stored.Communications).Outcome);
+        Assert.DoesNotContain(stored.History, h => h.Type == ActivityType.CommunicationFailed);
+    }
 }
