@@ -38,6 +38,9 @@ public class TailorManagerDbContext : DbContext
         modelBuilder.Entity<Notification>().Property(n => n.Id).ValueGeneratedNever();
         modelBuilder.Entity<Notification>().HasIndex(n => n.EmployeeId);
 
+        // The delivery status and the replies look up the provider's message id (milestone 2).
+        modelBuilder.Entity<CommunicationEntry>().HasIndex(c => c.ProviderMessageId);
+
         // The fixed product list (§6): the same products and ids as FakeProductRepository. OrderTypes is an integer array.
         modelBuilder.Entity<Product>().Property(p => p.Id).ValueGeneratedNever();
         modelBuilder.Entity<Product>().HasData(ProductCatalog.All);

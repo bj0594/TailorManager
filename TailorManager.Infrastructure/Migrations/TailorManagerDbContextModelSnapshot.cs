@@ -65,6 +65,8 @@ namespace TailorManager.Infrastructure.Migrations
 
                     b.HasIndex("OrderId");
 
+                    b.HasIndex("ProviderMessageId");
+
                     b.ToTable("CommunicationEntry");
                 });
 
