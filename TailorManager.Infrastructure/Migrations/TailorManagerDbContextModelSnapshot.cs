@@ -277,6 +277,9 @@ namespace TailorManager.Infrastructure.Migrations
                     b.Property<Guid?>("ActorId")
                         .HasColumnType("uuid");
 
+                    b.Property<int?>("FromStatus")
+                        .HasColumnType("integer");
+
                     b.Property<string>("Note")
                         .HasColumnType("text");
 
@@ -288,6 +291,9 @@ namespace TailorManager.Infrastructure.Migrations
 
                     b.Property<Guid?>("RelatedEntityId")
                         .HasColumnType("uuid");
+
+                    b.Property<int?>("ToStatus")
+                        .HasColumnType("integer");
 
                     b.Property<int>("Type")
                         .HasColumnType("integer");

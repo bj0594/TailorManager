@@ -10,6 +10,10 @@ public class OrderHistoryEntry
     public DateTimeOffset OccurredAt { get; set; }
     public string? Note { get; set; }
 
+    // For a StatusChanged line: the status before and after, like "InProgress → WaitingForCustomer" (§4).
+    public OrderStatus? FromStatus { get; set; }
+    public OrderStatus? ToStatus { get; set; }
+
     // The detailed record the line is about, like the decision request (§4, History).
     public Guid? RelatedEntityId { get; set; }
 
