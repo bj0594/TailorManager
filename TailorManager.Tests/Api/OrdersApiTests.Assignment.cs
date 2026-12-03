@@ -21,4 +21,18 @@ public partial class OrdersApiTests
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal("Ola N.", (await response.ReadOrderAsync()).AssignedEmployeeName);
     }
+
+    [Fact]
+    public async Task PatchOrdersAssign_FrontDesk_ReturnsForbidden()
+    {
+        // Arrange
+        var frontDesk = await _factory.LogInAsFrontDeskAsync();
+        var order = await frontDesk.CreateOrderAsync();
+
+        // Act
+        var response = await frontDesk.PatchAsync($"/orders/{order.Id}/assign", null);
+
+        // Assert
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+    }
 }
