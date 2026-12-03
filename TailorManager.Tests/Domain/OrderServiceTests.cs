@@ -367,6 +367,7 @@ public partial class OrderServiceTests
     [InlineData("RegisterPayment")]
     [InlineData("MarkDelivered")]
     [InlineData("AssignToMe")]
+    [InlineData("SendMessage")]
     public void OrderAction_UnknownOrder_ThrowsOrderNotFoundException(string action)
     {
         // Arrange: an id that is not an order
@@ -387,6 +388,7 @@ public partial class OrderServiceTests
             "RecordInspectionFeeAgreement" => () => _service.RecordInspectionFeeAgreement(id, Examples.InspectionFeeAmount, Examples.InspectionFeeDocumentReference, employee),
             "RegisterPayment" => () => _service.RegisterPayment(id, Examples.PaymentAmount, Examples.TransactionReference, employee),
             "AssignToMe" => () => _service.AssignToMe(id, employee),
+            "SendMessage" => () => _service.SendMessage(id, CommunicationChannel.SMS, Examples.MessageContent, employee),
             _ => () => _service.MarkDelivered(id, employee)
         };
 
