@@ -22,4 +22,18 @@ public partial class OrdersApiTests
         Assert.Equal("Queued", message.Outcome);
         Assert.Equal(Examples.CustomerPhone, message.Address);
     }
+
+    [Fact]
+    public async Task PostOrdersMessages_FrontDesk_ReturnsForbidden()
+    {
+        // Arrange
+        var frontDesk = await _factory.LogInAsFrontDeskAsync();
+        var order = await frontDesk.CreateOrderAsync();
+
+        // Act
+        var response = await frontDesk.SendMessageAsync(order.Id);
+
+        // Assert
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+    }
 }
