@@ -34,4 +34,20 @@ public partial class OrderServiceTests
         // Assert
         Assert.Equal(workshop.Id, result.AssignedEmployeeId);
     }
+
+    [Fact]
+    public void ListOrders_AssignedEmployee_ReturnsOnlyTheirOrders()
+    {
+        // Arrange: one order taken by the employee, and one nobody has
+        var mine = _app.AddOrder();
+        _app.AddOrder(workDescription: Examples.OtherWorkDescription);
+        var workshop = TestData.NewEmployee(Roles.Workshop);
+        _service.AssignToMe(mine.Id, workshop);
+
+        // Act
+        var orders = _service.ListOrders(new OrderFilter(AssignedEmployeeId: workshop.Id));
+
+        // Assert
+        Assert.Equal(mine.Id, Assert.Single(orders).Id);
+    }
 }
