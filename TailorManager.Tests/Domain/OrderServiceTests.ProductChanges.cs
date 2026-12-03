@@ -39,4 +39,24 @@ public partial class OrderServiceTests
         Assert.Equal(Examples.AgreedPrice + ProductCatalog.SewOnSilverButtons.Price, result.CurrentAgreedPrice);
         Assert.Single(result.History, h => h.Type == ActivityType.LineAdded);
     }
+
+    [Fact]
+    public void RecordCustomerDecision_ApprovedProductOnReclamation_MakesItPayable()
+    {
+        // Arrange: a reclamation in progress, with a paid product proposed
+        var earlier = _app.AddOrder();
+        var lines = new[] { new NewOrderLine(ProductCatalog.ShortenTrousers.Id, null, 1, null) };
+        var reclamation = _service.AddOrder(earlier.CustomerId, OrderType.Reclamation, Examples.WorkDescription, lines, earlier.Id, null, _app.Employee);
+        _service.StartOrder(reclamation.Id, _app.Employee);
+        _service.RequestCustomerDecision(reclamation.Id, Examples.ProposedWorkChange, null, ProductCatalog.SewOnSilverButtons.Id, _app.Employee);
+        var requestId = _service.GetOrder(reclamation.Id).CustomerDecisionRequests.Single().Id;
+        var responseId = _app.AddCustomerResponse(reclamation.Id);
+
+        // Act
+        var result = _service.RecordCustomerDecision(reclamation.Id, requestId, responseId, true, _app.Employee);
+
+        // Assert
+        Assert.False(result.IsCovered);
+        Assert.Equal(ProductCatalog.SewOnSilverButtons.Price, result.OutstandingBalance);
+    }
 }
