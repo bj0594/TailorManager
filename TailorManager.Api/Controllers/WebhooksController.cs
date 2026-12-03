@@ -16,11 +16,27 @@ public class WebhooksController : ControllerBase
 {
     private readonly MessageService _messages;
     private readonly IConfiguration _configuration;
+    private readonly TimeProvider _clock;
 
-    public WebhooksController(MessageService messages, IConfiguration configuration)
+    public WebhooksController(MessageService messages, IConfiguration configuration, TimeProvider clock)
     {
         _messages = messages;
         _configuration = configuration;
+        _clock = clock;
+    }
+
+    // Twilio: an SMS from the customer.
+    [HttpPost("sms")]
+    public async Task<IActionResult> Sms()
+    {
+        var form = await ReadFormAsync();
+        if (!TwilioWebhook.HasValidSignature(_configuration["Twilio:AuthToken"] ?? "", PublicUrl(), form, Request.Headers["X-Twilio-Signature"]))
+        {
+            return Unauthorized();
+        }
+        var sms = TwilioWebhook.ReadSms(form);
+        _messages.RecordIncomingSms(sms.From, sms.Body, sms.MessageSid, _clock.GetUtcNow());
+        return Ok();
     }
 
     // Twilio: the delivery status of an SMS we sent. Statuses on the way (queued, sent) change nothing.
