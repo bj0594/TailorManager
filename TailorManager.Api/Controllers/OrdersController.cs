@@ -104,6 +104,10 @@ public class OrdersController : ControllerBase
     public IActionResult RegisterPayment(Guid orderId, RegisterPaymentRequest request) =>
         Ok(_service.RegisterPayment(orderId, request.Amount, request.TransactionReference, CurrentEmployee()));
 
+    [Authorize(Roles = Roles.Workshop)]
+    [HttpPatch("{orderId}/assign")]
+    public IActionResult AssignToMe(Guid orderId) => Ok(_service.AssignToMe(orderId, CurrentEmployee()));
+
     [Authorize(Roles = Roles.FrontDesk)]
     [HttpPatch("{orderId}/delivered")]
     public IActionResult MarkDelivered(Guid orderId) => Ok(_service.MarkDelivered(orderId, CurrentEmployee()));
