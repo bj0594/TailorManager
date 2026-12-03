@@ -37,6 +37,19 @@ public partial class OrderServiceTests
         Assert.Equal(4, result.Communications.Count(c => c.Source == CommunicationSource.Automated));
     }
 
+    [Fact]
+    public void MarkReadyForPickup_Always_QueuesTheOutstandingBalanceToTheCustomer()
+    {
+        // Arrange
+        var order = _app.AddOrderInProgress();
+
+        // Act
+        var result = _service.MarkReadyForPickup(order.Id, _app.Employee);
+
+        // Assert
+        AssertQueuedToTheCustomer(result, "Hei Anna Hansen! Ordre 1001 er klar til henting. Å betale: 450 kr.");
+    }
+
     // One SMS to the phone and one email to the address, both Automated and Queued, with the text.
     private static void AssertQueuedToTheCustomer(Order order, string text)
     {
