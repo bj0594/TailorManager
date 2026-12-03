@@ -77,8 +77,7 @@ public class MessageService
     // or else to the order with the latest SMS to that number.
     public Order? RecordIncomingSms(string fromPhone, string content, string providerMessageId, DateTimeOffset receivedAt)
     {
-        // The same reply is only recorded once: the provider sends it again when it did not get our answer (§4).
-        if (_orders.FindByProviderMessageId(providerMessageId) is not null)
+        if (AlreadyRecorded(providerMessageId))
         {
             return null;
         }
@@ -93,7 +92,7 @@ public class MessageService
     // An email from the customer (§4): in the order of the message it replies to (the id in the reply address).
     public Order? RecordIncomingEmail(Guid repliedToMessageId, string fromAddress, string content, string providerMessageId, DateTimeOffset receivedAt)
     {
-        if (_orders.FindByProviderMessageId(providerMessageId) is not null)
+        if (AlreadyRecorded(providerMessageId))
         {
             return null;
         }
@@ -110,6 +109,9 @@ public class MessageService
         .OrderByDescending(sent => sent.OccurredAt)
         .Select(sent => sent.Order)
         .FirstOrDefault();
+
+    // The same reply is only recorded once: the provider sends it again when it did not get our answer (§4).
+    private bool AlreadyRecorded(string providerMessageId) => _orders.FindByProviderMessageId(providerMessageId) is not null;
 
     // The customer's reply as an incoming message in the order, with a line in the history.
     // An employee records the decision from it: the reply never approves a change by itself (§4).
