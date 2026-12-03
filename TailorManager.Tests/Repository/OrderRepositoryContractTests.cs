@@ -585,6 +585,24 @@ public abstract class OrderRepositoryContractTests
         // Assert
         Assert.Equal(order.Id, found?.Id);
     }
+
+    [Fact]
+    public void FindByProviderMessageId_RecordedReply_ReturnsItsOrder()
+    {
+        // Arrange: a reply with an id of its own, because the database is shared by the tests in the class
+        var repository = CreateRepository();
+        var order = TestData.NewOrder();
+        var reply = TestData.NewCommunication(CommunicationChannel.SMS);
+        reply.ProviderMessageId = $"SM-{Guid.NewGuid():N}";
+        order.Communications.Add(reply);
+        repository.Add(order);
+
+        // Act
+        var found = Reopen(repository).FindByProviderMessageId(reply.ProviderMessageId);
+
+        // Assert
+        Assert.Equal(order.Id, found?.Id);
+    }
 }
 
 // The contract tests against FakeOrderRepository, the list in memory the other tests use.
