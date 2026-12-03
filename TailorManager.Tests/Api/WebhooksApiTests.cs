@@ -83,4 +83,21 @@ public class WebhooksApiTests : ApiTestBase
         Assert.Equal("Email", reply.Channel);
         Assert.Equal(Examples.ReplyContent, reply.Content);
     }
+
+    [Fact]
+    public async Task PostWebhooksSms_SameReplyTwice_RecordsItOnce()
+    {
+        // Arrange
+        var frontDesk = await _factory.LogInAsFrontDeskAsync();
+        var order = await frontDesk.CreateOrderAsync();
+        await _client.PostTwilioAsync("/webhooks/sms", ApiTestData.SmsReply());
+
+        // Act
+        var response = await _client.PostTwilioAsync("/webhooks/sms", ApiTestData.SmsReply());
+
+        // Assert
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var stored = await frontDesk.GetFromJsonAsync<OrderResponse>($"/orders/{order.Id}");
+        Assert.Single(stored!.Communications);
+    }
 }
