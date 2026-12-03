@@ -28,6 +28,9 @@ public partial class OrderService
         return Save(order);
     }
 
+    public Order RequestCustomerDecision(Guid id, string proposedWorkChange, decimal? proposedPriceAdjustment, Guid? productId, User employee) =>
+        throw new NotImplementedException();
+
     // The customer's written answer to a request. communicationId is the customer's message on the order.
     public Order RecordCustomerDecision(Guid id, Guid requestId, Guid communicationId, bool approved, User employee)
     {

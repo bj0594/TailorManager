@@ -133,6 +133,9 @@ namespace TailorManager.Infrastructure.Migrations
                     b.Property<Guid?>("OrderId")
                         .HasColumnType("uuid");
 
+                    b.Property<Guid?>("ProductId")
+                        .HasColumnType("uuid");
+
                     b.Property<decimal?>("ProposedPriceAdjustment")
                         .HasColumnType("numeric");
 
