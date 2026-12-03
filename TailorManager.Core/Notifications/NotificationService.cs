@@ -14,5 +14,10 @@ public class NotificationService
         _clock = clock ?? TimeProvider.System;
     }
 
-    public IReadOnlyList<Notification> ListNotifications(User employee) => throw new NotImplementedException();
+    // Unread first, then newest first (§5, My notifications).
+    public IReadOnlyList<Notification> ListNotifications(User employee) =>
+        _repository.GetForEmployee(employee.Id)
+            .OrderBy(n => n.ReadAt is not null)
+            .ThenByDescending(n => n.CreatedAt)
+            .ToList();
 }
