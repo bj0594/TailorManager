@@ -222,4 +222,18 @@ public class MessageServiceTests
         Assert.Null(result);
         Assert.Single(_app.Orders.GetOrder(order.Id).Communications, c => c.Direction == CommunicationDirection.Incoming);
     }
+
+    [Fact]
+    public void RecordIncomingSms_UnknownNumber_IsIgnored()
+    {
+        // Arrange
+        var order = _app.AddOrderInProgress();
+
+        // Act
+        var result = _service.RecordIncomingSms("+4711111111", Examples.ReplyContent, Examples.SmsProviderId, _app.Clock.Now);
+
+        // Assert
+        Assert.Null(result);
+        Assert.Empty(_app.Orders.GetOrder(order.Id).Communications);
+    }
 }
