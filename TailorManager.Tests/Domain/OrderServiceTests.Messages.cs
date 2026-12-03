@@ -24,4 +24,20 @@ public partial class OrderServiceTests
         Assert.Equal(CommunicationOutcome.Queued, message.Outcome);
         Assert.Single(result.History, h => h.Type == ActivityType.CommunicationRecorded && h.RelatedEntityId == message.Id);
     }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("   ")]
+    public void SendMessage_EmptyContent_ThrowsAndQueuesNothing(string content)
+    {
+        // Arrange
+        var order = _app.AddOrderInProgress();
+
+        // Act
+        var exception = Assert.Throws<ArgumentException>(() => _service.SendMessage(order.Id, CommunicationChannel.SMS, content, _app.Employee));
+
+        // Assert
+        Assert.Equal("The message is required.", exception.Message);
+        Assert.Empty(_service.GetOrder(order.Id).Communications);
+    }
 }
