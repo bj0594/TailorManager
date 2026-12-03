@@ -27,4 +27,18 @@ public class NotificationsClientTests
         _handler.AssertSent(HttpMethod.Get, "/notifications");
         Assert.Equal(notification.Id, Assert.Single(result).Id);
     }
+
+    [Fact]
+    public async Task MarkReadAsync_Always_PatchesIt()
+    {
+        // Arrange
+        var id = Guid.NewGuid();
+        _handler.Respond($"/notifications/{id}/read", "{}");
+
+        // Act
+        await _client.MarkReadAsync(id);
+
+        // Assert
+        _handler.AssertSent(HttpMethod.Patch, $"/notifications/{id}/read");
+    }
 }

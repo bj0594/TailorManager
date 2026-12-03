@@ -4,4 +4,5 @@ namespace TailorManager.Web.Api;
 public interface INotificationsClient
 {
     Task<List<NotificationDto>> ListNotificationsAsync();
+    Task MarkReadAsync(Guid id);
 }
