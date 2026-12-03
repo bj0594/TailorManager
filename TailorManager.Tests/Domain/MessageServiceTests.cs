@@ -130,4 +130,26 @@ public class MessageServiceTests
         // Assert
         Assert.Equal(second.Id, result!.Id);
     }
+
+    [Fact]
+    public void RecordIncomingSms_AssignedOrder_RecordsTheReplyAndNotifiesTheAssignedEmployee()
+    {
+        // Arrange: Employee started the order, so it is theirs
+        var order = _app.AddOrderInProgress();
+
+        // Act
+        _service.RecordIncomingSms(Examples.ReplyPhone, Examples.ReplyContent, Examples.SmsProviderId, _app.Clock.Now);
+
+        // Assert
+        var stored = _app.Orders.GetOrder(order.Id);
+        var reply = Assert.Single(stored.Communications);
+        Assert.Equal(CommunicationDirection.Incoming, reply.Direction);
+        Assert.Equal(CommunicationSource.Customer, reply.Source);
+        Assert.Equal(CommunicationOutcome.Received, reply.Outcome);
+        Assert.Equal(Examples.SmsProviderId, reply.ProviderMessageId);
+        Assert.Single(stored.History, h => h.Type == ActivityType.CommunicationRecorded && h.RelatedEntityId == reply.Id);
+        var notification = Assert.Single(_app.NotificationRepository.GetForEmployee(_app.Employee.Id));
+        Assert.Equal(NotificationType.CustomerReplied, notification.Type);
+        Assert.Equal(order.Id, notification.OrderId);
+    }
 }
