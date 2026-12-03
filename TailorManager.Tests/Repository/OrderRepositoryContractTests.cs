@@ -449,6 +449,26 @@ public abstract class OrderRepositoryContractTests
         Assert.Contains(found, o => o.Id == inside.Id);
         Assert.DoesNotContain(found, o => o.Id == outside.Id);
     }
+
+    [Fact]
+    public void Update_AssignedEmployee_SavesIt()
+    {
+        // Arrange
+        var repository = CreateRepository();
+        var order = TestData.NewOrder();
+        repository.Add(order);
+        var employee = TestData.NewEmployee(Roles.Workshop);
+
+        // Act
+        order.AssignedEmployeeId = employee.Id;
+        order.AssignedEmployeeName = employee.DisplayName;
+        repository.Update(order);
+
+        // Assert
+        var stored = Reopen(repository).GetById(order.Id)!;
+        Assert.Equal(employee.Id, stored.AssignedEmployeeId);
+        Assert.Equal(Examples.EmployeeDisplayName, stored.AssignedEmployeeName);
+    }
 }
 
 // The contract tests against FakeOrderRepository, the list in memory the other tests use.
