@@ -23,7 +23,12 @@ public class NotificationService
 
     public Notification MarkRead(Guid id, User employee)
     {
-        var notification = _repository.GetById(id)!;
+        // Another employee's notification is not found either (§5, Mark another employee's notification read).
+        var notification = _repository.GetById(id);
+        if (notification is null || notification.EmployeeId != employee.Id)
+        {
+            throw new NotificationNotFoundException(id);
+        }
         notification.ReadAt = _clock.GetUtcNow();
         _repository.Update(notification);
         return notification;
