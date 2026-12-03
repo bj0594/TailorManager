@@ -150,4 +150,15 @@ public class WebhooksApiTests : ApiTestBase
         var order = await workshop.GetFromJsonAsync<OrderResponse>($"/orders/{orderId}");
         Assert.DoesNotContain(order!.Communications, c => c.Direction == "Incoming");
     }
+
+    [Fact]
+    public async Task PostWebhooksEmailStatus_WithoutSignature_ReturnsUnauthorized()
+    {
+        // Act: the event without the signature object
+        var response = await _client.PostAsJsonAsync("/webhooks/email/status",
+            new Dictionary<string, object> { ["event-data"] = new { @event = "delivered" } });
+
+        // Assert
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+    }
 }
