@@ -29,6 +29,9 @@ builder.Services.AddScoped<ProductService>();
 builder.Services.AddScoped<INotificationRepository, EfNotificationRepository>();
 builder.Services.AddScoped<NotificationService>();
 
+// SMS and email: Twilio and Mailgun, or the senders that only log when they are not set up (milestone 2).
+builder.Services.AddMessaging();
+
 // The clock OrderService writes the time in the history with (§4, Dependencies).
 builder.Services.AddSingleton(TimeProvider.System);
 
