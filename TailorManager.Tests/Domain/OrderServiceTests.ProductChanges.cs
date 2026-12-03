@@ -71,4 +71,16 @@ public partial class OrderServiceTests
             _service.RequestCustomerDecision(order.Id, Examples.ProposedWorkChange, Examples.ProposedPriceAdjustment, ProductCatalog.SewOnSilverButtons.Id, _app.Employee));
         Assert.Equal("A product has its own price: leave the price out.", error.Message);
     }
+
+    [Fact]
+    public void RequestCustomerDecision_UnknownProduct_ThrowsProductNotFoundException()
+    {
+        // Arrange
+        var order = _app.AddOrderInProgress();
+
+        // Act + Assert
+        Assert.Throws<ProductNotFoundException>(() =>
+            _service.RequestCustomerDecision(order.Id, Examples.ProposedWorkChange, null, Guid.NewGuid(), _app.Employee));
+        Assert.Empty(_service.GetOrder(order.Id).CustomerDecisionRequests);
+    }
 }
