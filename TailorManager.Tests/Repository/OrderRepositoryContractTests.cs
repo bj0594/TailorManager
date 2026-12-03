@@ -528,6 +528,26 @@ public abstract class OrderRepositoryContractTests
         Assert.Equal(OrderStatus.Submitted, stored.FromStatus);
         Assert.Equal(OrderStatus.InProgress, stored.ToStatus);
     }
+
+    [Fact]
+    public void Update_QueuedMessage_SavesItsAddress()
+    {
+        // Arrange
+        var repository = CreateRepository();
+        var order = TestData.NewOrder();
+        repository.Add(order);
+        var message = TestData.NewCommunication(CommunicationChannel.SMS, CommunicationDirection.Outgoing, CommunicationOutcome.Queued);
+        message.Address = Examples.CustomerPhone;
+
+        // Act
+        order.Communications.Add(message);
+        repository.Update(order);
+
+        // Assert
+        var stored = Assert.Single(Reopen(repository).GetById(order.Id)!.Communications);
+        Assert.Equal(CommunicationOutcome.Queued, stored.Outcome);
+        Assert.Equal(Examples.CustomerPhone, stored.Address);
+    }
 }
 
 // The contract tests against FakeOrderRepository, the list in memory the other tests use.
