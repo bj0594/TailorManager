@@ -13,6 +13,7 @@ public class TailorManagerDbContext : DbContext
     public DbSet<Order> Orders => Set<Order>();
     public DbSet<User> Users => Set<User>();
     public DbSet<Product> Products => Set<Product>();
+    public DbSet<Notification> Notifications => Set<Notification>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -34,6 +35,8 @@ public class TailorManagerDbContext : DbContext
         modelBuilder.Entity<FittingAppointment>().Property(f => f.Id).ValueGeneratedNever();
         modelBuilder.Entity<CommunicationEntry>().Property(c => c.Id).ValueGeneratedNever();
         modelBuilder.Entity<OrderLine>().Property(l => l.Id).ValueGeneratedNever();
+        modelBuilder.Entity<Notification>().Property(n => n.Id).ValueGeneratedNever();
+        modelBuilder.Entity<Notification>().HasIndex(n => n.EmployeeId);
 
         // The fixed product list (§6): the same products and ids as FakeProductRepository. OrderTypes is an integer array.
         modelBuilder.Entity<Product>().Property(p => p.Id).ValueGeneratedNever();
