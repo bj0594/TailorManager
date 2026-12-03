@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using TailorManager.Core.Repository;
 
@@ -8,10 +9,18 @@ namespace TailorManager.Tests;
 
 // Starts the API in memory with the fake repositories, so the API tests need no database.
 // Every test class creates its own, so each test starts with empty repositories.
+// The provider settings are cleared, so a test never sends a real SMS or email, even with user secrets on the machine,
+// and the BackgroundService does not send the queued messages (the tests call MessageService themselves).
 public class TestApiFactory : WebApplicationFactory<Program>
 {
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
+        builder.ConfigureAppConfiguration(config => config.AddInMemoryCollection(new Dictionary<string, string?>
+        {
+            ["Twilio:AccountSid"] = "",
+            ["Mailgun:ApiKey"] = "",
+            ["Messaging:DispatchIntervalSeconds"] = "0"
+        }));
         builder.ConfigureTestServices(services =>
         {
             services.AddSingleton<ICustomerRepository, FakeCustomerRepository>();
