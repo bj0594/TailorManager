@@ -13,5 +13,6 @@ public class NotificationsClient : INotificationsClient
         _http.UseToken(tokens);
     }
 
-    public Task<List<NotificationDto>> ListNotificationsAsync() => throw new NotImplementedException();
+    public async Task<List<NotificationDto>> ListNotificationsAsync() =>
+        await _http.GetFromJsonAsync<List<NotificationDto>>("notifications") ?? [];
 }
