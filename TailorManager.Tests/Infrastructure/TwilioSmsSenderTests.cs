@@ -1,5 +1,6 @@
 using System.Net;
 using System.Web;
+using TailorManager.Core;
 using TailorManager.Infrastructure;
 
 namespace TailorManager.Tests;
@@ -27,5 +28,16 @@ public class TwilioSmsSenderTests
         Assert.Equal("+4798765432", form["To"]);
         Assert.Equal(ProviderSettings.Twilio.FromNumber, form["From"]);
         Assert.Equal(Examples.MessageContent, form["Body"]);
+    }
+
+    [Fact]
+    public async Task SendAsync_Refused_ThrowsMessageNotSentException()
+    {
+        // Arrange: Twilio says no to the number
+        var handler = new StubHttpMessageHandler(HttpStatusCode.BadRequest, """{ "code": 21211, "message": "Invalid 'To' Phone Number" }""");
+        var sender = new TwilioSmsSender(new HttpClient(handler), ProviderSettings.Twilio);
+
+        // Act + Assert
+        await Assert.ThrowsAsync<MessageNotSentException>(() => sender.SendAsync(Examples.CustomerPhone, Examples.MessageContent));
     }
 }
