@@ -29,6 +29,7 @@ public static class MessagingSetup
                         mailgun["SigningKey"]!, mailgun["BaseUrl"] ?? "https://api.eu.mailgun.net"));
         });
         services.AddScoped<MessageService>();
+        services.AddHostedService<MessageDispatcher>();
         return services;
     }
 }
