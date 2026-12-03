@@ -30,11 +30,12 @@ public partial class OrderService
         order.CustomerDecisionRequests.Add(request);
         AddHistory(order, employee, ActivityType.CustomerDecisionRequested, relatedEntityId: request.Id);
 
-        // The customer is told once, when the order starts waiting (§4).
+        // The customer is told once, when the order starts waiting (§4): an SMS and an email.
         if (order.Status != OrderStatus.WaitingForCustomer)
         {
             MoveTo(order, OrderStatus.WaitingForCustomer, employee);
             AddHistory(order, employee, ActivityType.NotificationRequested);
+            QueueToCustomer(order, customer => MessageTexts.WaitingForCustomer(customer, order, request), employee);
         }
         return Save(order);
     }

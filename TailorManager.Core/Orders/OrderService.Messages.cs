@@ -9,20 +9,38 @@ public partial class OrderService
     {
         var order = GetOrder(id);
         RequireText(content, "The message is required.");
-        var customer = _customerRepository.GetById(order.CustomerId) ?? throw new CustomerNotFoundException(order.CustomerId);
+        Queue(order, channel, CommunicationSource.Manual, content, employee);
+        return Save(order);
+    }
+
+    // The automated message when the order enters a status the customer must know about (§4): both an SMS and an email.
+    private void QueueToCustomer(Order order, Func<Customer, string> text, User employee)
+    {
+        var content = text(CustomerOf(order));
+        Queue(order, CommunicationChannel.SMS, CommunicationSource.Automated, content, employee);
+        Queue(order, CommunicationChannel.Email, CommunicationSource.Automated, content, employee);
+    }
+
+    // A queued outgoing message to the customer, with a history line that points to it. The caller saves the order.
+    private void Queue(Order order, CommunicationChannel channel, CommunicationSource source, string content, User employee)
+    {
+        var customer = CustomerOf(order);
         var message = new CommunicationEntry
         {
             Id = Guid.NewGuid(),
             Channel = channel,
             Direction = CommunicationDirection.Outgoing,
-            Source = CommunicationSource.Manual,
+            Source = source,
             Content = content,
             Outcome = CommunicationOutcome.Queued,
             OccurredAt = _clock.GetUtcNow(),
-            Address = channel == CommunicationChannel.SMS ? customer.Phone : customer.Email
+            Address = channel == CommunicationChannel.SMS ? customer.Phone : customer.Email,
+            Subject = channel == CommunicationChannel.Email ? MessageTexts.Subject(order) : null
         };
         order.Communications.Add(message);
         AddHistory(order, employee, ActivityType.CommunicationRecorded, relatedEntityId: message.Id);
-        return Save(order);
     }
+
+    private Customer CustomerOf(Order order) =>
+        _customerRepository.GetById(order.CustomerId) ?? throw new CustomerNotFoundException(order.CustomerId);
 }
