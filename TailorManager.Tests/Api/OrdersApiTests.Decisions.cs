@@ -233,4 +233,20 @@ public partial class OrdersApiTests
         // Assert
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
+
+    [Fact]
+    public async Task PostOrdersDecisionRequests_UnknownProduct_ReturnsNotFound()
+    {
+        // Arrange
+        var frontDesk = await _factory.LogInAsFrontDeskAsync();
+        var workshop = await _factory.LogInAsWorkshopAsync();
+        var order = await frontDesk.CreateOrderInProgressAsync(workshop);
+
+        // Act
+        var response = await workshop.PostAsJsonAsync($"/orders/{order.Id}/decision-requests",
+            new { proposedWorkChange = Examples.ProposedWorkChange, productId = Guid.NewGuid() });
+
+        // Assert
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
 }
