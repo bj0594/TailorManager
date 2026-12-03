@@ -53,4 +53,20 @@ public partial class OrdersApiTests
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal(mine.Id, Assert.Single((await response.Content.ReadFromJsonAsync<List<OrderResponse>>())!).Id);
     }
+
+    [Fact]
+    public async Task PatchOrdersAssign_DeliveredOrder_ReturnsConflict()
+    {
+        // Arrange: a free order that is delivered
+        var frontDesk = await _factory.LogInAsFrontDeskAsync();
+        var workshop = await _factory.LogInAsWorkshopAsync();
+        var order = await frontDesk.CreateOrderReadyForPickupAsync(workshop, agreedPrice: 0m);
+        await frontDesk.MarkDeliveredAsync(order.Id);
+
+        // Act
+        var response = await workshop.PatchAsync($"/orders/{order.Id}/assign", null);
+
+        // Assert
+        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+    }
 }
