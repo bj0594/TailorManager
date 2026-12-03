@@ -48,7 +48,7 @@ public class WebhooksController : ControllerBase
     // Mailgun: the delivery status of an email we sent, as JSON with the signature inside.
     // A temporary failure is tried again by Mailgun, so only a permanent one marks the message Failed.
     [HttpPost("email/status")]
-    public IActionResult EmailStatus(JsonElement body)
+    public IActionResult EmailStatus([FromBody] JsonElement body)
     {
         var signature = body.GetProperty("signature");
         if (!MailgunWebhook.HasValidSignature(_configuration["Mailgun:SigningKey"] ?? "", signature.GetProperty("timestamp").GetString(),
