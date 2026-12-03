@@ -11,6 +11,7 @@ namespace TailorManager.Tests;
 // Every test class creates its own, so each test starts with empty repositories.
 // The provider settings are cleared, so a test never sends a real SMS or email, even with user secrets on the machine,
 // and the BackgroundService does not send the queued messages (the tests call MessageService themselves).
+// The webhooks get the made-up keys in ProviderSettings, so the tests can sign what they post (ApiTestData.Webhooks.cs).
 public class TestApiFactory : WebApplicationFactory<Program>
 {
     protected override void ConfigureWebHost(IWebHostBuilder builder)
@@ -18,7 +19,10 @@ public class TestApiFactory : WebApplicationFactory<Program>
         builder.ConfigureAppConfiguration(config => config.AddInMemoryCollection(new Dictionary<string, string?>
         {
             ["Twilio:AccountSid"] = "",
+            ["Twilio:AuthToken"] = ProviderSettings.Twilio.AuthToken,
             ["Mailgun:ApiKey"] = "",
+            ["Mailgun:SigningKey"] = ProviderSettings.Mailgun.SigningKey,
+            ["Webhooks:PublicBaseUrl"] = "",
             ["Messaging:DispatchIntervalSeconds"] = "0"
         }));
         builder.ConfigureTestServices(services =>
