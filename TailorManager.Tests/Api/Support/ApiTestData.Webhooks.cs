@@ -37,4 +37,26 @@ public static partial class ApiTestData
         ["MessageStatus"] = status,
         ["AccountSid"] = ProviderSettings.Twilio.AccountSid
     };
+
+    // A signature like Mailgun's: timestamp, token and signature. A wrong signature is made with another key.
+    public static Dictionary<string, string> MailgunSignature(bool valid = true)
+    {
+        var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();
+        var token = Guid.NewGuid().ToString("N");
+        var key = valid ? ProviderSettings.Mailgun.SigningKey : "another-key";
+        return new() { ["timestamp"] = timestamp, ["token"] = token, ["signature"] = MailgunWebhook.Sign(key, timestamp, token) };
+    }
+
+    // The delivery status Mailgun posts as JSON: delivered or failed.
+    public static Task<HttpResponseMessage> PostMailgunStatusAsync(this HttpClient client, string messageId, string eventName, bool validSignature = true) =>
+        client.PostAsJsonAsync("/webhooks/email/status", new Dictionary<string, object>
+        {
+            ["signature"] = MailgunSignature(validSignature),
+            ["event-data"] = new Dictionary<string, object>
+            {
+                ["event"] = eventName,
+                ["severity"] = "permanent",
+                ["message"] = new { headers = new Dictionary<string, string> { ["message-id"] = messageId } }
+            }
+        });
 }

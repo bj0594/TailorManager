@@ -6,7 +6,7 @@ namespace TailorManager.Tests;
 // POST /webhooks/... (api.md, milestone 2): what Twilio and Mailgun post to the API, signed instead of a token.
 public class WebhooksApiTests : ApiTestBase
 {
-    // An SMS from the order, sent through the sender that only logs, and the id it got.
+    // An SMS (or email) from the order, sent through the sender that only logs, and the id it got.
     private async Task<(Guid OrderId, string ProviderId, HttpClient Workshop)> SendSmsAsync(string channel = "SMS")
     {
         var frontDesk = await _factory.LogInAsFrontDeskAsync();
@@ -26,6 +26,21 @@ public class WebhooksApiTests : ApiTestBase
 
         // Act
         var response = await _client.PostTwilioAsync("/webhooks/sms/status", ApiTestData.SmsStatus(providerId, "delivered"));
+
+        // Assert
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var order = await workshop.GetFromJsonAsync<OrderResponse>($"/orders/{orderId}");
+        Assert.Equal("Delivered", order!.Communications.Single().Outcome);
+    }
+
+    [Fact]
+    public async Task PostWebhooksEmailStatus_Delivered_MarksTheMessageDelivered()
+    {
+        // Arrange
+        var (orderId, providerId, workshop) = await SendSmsAsync("Email");
+
+        // Act
+        var response = await _client.PostMailgunStatusAsync(providerId, "delivered");
 
         // Assert
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
