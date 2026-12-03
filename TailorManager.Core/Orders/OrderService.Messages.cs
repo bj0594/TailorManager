@@ -8,6 +8,7 @@ public partial class OrderService
     public Order SendMessage(Guid id, CommunicationChannel channel, string content, User employee)
     {
         var order = GetOrder(id);
+        RequireText(content, "The message is required.");
         var customer = _customerRepository.GetById(order.CustomerId) ?? throw new CustomerNotFoundException(order.CustomerId);
         var message = new CommunicationEntry
         {
