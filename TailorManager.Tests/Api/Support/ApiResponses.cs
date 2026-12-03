@@ -7,7 +7,7 @@ public record OrderResponse(Guid Id, Guid CustomerId, Guid? RelatedOrderId, stri
     List<OrderLineResponse>? Lines = null, int OrderNumber = 0, bool IsCovered = false, DateOnly? DueDate = null,
     Guid? AssignedEmployeeId = null, string? AssignedEmployeeName = null);
 public record OrderLineResponse(Guid Id, Guid? ProductId, string Description, int Quantity, decimal UnitPrice, decimal LineTotal);
-public record OrderHistoryResponse(string? ActorDisplayName, string Type, string? Note, DateTimeOffset OccurredAt);
+public record OrderHistoryResponse(string? ActorDisplayName, string Type, string? Note, DateTimeOffset OccurredAt, string? FromStatus = null, string? ToStatus = null);
 public record PaymentResponse(Guid Id, decimal Amount, string TransactionReference);
 public record CustomerDecisionRequestResponse(Guid Id, string ProposedWorkChange, decimal? ProposedPriceAdjustment, string Status, Guid? ProductId = null);
 public record FittingResponse(Guid Id, DateTimeOffset ScheduledAt, DateTimeOffset? CompletedAt, string? Outcome);

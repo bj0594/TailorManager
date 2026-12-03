@@ -77,4 +77,21 @@ public partial class OrdersApiTests
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Empty((await response.Content.ReadFromJsonAsync<List<OrderResponse>>())!);
     }
+
+    [Fact]
+    public async Task GetOrder_Started_HasTheStatusBeforeAndAfterInTheHistory()
+    {
+        // Arrange
+        var frontDesk = await _factory.LogInAsFrontDeskAsync();
+        var workshop = await _factory.LogInAsWorkshopAsync();
+        var order = await frontDesk.CreateOrderInProgressAsync(workshop);
+
+        // Act
+        var body = await (await frontDesk.GetAsync($"/orders/{order.Id}")).ReadOrderAsync();
+
+        // Assert
+        var entry = Assert.Single(body.History, h => h.Type == "StatusChanged");
+        Assert.Equal("Submitted", entry.FromStatus);
+        Assert.Equal("InProgress", entry.ToStatus);
+    }
 }
