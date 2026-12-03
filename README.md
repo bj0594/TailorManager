@@ -73,6 +73,35 @@ Without a valid token, the endpoints that require login answer `401 Unauthorized
 
 The key the tokens are signed with is in `TailorManager.Api/appsettings.Development.json`. Outside Development, set it as the environment variable `Jwt__Key` (64 random characters).
 
+## SMS and email (milestone 2)
+
+Without provider settings, the API writes the messages to its log instead of sending them, so everything else works without an account. The queued messages are sent every 30 seconds (`Messaging:DispatchIntervalSeconds`).
+
+To send for real, while developing (Twilio's free trial only sends to verified numbers):
+
+~~~powershell
+dotnet user-secrets set "Twilio:AccountSid" "<AC...>" --project TailorManager.Api
+dotnet user-secrets set "Twilio:AuthToken" "<auth token>" --project TailorManager.Api
+dotnet user-secrets set "Twilio:FromNumber" "<+1... the trial number>" --project TailorManager.Api
+dotnet user-secrets set "Mailgun:ApiKey" "<api key>" --project TailorManager.Api
+dotnet user-secrets set "Mailgun:Domain" "<sandbox... .mailgun.org>" --project TailorManager.Api
+dotnet user-secrets set "Mailgun:FromAddress" "Skredderiet <post@<domain>>" --project TailorManager.Api
+dotnet user-secrets set "Mailgun:ReplyDomain" "<domain>" --project TailorManager.Api
+dotnet user-secrets set "Mailgun:SigningKey" "<webhook signing key>" --project TailorManager.Api
+~~~
+
+The replies and the delivery status come to the webhooks, so Twilio and Mailgun must reach the API: start a tunnel (`ngrok http 5000`, or a dev tunnel in Visual Studio), and set its address:
+
+~~~powershell
+dotnet user-secrets set "Webhooks:PublicBaseUrl" "https://<tunnel>" --project TailorManager.Api
+dotnet user-secrets set "Twilio:StatusCallbackUrl" "https://<tunnel>/webhooks/sms/status" --project TailorManager.Api
+~~~
+
+- Twilio: the phone number's "A message comes in" webhook is `https://<tunnel>/webhooks/sms` (HTTP POST).
+- Mailgun: a route with `match_recipient("reply\+.*@<domain>")` and `forward("https://<tunnel>/webhooks/email")`, and the webhooks Delivered and Permanent failure to `https://<tunnel>/webhooks/email/status`.
+
+Twilio signs the address it called, so `Webhooks:PublicBaseUrl` must be the tunnel's address, or every SMS webhook answers `401 Unauthorized`. In Docker Compose, the settings are environment variables (`Twilio__AuthToken` and the like).
+
 ## Run the website
 
 With Docker Compose, the website runs on `http://localhost:5100` (table above). Register on the start page, log in, and the menu shows the pages for your part (FrontDesk or Workshop).
