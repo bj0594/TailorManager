@@ -65,4 +65,22 @@ public class WebhooksApiTests : ApiTestBase
         Assert.Equal("Incoming", reply.Direction);
         Assert.Equal(Examples.ReplyContent, reply.Content);
     }
+
+    [Fact]
+    public async Task PostWebhooksEmail_ReplyToAMessage_RecordsItInTheOrder()
+    {
+        // Arrange: an email from the order
+        var (orderId, _, workshop) = await SendSmsAsync("Email");
+        var sent = await workshop.GetFromJsonAsync<OrderResponse>($"/orders/{orderId}");
+
+        // Act
+        var response = await _client.PostMailgunEmailAsync(sent!.Communications.Single().Id);
+
+        // Assert
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var order = await workshop.GetFromJsonAsync<OrderResponse>($"/orders/{orderId}");
+        var reply = order!.Communications.Single(c => c.Direction == "Incoming");
+        Assert.Equal("Email", reply.Channel);
+        Assert.Equal(Examples.ReplyContent, reply.Content);
+    }
 }

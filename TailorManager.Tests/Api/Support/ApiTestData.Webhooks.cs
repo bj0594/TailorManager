@@ -69,4 +69,24 @@ public static partial class ApiTestData
                 ["message"] = new { headers = new Dictionary<string, string> { ["message-id"] = messageId } }
             }
         });
+
+    // The customer's email reply as Mailgun's route posts it (multipart form), to the reply address of the message.
+    public static Task<HttpResponseMessage> PostMailgunEmailAsync(this HttpClient client, Guid repliedToMessageId,
+        string messageId = Examples.EmailProviderId, bool validSignature = true)
+    {
+        var form = new Dictionary<string, string>
+        {
+            ["recipient"] = $"reply+{repliedToMessageId}@{ProviderSettings.Mailgun.ReplyDomain}",
+            ["sender"] = Examples.CustomerEmail,
+            ["subject"] = "Re: Ordre 1001",
+            ["stripped-text"] = Examples.ReplyContent,
+            ["Message-Id"] = $"<{messageId}>"
+        };
+        var content = new MultipartFormDataContent();
+        foreach (var (name, value) in form.Concat(MailgunSignature(validSignature)))
+        {
+            content.Add(new StringContent(value), name);
+        }
+        return client.PostAsync("/webhooks/email", content);
+    }
 }
