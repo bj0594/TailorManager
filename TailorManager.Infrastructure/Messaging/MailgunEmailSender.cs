@@ -35,8 +35,20 @@ public class MailgunEmailSender : IEmailSender
         var credentials = Convert.ToBase64String(Encoding.UTF8.GetBytes($"api:{_settings.ApiKey}"));
         request.Headers.Authorization = new AuthenticationHeaderValue("Basic", credentials);
 
-        using var response = await _http.SendAsync(request);
-        var body = await response.Content.ReadAsStringAsync();
-        return JsonDocument.Parse(body).RootElement.GetProperty("id").GetString()!.Trim('<', '>');
+        try
+        {
+            using var response = await _http.SendAsync(request);
+            var body = await response.Content.ReadAsStringAsync();
+            if (!response.IsSuccessStatusCode)
+            {
+                throw new MessageNotSentException($"Mailgun answered {(int)response.StatusCode}: {body}");
+            }
+            return JsonDocument.Parse(body).RootElement.GetProperty("id").GetString()!.Trim('<', '>');
+        }
+        catch (HttpRequestException e)
+        {
+            // Mailgun did not answer at all.
+            throw new MessageNotSentException("Mailgun did not answer.", e);
+        }
     }
 }
