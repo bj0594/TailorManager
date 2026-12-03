@@ -1,0 +1,27 @@
+using TailorManager.Core;
+
+namespace TailorManager.Tests;
+
+// SMS and email to the customer from the order (§5, milestone 2). The fields are in OrderServiceTests.cs.
+public partial class OrderServiceTests
+{
+    [Theory]
+    [InlineData(CommunicationChannel.SMS, Examples.CustomerPhone)]
+    [InlineData(CommunicationChannel.Email, Examples.CustomerEmail)]
+    public void SendMessage_ToTheCustomer_QueuesItToTheirPhoneOrEmail(CommunicationChannel channel, string address)
+    {
+        // Arrange
+        var order = _app.AddOrderInProgress();
+
+        // Act
+        var result = _service.SendMessage(order.Id, channel, Examples.MessageContent, _app.Employee);
+
+        // Assert
+        var message = Assert.Single(result.Communications);
+        Assert.Equal(address, message.Address);
+        Assert.Equal(CommunicationDirection.Outgoing, message.Direction);
+        Assert.Equal(CommunicationSource.Manual, message.Source);
+        Assert.Equal(CommunicationOutcome.Queued, message.Outcome);
+        Assert.Single(result.History, h => h.Type == ActivityType.CommunicationRecorded && h.RelatedEntityId == message.Id);
+    }
+}

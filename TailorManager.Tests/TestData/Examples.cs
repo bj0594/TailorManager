@@ -47,4 +47,11 @@ public static class Examples
     public const string ManualLineDescription = "Extra lining";
     public const decimal ManualLinePrice = 200m;
     public const int FirstOrderNumber = 1001;
+
+    // Milestone 2 (§4): a message to the customer, and the customer's replies.
+    public const string MessageContent = "Hei! Vi har et spørsmål om ordren din.";
+    public const string ReplyContent = "Ja, det er greit";
+    public const string ReplyPhone = "+47 987 65 432";
+    public const string SmsProviderId = "SM-1001";
+    public const string EmailProviderId = "MG-1001";
 }
