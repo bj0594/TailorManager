@@ -19,4 +19,24 @@ public partial class OrderServiceTests
         Assert.Equal(ProductCatalog.SewOnSilverButtons.Id, request.ProductId);
         Assert.Equal(ProductCatalog.SewOnSilverButtons.Price, request.ProposedPriceAdjustment);
     }
+
+    [Fact]
+    public void RecordCustomerDecision_ApprovedWithProduct_AddsTheLine()
+    {
+        // Arrange: a request with a product, and the customer's written answer
+        var order = _app.AddOrderInProgress();
+        _service.RequestCustomerDecision(order.Id, Examples.ProposedWorkChange, null, ProductCatalog.SewOnSilverButtons.Id, _app.Employee);
+        var requestId = _service.GetOrder(order.Id).CustomerDecisionRequests.Single().Id;
+        var responseId = _app.AddCustomerResponse(order.Id);
+
+        // Act
+        var result = _service.RecordCustomerDecision(order.Id, requestId, responseId, true, _app.Employee);
+
+        // Assert: a new line instead of a price adjustment
+        var line = Assert.Single(result.Lines, l => l.DecisionRequestId == requestId);
+        Assert.Equal(ProductCatalog.SewOnSilverButtons.Name, line.Description);
+        Assert.Empty(result.ApprovedPriceAdjustments);
+        Assert.Equal(Examples.AgreedPrice + ProductCatalog.SewOnSilverButtons.Price, result.CurrentAgreedPrice);
+        Assert.Single(result.History, h => h.Type == ActivityType.LineAdded);
+    }
 }
