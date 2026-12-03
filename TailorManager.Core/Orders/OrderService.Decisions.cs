@@ -3,18 +3,27 @@ namespace TailorManager.Core;
 // Customer decisions (§2): the workshop asks about a change, and records the customer's written answer.
 public partial class OrderService
 {
+    public Order RequestCustomerDecision(Guid id, string proposedWorkChange, decimal? proposedPriceAdjustment, User employee) =>
+        RequestCustomerDecision(id, proposedWorkChange, proposedPriceAdjustment, null, employee);
+
     // The workshop asks the customer about a change. The price stays until the customer approves it (RecordCustomerDecision).
-    public Order RequestCustomerDecision(Guid id, string proposedWorkChange, decimal? proposedPriceAdjustment, User employee)
+    // With a product, the proposed price is the product's price, and the approved change adds it as a line (§4).
+    public Order RequestCustomerDecision(Guid id, string proposedWorkChange, decimal? proposedPriceAdjustment, Guid? productId, User employee)
     {
         var order = GetOrder(id);
         RequireStatus(order, "The order is not in progress or waiting for the customer.", OrderStatus.InProgress, OrderStatus.WaitingForCustomer);
         RequireText(proposedWorkChange, "The proposed change is required.");
+        if (productId is not null)
+        {
+            proposedPriceAdjustment = _productRepository.GetById(productId.Value)!.Price;
+        }
 
         var request = new CustomerDecisionRequest
         {
             Id = Guid.NewGuid(),
             ProposedWorkChange = proposedWorkChange,
-            ProposedPriceAdjustment = proposedPriceAdjustment
+            ProposedPriceAdjustment = proposedPriceAdjustment,
+            ProductId = productId
         };
         order.CustomerDecisionRequests.Add(request);
         AddHistory(order, employee, ActivityType.CustomerDecisionRequested, relatedEntityId: request.Id);
@@ -27,9 +36,6 @@ public partial class OrderService
         }
         return Save(order);
     }
-
-    public Order RequestCustomerDecision(Guid id, string proposedWorkChange, decimal? proposedPriceAdjustment, Guid? productId, User employee) =>
-        throw new NotImplementedException();
 
     // The customer's written answer to a request. communicationId is the customer's message on the order.
     public Order RecordCustomerDecision(Guid id, Guid requestId, Guid communicationId, bool approved, User employee)
