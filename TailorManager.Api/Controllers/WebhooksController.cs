@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using TailorManager.Core;
@@ -40,6 +41,33 @@ public class WebhooksController : ControllerBase
         if (outcome is not null)
         {
             _messages.UpdateDeliveryStatus(form["MessageSid"], outcome.Value);
+        }
+        return Ok();
+    }
+
+    // Mailgun: the delivery status of an email we sent, as JSON with the signature inside.
+    // A temporary failure is tried again by Mailgun, so only a permanent one marks the message Failed.
+    [HttpPost("email/status")]
+    public IActionResult EmailStatus(JsonElement body)
+    {
+        var signature = body.GetProperty("signature");
+        if (!MailgunWebhook.HasValidSignature(_configuration["Mailgun:SigningKey"] ?? "", signature.GetProperty("timestamp").GetString(),
+                signature.GetProperty("token").GetString(), signature.GetProperty("signature").GetString()))
+        {
+            return Unauthorized();
+        }
+        var eventData = body.GetProperty("event-data");
+        var severity = eventData.TryGetProperty("severity", out var value) ? value.GetString() : null;
+        CommunicationOutcome? outcome = eventData.GetProperty("event").GetString() switch
+        {
+            "delivered" => CommunicationOutcome.Delivered,
+            "failed" when severity != "temporary" => CommunicationOutcome.Failed,
+            _ => null
+        };
+        if (outcome is not null)
+        {
+            var messageId = eventData.GetProperty("message").GetProperty("headers").GetProperty("message-id").GetString()!;
+            _messages.UpdateDeliveryStatus(messageId.Trim('<', '>'), outcome.Value);
         }
         return Ok();
     }
