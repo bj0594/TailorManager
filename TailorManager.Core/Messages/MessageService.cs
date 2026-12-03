@@ -77,6 +77,11 @@ public class MessageService
     // or else to the order with the latest SMS to that number.
     public Order? RecordIncomingSms(string fromPhone, string content, string providerMessageId, DateTimeOffset receivedAt)
     {
+        // The same reply is only recorded once: the provider sends it again when it did not get our answer (§4).
+        if (_orders.FindByProviderMessageId(providerMessageId) is not null)
+        {
+            return null;
+        }
         var orders = _customers.FindByPhone(fromPhone)
             .SelectMany(customer => _orders.GetAll(new OrderFilter(CustomerId: customer.Id)))
             .ToList();
