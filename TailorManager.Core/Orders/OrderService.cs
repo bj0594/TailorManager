@@ -274,15 +274,17 @@ public partial class OrderService
             CreatedAt = _clock.GetUtcNow()
         });
 
-    // A new status, with a StatusChanged line in the history.
+    // A new status, with a StatusChanged line in the history that stores the status before and after.
     private void MoveTo(Order order, OrderStatus status, User employee)
     {
+        var entry = AddHistory(order, employee, ActivityType.StatusChanged);
+        entry.FromStatus = order.Status;
+        entry.ToStatus = status;
         order.Status = status;
-        AddHistory(order, employee, ActivityType.StatusChanged);
     }
 
     // A new line in the history, by the employee who did it, at the time on the clock. The history is append-only.
-    private void AddHistory(Order order, User employee, ActivityType type, string? note = null, Guid? relatedEntityId = null)
+    private OrderHistoryEntry AddHistory(Order order, User employee, ActivityType type, string? note = null, Guid? relatedEntityId = null)
     {
         var entry = OrderHistoryEntry.By(employee);
         entry.Type = type;
@@ -290,6 +292,7 @@ public partial class OrderService
         entry.RelatedEntityId = relatedEntityId;
         entry.OccurredAt = _clock.GetUtcNow();
         order.History.Add(entry);
+        return entry;
     }
 
     private Order Save(Order order)
