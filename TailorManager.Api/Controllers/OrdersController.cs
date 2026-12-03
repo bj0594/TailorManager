@@ -47,9 +47,11 @@ public class OrdersController : ControllerBase
 
     // Every filter is optional: without them, every order, oldest first (§5, List orders).
     [HttpGet]
+    // assignedTo=me: the orders the logged-in employee has.
     public IActionResult GetAll([FromQuery] OrderStatus? status, [FromQuery] Guid? customerId, [FromQuery] OrderSort sort = OrderSort.Oldest,
-        [FromQuery] DateTimeOffset? readyBefore = null) =>
-        Ok(_service.ListOrders(new OrderFilter(status, customerId, sort, readyBefore?.ToUniversalTime())));
+        [FromQuery] DateTimeOffset? readyBefore = null, [FromQuery] string? assignedTo = null) =>
+        Ok(_service.ListOrders(new OrderFilter(status, customerId, sort, readyBefore?.ToUniversalTime(),
+            assignedTo == "me" ? CurrentEmployee().Id : null)));
 
     // The queues: per status but Delivered, the payable and the covered orders.
     [HttpGet("summary")]
