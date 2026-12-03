@@ -35,4 +35,14 @@ public class NotificationsApiTests : ApiTestBase
         _factory.Services.GetRequiredService<INotificationRepository>().Add(notification);
         return notification;
     }
+
+    [Fact]
+    public async Task GetNotifications_NoToken_ReturnsUnauthorized()
+    {
+        // Act
+        var response = await _client.GetAsync("/notifications");
+
+        // Assert
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+    }
 }
