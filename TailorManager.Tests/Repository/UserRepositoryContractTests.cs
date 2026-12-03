@@ -49,6 +49,24 @@ public abstract class UserRepositoryContractTests
         // Assert
         Assert.Null(user);
     }
+
+    [Fact]
+    public void GetByRole_OneOfEachRole_ReturnsOnlyThatRole()
+    {
+        // Arrange. The other tests' users can be in the same database, so the test looks for its own.
+        var repository = CreateRepository();
+        var workshop = TestData.NewEmployee(Roles.Workshop);
+        var frontDesk = TestData.NewEmployee(Roles.FrontDesk);
+        repository.Add(workshop);
+        repository.Add(frontDesk);
+
+        // Act
+        var ids = repository.GetByRole(Roles.Workshop).Select(u => u.Id).ToList();
+
+        // Assert
+        Assert.Contains(workshop.Id, ids);
+        Assert.DoesNotContain(frontDesk.Id, ids);
+    }
 }
 
 // The contract tests against FakeUserRepository, the list in memory the other tests use.
