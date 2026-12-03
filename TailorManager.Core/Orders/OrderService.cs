@@ -178,8 +178,7 @@ public partial class OrderService
         // An order nobody has goes to the one who starts it (§2). The StatusChanged line already shows who it is.
         if (order.AssignedEmployeeId is null)
         {
-            order.AssignedEmployeeId = employee.Id;
-            order.AssignedEmployeeName = employee.DisplayName;
+            Assign(order, employee);
         }
         return Save(order);
     }
@@ -197,8 +196,7 @@ public partial class OrderService
     public Order AssignToMe(Guid id, User employee)
     {
         var order = GetOrder(id);
-        order.AssignedEmployeeId = employee.Id;
-        order.AssignedEmployeeName = employee.DisplayName;
+        Assign(order, employee);
         AddHistory(order, employee, ActivityType.OrderAssigned);
         return Save(order);
     }
@@ -239,6 +237,13 @@ public partial class OrderService
         {
             throw new ArgumentException(message);
         }
+    }
+
+    // The employee who has the order, with the name shown like in the history.
+    private static void Assign(Order order, User employee)
+    {
+        order.AssignedEmployeeId = employee.Id;
+        order.AssignedEmployeeName = employee.DisplayName;
     }
 
     // A new status, with a StatusChanged line in the history.
