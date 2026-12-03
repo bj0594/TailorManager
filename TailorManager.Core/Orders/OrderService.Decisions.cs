@@ -16,7 +16,8 @@ public partial class OrderService
             {
                 throw new ArgumentException("A product has its own price: leave the price out.");
             }
-            proposedPriceAdjustment = _productRepository.GetById(productId.Value)!.Price;
+            var product = _productRepository.GetById(productId.Value) ?? throw new ProductNotFoundException(productId.Value);
+            proposedPriceAdjustment = product.Price;
         }
 
         var request = new CustomerDecisionRequest
