@@ -190,4 +190,20 @@ public class MessageServiceTests
         Assert.Equal(Examples.ReplyContent, reply.Content);
         Assert.Equal(NotificationType.CustomerReplied, Assert.Single(_app.NotificationRepository.GetForEmployee(_app.Employee.Id)).Type);
     }
+
+    [Fact]
+    public void RecordIncomingSms_SameProviderIdTwice_RecordsItOnce()
+    {
+        // Arrange: Twilio tried again, because it did not get our answer the first time
+        var order = _app.AddOrderInProgress();
+        _service.RecordIncomingSms(Examples.ReplyPhone, Examples.ReplyContent, Examples.SmsProviderId, _app.Clock.Now);
+
+        // Act
+        var result = _service.RecordIncomingSms(Examples.ReplyPhone, Examples.ReplyContent, Examples.SmsProviderId, _app.Clock.Now);
+
+        // Assert
+        Assert.Null(result);
+        Assert.Single(_app.Orders.GetOrder(order.Id).Communications);
+        Assert.Single(_app.NotificationRepository.GetForEmployee(_app.Employee.Id));
+    }
 }
