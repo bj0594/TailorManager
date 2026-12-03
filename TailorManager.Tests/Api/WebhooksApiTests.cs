@@ -100,4 +100,20 @@ public class WebhooksApiTests : ApiTestBase
         var stored = await frontDesk.GetFromJsonAsync<OrderResponse>($"/orders/{order.Id}");
         Assert.Single(stored!.Communications);
     }
+
+    [Fact]
+    public async Task PostWebhooksSms_UnknownNumber_ReturnsOkAndRecordsNothing()
+    {
+        // Arrange
+        var frontDesk = await _factory.LogInAsFrontDeskAsync();
+        var order = await frontDesk.CreateOrderAsync();
+
+        // Act: 200 OK, so Twilio does not try again
+        var response = await _client.PostTwilioAsync("/webhooks/sms", ApiTestData.SmsReply(from: "+4711111111"));
+
+        // Assert
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var stored = await frontDesk.GetFromJsonAsync<OrderResponse>($"/orders/{order.Id}");
+        Assert.Empty(stored!.Communications);
+    }
 }
