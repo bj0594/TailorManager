@@ -58,7 +58,12 @@ public class MessageService
     // and the status of the order stays the same (§4).
     public void UpdateDeliveryStatus(string providerMessageId, CommunicationOutcome outcome)
     {
-        var order = _orders.FindByProviderMessageId(providerMessageId)!;
+        // A status for a message we do not have (sent from another system on the same account): nothing to do.
+        var order = _orders.FindByProviderMessageId(providerMessageId);
+        if (order is null)
+        {
+            return;
+        }
         var message = order.Communications.Single(c => c.ProviderMessageId == providerMessageId);
         message.Outcome = outcome;
         if (outcome == CommunicationOutcome.Failed)
