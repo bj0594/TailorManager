@@ -20,4 +20,18 @@ public partial class OrderServiceTests
         Assert.Equal(Examples.EmployeeDisplayName, result.AssignedEmployeeName);
         Assert.Single(result.History, h => h.Type == ActivityType.OrderAssigned);
     }
+
+    [Fact]
+    public void StartOrder_Unassigned_AssignsTheEmployeeWhoStartsIt()
+    {
+        // Arrange
+        var order = _app.AddOrder();
+        var workshop = TestData.NewEmployee(Roles.Workshop);
+
+        // Act
+        var result = _service.StartOrder(order.Id, workshop);
+
+        // Assert
+        Assert.Equal(workshop.Id, result.AssignedEmployeeId);
+    }
 }
