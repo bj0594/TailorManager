@@ -1,3 +1,6 @@
+using System.Security.Cryptography;
+using System.Text;
+
 namespace TailorManager.Infrastructure;
 
 // Reads what Mailgun posts to the webhooks, and checks that Mailgun sent it (timestamp, token and signature).
@@ -14,6 +17,21 @@ public static class MailgunWebhook
         return new IncomingEmail(repliedTo, form["sender"], form.GetValueOrDefault("stripped-text", ""), form["Message-Id"].Trim('<', '>'));
     }
 
-    public static bool HasValidSignature(string signingKey, string? timestamp, string? token, string? signature) =>
-        throw new NotImplementedException();
+    // Mailgun signs timestamp + token with HMAC-SHA256 and the webhook signing key, in lowercase hex.
+    public static bool HasValidSignature(string signingKey, string? timestamp, string? token, string? signature)
+    {
+        if (string.IsNullOrEmpty(signingKey) || string.IsNullOrEmpty(timestamp) || string.IsNullOrEmpty(token) || string.IsNullOrEmpty(signature))
+        {
+            return false;
+        }
+        var expected = Encoding.UTF8.GetBytes(Sign(signingKey, timestamp, token));
+        return CryptographicOperations.FixedTimeEquals(expected, Encoding.UTF8.GetBytes(signature));
+    }
+
+    // The signature Mailgun makes. The API tests sign their requests with it.
+    public static string Sign(string signingKey, string timestamp, string token)
+    {
+        var hash = HMACSHA256.HashData(Encoding.UTF8.GetBytes(signingKey), Encoding.UTF8.GetBytes(timestamp + token));
+        return Convert.ToHexStringLower(hash);
+    }
 }
