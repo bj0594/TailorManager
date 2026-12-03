@@ -98,6 +98,11 @@ public class OrdersController : ControllerBase
         Ok(_service.RecordCommunication(orderId, request.ToEntry(), CurrentEmployee()));
 
     [Authorize(Roles = Roles.Workshop)]
+    [HttpPost("{orderId}/messages")]
+    public IActionResult SendMessage(Guid orderId, SendMessageRequest request) =>
+        Ok(_service.SendMessage(orderId, request.Channel, request.Content, CurrentEmployee()));
+
+    [Authorize(Roles = Roles.Workshop)]
     [HttpPatch("{orderId}/ready-for-pickup")]
     public IActionResult MarkReadyForPickup(Guid orderId) => Ok(_service.MarkReadyForPickup(orderId, CurrentEmployee()));
 
