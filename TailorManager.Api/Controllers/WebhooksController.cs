@@ -84,9 +84,10 @@ public class WebhooksController : ControllerBase
     [HttpPost("email/status")]
     public IActionResult EmailStatus([FromBody] JsonElement body)
     {
-        var signature = body.GetProperty("signature");
-        if (!MailgunWebhook.HasValidSignature(_configuration["Mailgun:SigningKey"] ?? "", signature.GetProperty("timestamp").GetString(),
-                signature.GetProperty("token").GetString(), signature.GetProperty("signature").GetString()))
+        // Without the signature object, or a part of it, the request is not from Mailgun.
+        if (!body.TryGetProperty("signature", out var signature)
+            || !MailgunWebhook.HasValidSignature(_configuration["Mailgun:SigningKey"] ?? "", Text(signature, "timestamp"),
+                Text(signature, "token"), Text(signature, "signature")))
         {
             return Unauthorized();
         }
@@ -105,6 +106,9 @@ public class WebhooksController : ControllerBase
         }
         return Ok();
     }
+
+    private static string? Text(JsonElement element, string name) =>
+        element.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String ? value.GetString() : null;
 
     // Twilio's signature of the address and the form, made with the auth token.
     private bool IsFromTwilio(Dictionary<string, string> form) =>
