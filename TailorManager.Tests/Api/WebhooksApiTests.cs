@@ -116,4 +116,22 @@ public class WebhooksApiTests : ApiTestBase
         var stored = await frontDesk.GetFromJsonAsync<OrderResponse>($"/orders/{order.Id}");
         Assert.Empty(stored!.Communications);
     }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("bm90IGEgc2lnbmF0dXJl")]
+    public async Task PostWebhooksSms_MissingOrWrongSignature_ReturnsUnauthorizedAndRecordsNothing(string signature)
+    {
+        // Arrange
+        var frontDesk = await _factory.LogInAsFrontDeskAsync();
+        var order = await frontDesk.CreateOrderAsync();
+
+        // Act: "" leaves the header out
+        var response = await _client.PostTwilioAsync("/webhooks/sms", ApiTestData.SmsReply(), signature);
+
+        // Assert
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+        var stored = await frontDesk.GetFromJsonAsync<OrderResponse>($"/orders/{order.Id}");
+        Assert.Empty(stored!.Communications);
+    }
 }
