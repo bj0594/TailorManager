@@ -20,7 +20,7 @@ public class StorageUnavailableTests
     public void ListOrders_StorageUnavailable_LetsTheErrorThrough()
     {
         // Arrange
-        var service = new OrderService(new BrokenOrderRepository(), new BrokenCustomerRepository(), new FakeProductRepository());
+        var service = new OrderService(new BrokenOrderRepository(), new BrokenCustomerRepository(), new FakeProductRepository(), new FakeNotificationRepository());
 
         // Act + Assert
         Assert.Throws<BrokenStorageException>(() => service.ListOrders());

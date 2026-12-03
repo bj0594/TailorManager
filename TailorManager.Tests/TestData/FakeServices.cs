@@ -25,7 +25,7 @@ public class FakeServices
     public FakeServices()
     {
         Customers = new CustomerService(CustomerRepository);
-        Orders = new OrderService(OrderRepository, CustomerRepository, ProductRepository, Clock);
+        Orders = new OrderService(OrderRepository, CustomerRepository, ProductRepository, NotificationRepository, Clock);
     }
 
     public Customer AddCustomer(string name = Examples.CustomerName) =>
