@@ -35,4 +35,22 @@ public partial class OrdersApiTests
         // Assert
         Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
     }
+
+    [Fact]
+    public async Task GetOrders_AssignedToMe_ReturnsTheLoggedInEmployeesOrders()
+    {
+        // Arrange: one order Ola has taken, and one nobody has
+        var frontDesk = await _factory.LogInAsFrontDeskAsync();
+        var workshop = await _factory.LogInAsWorkshopAsync();
+        var mine = await frontDesk.CreateOrderAsync();
+        await frontDesk.CreateOrderAsync(Examples.OtherWorkDescription);
+        await workshop.PatchAsync($"/orders/{mine.Id}/assign", null);
+
+        // Act
+        var response = await workshop.GetAsync("/orders?assignedTo=me");
+
+        // Assert
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal(mine.Id, Assert.Single((await response.Content.ReadFromJsonAsync<List<OrderResponse>>())!).Id);
+    }
 }
