@@ -69,4 +69,20 @@ public partial class OrderServiceTests
         Assert.Equal(NotificationType.OrderTakenOver, notification.Type);
         Assert.Equal(order.OrderNumber, notification.OrderNumber);
     }
+
+    [Fact]
+    public void AssignToMe_AlreadyMine_ChangesNothing()
+    {
+        // Arrange
+        var order = _app.AddOrder();
+        var workshop = TestData.NewEmployee(Roles.Workshop);
+        _service.AssignToMe(order.Id, workshop);
+
+        // Act
+        var result = _service.AssignToMe(order.Id, workshop);
+
+        // Assert: one history entry, and no notification to themselves
+        Assert.Single(result.History, h => h.Type == ActivityType.OrderAssigned);
+        Assert.Empty(_app.NotificationRepository.GetForEmployee(workshop.Id));
+    }
 }
