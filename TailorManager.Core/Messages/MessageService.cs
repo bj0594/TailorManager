@@ -99,7 +99,7 @@ public class MessageService
             return null;
         }
         var order = _orders.FindByMessageId(repliedToMessageId);
-        return RecordReply(order!, CommunicationChannel.Email, fromAddress, content, providerMessageId, receivedAt);
+        return order is null ? null : RecordReply(order, CommunicationChannel.Email, fromAddress, content, providerMessageId, receivedAt);
     }
 
     // The order with the latest SMS we sent to the number, or null when none was sent to it.
