@@ -13,6 +13,19 @@ public static class MessageTexts
         return $"Hei {customer.Name}! Vi foreslår en endring på ordre {order.OrderNumber}: {request.ProposedWorkChange}{price}. Svar på denne meldingen om det er greit.";
     }
 
+    // WaitingForFitting: the date and time of the fitting, in Norwegian time.
+    public static string Fitting(Customer customer, Order order, FittingAppointment fitting)
+    {
+        var local = TimeZoneInfo.ConvertTime(fitting.ScheduledAt, Norway);
+        var date = local.ToString("dd.MM.yyyy", System.Globalization.CultureInfo.InvariantCulture);
+        var time = local.ToString("HH:mm", System.Globalization.CultureInfo.InvariantCulture);
+        return $"Hei {customer.Name}! Du har prøving for ordre {order.OrderNumber} {date} kl. {time}.";
+    }
+
+    // The times are stored in UTC (§4), and the customer reads them in Norwegian time, with summer time.
+    // Europe/Oslo works on Windows, macOS and Linux (.NET 6 and later). The container needs tzdata (it is in the Debian images).
+    private static readonly TimeZoneInfo Norway = TimeZoneInfo.FindSystemTimeZoneById("Europe/Oslo");
+
     // An amount like 150 or 150,50, the same on every machine (no culture settings).
     private static string Kroner(decimal amount) => amount.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture).Replace('.', ',');
 }

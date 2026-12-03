@@ -19,6 +19,9 @@ public partial class OrderService
         order.Fittings.Add(fitting);
         AddHistory(order, employee, ActivityType.FittingScheduled, relatedEntityId: fitting.Id);
 
+        // The customer gets the date and time of every fitting (§4): an SMS and an email.
+        QueueToCustomer(order, customer => MessageTexts.Fitting(customer, order, fitting), employee);
+
         // A second fitting while waiting adds the appointment, and the status stays (§4).
         if (order.Status != OrderStatus.WaitingForFitting)
         {
