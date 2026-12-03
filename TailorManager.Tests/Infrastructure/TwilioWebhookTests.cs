@@ -28,4 +28,18 @@ public class TwilioWebhookTests
         Assert.Equal(Examples.ReplyContent, sms.Body);
         Assert.Equal(Examples.SmsProviderId, sms.MessageSid);
     }
+
+    [Theory]
+    [InlineData("twilio-auth-token", SavedSignature, true)]
+    [InlineData("another-token", SavedSignature, false)]
+    [InlineData("twilio-auth-token", "bm90IGEgc2lnbmF0dXJl", false)]
+    [InlineData("twilio-auth-token", null, false)]
+    public void HasValidSignature_SavedWebhook_ChecksItAgainstTheAuthToken(string authToken, string? signature, bool expected)
+    {
+        // Act
+        var valid = TwilioWebhook.HasValidSignature(authToken, Url, Form(), signature);
+
+        // Assert
+        Assert.Equal(expected, valid);
+    }
 }
