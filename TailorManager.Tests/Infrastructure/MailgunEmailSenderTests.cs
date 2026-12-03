@@ -31,4 +31,15 @@ public class MailgunEmailSenderTests
         Assert.Equal(Examples.MessageContent, form["text"]);
         Assert.Equal($"reply+{messageId}@reply.example.com", form["h:Reply-To"]);
     }
+
+    [Fact]
+    public async Task SendAsync_EmailRefused_ThrowsMessageNotSentException()
+    {
+        // Arrange: Mailgun says no to the address
+        var handler = new StubHttpMessageHandler(HttpStatusCode.BadRequest, """{ "message": "to parameter is not a valid address" }""");
+        var sender = new MailgunEmailSender(new HttpClient(handler), ProviderSettings.Mailgun);
+
+        // Act + Assert
+        await Assert.ThrowsAsync<MessageNotSentException>(() => sender.SendAsync("not-an-address", "Ordre 1001", Examples.MessageContent, Guid.NewGuid()));
+    }
 }
