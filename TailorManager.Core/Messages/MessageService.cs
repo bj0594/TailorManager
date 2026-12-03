@@ -85,6 +85,9 @@ public class MessageService
         return RecordReply(order!, CommunicationChannel.SMS, fromPhone, content, providerMessageId, receivedAt);
     }
 
+    public Order? RecordIncomingEmail(Guid repliedToMessageId, string fromAddress, string content, string providerMessageId, DateTimeOffset receivedAt) =>
+        throw new NotImplementedException();
+
     // The order with the latest SMS we sent to the number, or null when none was sent to it.
     private static Order? LatestSmsTo(List<Order> orders, string phone) => orders
         .SelectMany(o => o.Communications

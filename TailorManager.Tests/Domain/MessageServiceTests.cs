@@ -171,4 +171,23 @@ public class MessageServiceTests
         Assert.Single(_app.NotificationRepository.GetForEmployee(per.Id));
         Assert.Empty(_app.NotificationRepository.GetForEmployee(_app.Employee.Id));
     }
+
+    [Fact]
+    public void RecordIncomingEmail_ReplyToAMessage_RecordsItInThatOrderWithANotification()
+    {
+        // Arrange: an email from the order. Its id is in the reply address.
+        var order = _app.AddOrderInProgress();
+        var sent = _app.Orders.SendMessage(order.Id, CommunicationChannel.Email, Examples.MessageContent, _app.Employee);
+        var messageId = Assert.Single(sent.Communications).Id;
+
+        // Act
+        var result = _service.RecordIncomingEmail(messageId, Examples.CustomerEmail, Examples.ReplyContent, Examples.EmailProviderId, _app.Clock.Now);
+
+        // Assert
+        Assert.Equal(order.Id, result!.Id);
+        var reply = _app.Orders.GetOrder(order.Id).Communications.Single(c => c.Direction == CommunicationDirection.Incoming);
+        Assert.Equal(CommunicationChannel.Email, reply.Channel);
+        Assert.Equal(Examples.ReplyContent, reply.Content);
+        Assert.Equal(NotificationType.CustomerReplied, Assert.Single(_app.NotificationRepository.GetForEmployee(_app.Employee.Id)).Type);
+    }
 }

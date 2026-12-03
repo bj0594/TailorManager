@@ -68,6 +68,8 @@ public class EfOrderRepository : IOrderRepository
 
     public Order? FindByProviderMessageId(string providerMessageId) => throw new NotImplementedException();
 
+    public Order? FindByMessageId(Guid messageId) => throw new NotImplementedException();
+
     // An order read through this repository is tracked, and SaveChanges finds what changed, also new lines in the lists.
     // An order from somewhere else (Detached) is attached first.
     public void Update(Order order)

@@ -29,5 +29,6 @@ public class BrokenOrderRepository : IOrderRepository
     public bool HasPayment(string transactionReference) => throw new BrokenStorageException();
     public List<Order> GetWithQueuedMessages() => throw new BrokenStorageException();
     public Order? FindByProviderMessageId(string providerMessageId) => throw new BrokenStorageException();
+    public Order? FindByMessageId(Guid messageId) => throw new BrokenStorageException();
     public void Update(Order order) => throw new BrokenStorageException();
 }

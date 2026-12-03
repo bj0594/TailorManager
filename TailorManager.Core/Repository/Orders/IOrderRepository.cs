@@ -25,5 +25,8 @@ public interface IOrderRepository
     // The order with a message that has the provider's id (Twilio's sid or Mailgun's message id), or null.
     Order? FindByProviderMessageId(string providerMessageId);
 
+    // The order with the message (CommunicationEntry.Id), or null. An email reply finds its order by it.
+    Order? FindByMessageId(Guid messageId);
+
     void Update(Order order);
 }
