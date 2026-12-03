@@ -548,6 +548,26 @@ public abstract class OrderRepositoryContractTests
         Assert.Equal(CommunicationOutcome.Queued, stored.Outcome);
         Assert.Equal(Examples.CustomerPhone, stored.Address);
     }
+
+    [Fact]
+    public void GetWithQueuedMessages_OneQueuedOneSent_ReturnsOnlyTheQueued()
+    {
+        // Arrange. Other tests in the class can have queued messages in the same database, so the test looks for its own ids.
+        var repository = CreateRepository();
+        var queued = TestData.NewOrder();
+        queued.Communications.Add(TestData.NewCommunication(CommunicationChannel.SMS, CommunicationDirection.Outgoing, CommunicationOutcome.Queued));
+        var sent = TestData.NewOrder();
+        sent.Communications.Add(TestData.NewCommunication(CommunicationChannel.SMS, CommunicationDirection.Outgoing, CommunicationOutcome.Sent));
+        repository.Add(queued);
+        repository.Add(sent);
+
+        // Act
+        var found = Reopen(repository).GetWithQueuedMessages().Select(o => o.Id).ToList();
+
+        // Assert
+        Assert.Contains(queued.Id, found);
+        Assert.DoesNotContain(sent.Id, found);
+    }
 }
 
 // The contract tests against FakeOrderRepository, the list in memory the other tests use.
