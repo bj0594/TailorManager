@@ -217,4 +217,20 @@ public partial class OrdersApiTests
         var request = Assert.Single((await response.ReadOrderAsync()).CustomerDecisionRequests);
         Assert.Equal(ProductCatalog.SewOnSilverButtons.Price, request.ProposedPriceAdjustment);
     }
+
+    [Fact]
+    public async Task PostOrdersDecisionRequests_ProductAndPrice_ReturnsBadRequest()
+    {
+        // Arrange
+        var frontDesk = await _factory.LogInAsFrontDeskAsync();
+        var workshop = await _factory.LogInAsWorkshopAsync();
+        var order = await frontDesk.CreateOrderInProgressAsync(workshop);
+
+        // Act
+        var response = await workshop.PostAsJsonAsync($"/orders/{order.Id}/decision-requests",
+            new { proposedWorkChange = Examples.ProposedWorkChange, proposedPriceAdjustment = Examples.ProposedPriceAdjustment, productId = ProductCatalog.SewOnSilverButtons.Id });
+
+        // Assert
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
 }
