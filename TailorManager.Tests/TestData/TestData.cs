@@ -41,6 +41,18 @@ public static class TestData
         InitialAgreedPrice = agreedPrice
     };
 
+    // A notification to the employee about a new order id, created at the time, and read when readAt is given.
+    public static Notification NewNotification(Guid employeeId, DateTimeOffset createdAt, DateTimeOffset? readAt = null) => new()
+    {
+        Id = Guid.NewGuid(),
+        EmployeeId = employeeId,
+        OrderId = Guid.NewGuid(),
+        OrderNumber = Examples.FirstOrderNumber,
+        Type = NotificationType.CustomerReplied,
+        CreatedAt = createdAt,
+        ReadAt = readAt
+    };
+
     // One manual line with the agreed price, for the orders that only need a price (milestone 1 had agreedPrice instead of lines).
     public static NewOrderLine[] ManualLine(decimal price = Examples.AgreedPrice, string description = Examples.WorkDescription) =>
         [new NewOrderLine(null, description, 1, price)];
