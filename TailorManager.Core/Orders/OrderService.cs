@@ -175,6 +175,12 @@ public partial class OrderService
         var order = GetOrder(id);
         RequireStatus(order, "The order is not Submitted.", OrderStatus.Submitted);
         MoveTo(order, OrderStatus.InProgress, employee);
+        // An order nobody has goes to the one who starts it (§2). The StatusChanged line already shows who it is.
+        if (order.AssignedEmployeeId is null)
+        {
+            order.AssignedEmployeeId = employee.Id;
+            order.AssignedEmployeeName = employee.DisplayName;
+        }
         return Save(order);
     }
 
