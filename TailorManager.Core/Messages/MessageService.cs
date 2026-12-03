@@ -114,9 +114,17 @@ public class MessageService
         order.Communications.Add(reply);
         AddHistory(order, ActivityType.CommunicationRecorded, reply.Id);
         _orders.Update(order);
+        // The employee who has the order is told, or every Workshop employee when nobody has it (§4).
         if (order.AssignedEmployeeId is { } employeeId)
         {
             Notify(employeeId, order);
+        }
+        else
+        {
+            foreach (var employee in _users.GetByRole(Roles.Workshop))
+            {
+                Notify(employee.Id, order);
+            }
         }
         return order;
     }
