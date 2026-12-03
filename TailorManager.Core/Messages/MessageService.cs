@@ -114,8 +114,24 @@ public class MessageService
         order.Communications.Add(reply);
         AddHistory(order, ActivityType.CommunicationRecorded, reply.Id);
         _orders.Update(order);
+        if (order.AssignedEmployeeId is { } employeeId)
+        {
+            Notify(employeeId, order);
+        }
         return order;
     }
+
+    // A CustomerReplied notification to the employee (§4).
+    private void Notify(Guid employeeId, Order order) =>
+        _notifications.Add(new Notification
+        {
+            Id = Guid.NewGuid(),
+            EmployeeId = employeeId,
+            OrderId = order.Id,
+            OrderNumber = order.OrderNumber,
+            Type = NotificationType.CustomerReplied,
+            CreatedAt = _clock.GetUtcNow()
+        });
 
     // A line in the history that no employee did: the provider told us, so there is no actor.
     private void AddHistory(Order order, ActivityType type, Guid relatedEntityId) =>
