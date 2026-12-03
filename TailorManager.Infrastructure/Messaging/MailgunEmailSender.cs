@@ -1,6 +1,3 @@
-using System.Net.Http.Headers;
-using System.Text;
-using System.Text.Json;
 using TailorManager.Core;
 
 namespace TailorManager.Infrastructure;
@@ -21,34 +18,15 @@ public class MailgunEmailSender : IEmailSender
 
     public async Task<string> SendAsync(string to, string subject, string text, Guid messageId)
     {
-        using var request = new HttpRequestMessage(HttpMethod.Post, $"{_settings.BaseUrl}/v3/{_settings.Domain}/messages")
-        {
-            Content = new FormUrlEncodedContent(new Dictionary<string, string>
+        var answer = await _http.PostFormAsync("Mailgun", $"{_settings.BaseUrl}/v3/{_settings.Domain}/messages",
+            "api", _settings.ApiKey, new Dictionary<string, string>
             {
                 ["from"] = _settings.FromAddress,
                 ["to"] = to,
                 ["subject"] = subject,
                 ["text"] = text,
                 ["h:Reply-To"] = $"reply+{messageId}@{_settings.ReplyDomain}"
-            })
-        };
-        var credentials = Convert.ToBase64String(Encoding.UTF8.GetBytes($"api:{_settings.ApiKey}"));
-        request.Headers.Authorization = new AuthenticationHeaderValue("Basic", credentials);
-
-        try
-        {
-            using var response = await _http.SendAsync(request);
-            var body = await response.Content.ReadAsStringAsync();
-            if (!response.IsSuccessStatusCode)
-            {
-                throw new MessageNotSentException($"Mailgun answered {(int)response.StatusCode}: {body}");
-            }
-            return JsonDocument.Parse(body).RootElement.GetProperty("id").GetString()!.Trim('<', '>');
-        }
-        catch (HttpRequestException e)
-        {
-            // Mailgun did not answer at all.
-            throw new MessageNotSentException("Mailgun did not answer.", e);
-        }
+            });
+        return answer.GetProperty("id").GetString()!.Trim('<', '>');
     }
 }

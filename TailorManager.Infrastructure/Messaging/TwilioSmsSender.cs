@@ -1,6 +1,3 @@
-using System.Net.Http.Headers;
-using System.Text;
-using System.Text.Json;
 using TailorManager.Core;
 
 namespace TailorManager.Infrastructure;
@@ -20,33 +17,14 @@ public class TwilioSmsSender : ISmsSender
 
     public async Task<string> SendAsync(string to, string text)
     {
-        using var request = new HttpRequestMessage(HttpMethod.Post, $"https://api.twilio.com/2010-04-01/Accounts/{_settings.AccountSid}/Messages.json")
-        {
-            Content = new FormUrlEncodedContent(new Dictionary<string, string>
+        var answer = await _http.PostFormAsync("Twilio", $"https://api.twilio.com/2010-04-01/Accounts/{_settings.AccountSid}/Messages.json",
+            _settings.AccountSid, _settings.AuthToken, new Dictionary<string, string>
             {
                 ["To"] = ToE164(to),
                 ["From"] = _settings.FromNumber,
                 ["Body"] = text
-            })
-        };
-        var credentials = Convert.ToBase64String(Encoding.UTF8.GetBytes($"{_settings.AccountSid}:{_settings.AuthToken}"));
-        request.Headers.Authorization = new AuthenticationHeaderValue("Basic", credentials);
-
-        try
-        {
-            using var response = await _http.SendAsync(request);
-            var body = await response.Content.ReadAsStringAsync();
-            if (!response.IsSuccessStatusCode)
-            {
-                throw new MessageNotSentException($"Twilio answered {(int)response.StatusCode}: {body}");
-            }
-            return JsonDocument.Parse(body).RootElement.GetProperty("sid").GetString()!;
-        }
-        catch (HttpRequestException e)
-        {
-            // Twilio did not answer at all.
-            throw new MessageNotSentException("Twilio did not answer.", e);
-        }
+            });
+        return answer.GetProperty("sid").GetString()!;
     }
 
     // Twilio wants the number with the country code (E.164). A Norwegian number has 8 digits, so +47 is added.
