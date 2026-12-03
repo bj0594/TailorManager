@@ -21,5 +21,11 @@ public class NotificationService
             .ThenByDescending(n => n.CreatedAt)
             .ToList();
 
-    public Notification MarkRead(Guid id, User employee) => throw new NotImplementedException();
+    public Notification MarkRead(Guid id, User employee)
+    {
+        var notification = _repository.GetById(id)!;
+        notification.ReadAt = _clock.GetUtcNow();
+        _repository.Update(notification);
+        return notification;
+    }
 }
