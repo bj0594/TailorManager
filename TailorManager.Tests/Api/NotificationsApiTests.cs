@@ -45,4 +45,19 @@ public class NotificationsApiTests : ApiTestBase
         // Assert
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
+
+    [Fact]
+    public async Task PatchNotificationsRead_MyNotification_ReturnsItRead()
+    {
+        // Arrange
+        var workshop = await _factory.LogInAsWorkshopAsync();
+        var mine = AddNotification("ola");
+
+        // Act
+        var response = await workshop.PatchAsync($"/notifications/{mine.Id}/read", null);
+
+        // Assert
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.NotNull((await response.Content.ReadFromJsonAsync<NotificationResponse>())!.ReadAt);
+    }
 }
