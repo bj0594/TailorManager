@@ -73,15 +73,27 @@ public class MessageService
         _orders.Update(order);
     }
 
-    // An SMS from the customer (§4): matched by the phone number to the customer's only order that is not Delivered.
+    // An SMS from the customer (§4): matched by the phone number to the customer's only order that is not Delivered,
+    // or else to the order with the latest SMS to that number.
     public Order? RecordIncomingSms(string fromPhone, string content, string providerMessageId, DateTimeOffset receivedAt)
     {
         var orders = _customers.FindByPhone(fromPhone)
             .SelectMany(customer => _orders.GetAll(new OrderFilter(CustomerId: customer.Id)))
             .ToList();
-        var order = orders.Single(o => o.Status != OrderStatus.Delivered);
-        return RecordReply(order, CommunicationChannel.SMS, fromPhone, content, providerMessageId, receivedAt);
+        var notDelivered = orders.Where(o => o.Status != OrderStatus.Delivered).ToList();
+        var order = notDelivered.Count == 1 ? notDelivered[0] : LatestSmsTo(orders, fromPhone);
+        return RecordReply(order!, CommunicationChannel.SMS, fromPhone, content, providerMessageId, receivedAt);
     }
+
+    // The order with the latest SMS we sent to the number, or null when none was sent to it.
+    private static Order? LatestSmsTo(List<Order> orders, string phone) => orders
+        .SelectMany(o => o.Communications
+            .Where(c => c.Channel == CommunicationChannel.SMS && c.Direction == CommunicationDirection.Outgoing
+                     && PhoneNumber.Digits(c.Address ?? "") == PhoneNumber.Digits(phone))
+            .Select(c => (Order: o, c.OccurredAt)))
+        .OrderByDescending(sent => sent.OccurredAt)
+        .Select(sent => sent.Order)
+        .FirstOrDefault();
 
     // The customer's reply as an incoming message in the order, with a line in the history.
     // An employee records the decision from it: the reply never approves a change by itself (§4).
