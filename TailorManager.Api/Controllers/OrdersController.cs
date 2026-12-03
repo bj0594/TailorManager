@@ -75,7 +75,7 @@ public class OrdersController : ControllerBase
     [Authorize(Roles = Roles.Workshop)]
     [HttpPost("{orderId}/decision-requests")]
     public IActionResult RequestCustomerDecision(Guid orderId, RequestCustomerDecisionRequest request) =>
-        Ok(_service.RequestCustomerDecision(orderId, request.ProposedWorkChange, request.ProposedPriceAdjustment, CurrentEmployee()));
+        Ok(_service.RequestCustomerDecision(orderId, request.ProposedWorkChange, request.ProposedPriceAdjustment, request.ProductId, CurrentEmployee()));
 
     [Authorize(Roles = Roles.Workshop)]
     [HttpPost("{orderId}/decision-requests/{requestId}/decision")]
