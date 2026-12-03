@@ -22,8 +22,12 @@ public static class MessageTexts
         return $"Hei {customer.Name}! Du har prøving for ordre {order.OrderNumber} {date} kl. {time}.";
     }
 
+    // ReadyForPickup: what is left to pay.
+    public static string ReadyForPickup(Customer customer, Order order) =>
+        $"Hei {customer.Name}! Ordre {order.OrderNumber} er klar til henting. Å betale: {Kroner(order.OutstandingBalance)} kr.";
+
     // The times are stored in UTC (§4), and the customer reads them in Norwegian time, with summer time.
-    // Europe/Oslo works on Windows, macOS and Linux (.NET 6 and later). The container needs tzdata (it is in the Debian images).
+    // Europe/Oslo works on Windows, macOS and Linux (.NET 6 and later). The container needs tzdata (the .NET images have it).
     private static readonly TimeZoneInfo Norway = TimeZoneInfo.FindSystemTimeZoneById("Europe/Oslo");
 
     // An amount like 150 or 150,50, the same on every machine (no culture settings).

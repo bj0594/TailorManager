@@ -217,7 +217,8 @@ public partial class OrderService
         return Save(order);
     }
 
-    // The customer is told the order is ready: a notification request in the history (§4). Nothing is sent from Core.
+    // The customer is told the order is ready: a notification request in the history, and an SMS and an email
+    // with what is left to pay (§4). MessageService sends them.
     public Order MarkReadyForPickup(Guid id, User employee)
     {
         var order = GetOrder(id);
@@ -225,6 +226,7 @@ public partial class OrderService
         MoveTo(order, OrderStatus.ReadyForPickup, employee);
         order.ReadyForPickupAt = _clock.GetUtcNow();
         AddHistory(order, employee, ActivityType.NotificationRequested);
+        QueueToCustomer(order, customer => MessageTexts.ReadyForPickup(customer, order), employee);
         return Save(order);
     }
 
