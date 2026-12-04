@@ -37,6 +37,11 @@ else if (_searched && _results.Count == 0)
     }
 </ul>
 
+@if (_listsError is not null)
+{
+    <p class="error lists-error">@_listsError</p>
+}
+
 <section class="todays-fittings">
     <h2>Today's fittings</h2>
     <ul>
@@ -81,13 +86,23 @@ else if (_searched && _results.Count == 0)
     // Ready for pickup for more than 14 days (§6): the customer may need a reminder (GET /orders?status=ReadyForPickup&readyBefore=).
     private List<OrderDto> _readyLong = [];
 
+    // An API that does not answer gives HttpRequestException: the page says so, and the search still works.
+    private string? _listsError;
+
     protected override async Task OnInitializedAsync()
     {
-        var today = new DateTimeOffset(DateTime.Today);
-        _fittings = await Orders.ListFittingsAsync(today, today.AddDays(1));
-        _newest = await Orders.ListOrdersAsync("Submitted", sort: "newest");
-        _ready = await Orders.ListOrdersAsync("ReadyForPickup");
-        _readyLong = await Orders.ListOrdersAsync("ReadyForPickup", readyBefore: DateTimeOffset.Now.AddDays(-14));
+        try
+        {
+            var today = new DateTimeOffset(DateTime.Today);
+            _fittings = await Orders.ListFittingsAsync(today, today.AddDays(1));
+            _newest = await Orders.ListOrdersAsync("Submitted", sort: "newest");
+            _ready = await Orders.ListOrdersAsync("ReadyForPickup");
+            _readyLong = await Orders.ListOrdersAsync("ReadyForPickup", readyBefore: DateTimeOffset.Now.AddDays(-14));
+        }
+        catch (HttpRequestException)
+        {
+            _listsError = "Could not load orders";
+        }
     }
 
     // The customers to show. The search fills it, and a new customer is added to it.
