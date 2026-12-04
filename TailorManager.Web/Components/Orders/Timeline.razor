@@ -1,0 +1,42 @@
+@* Everything that has happened to the order, newest first, with a line for each date and an icon for each kind of entry
+   (§4, Web pages). It scrolls, while the column to the right stays. *@
+<section class="timeline">
+    <h2>Timeline</h2>
+    @foreach (var day in Entries().GroupBy(e => e.OccurredAt.ToLocalTime().Date))
+    {
+        <h3 class="date">@day.Key.ToString("dd.MM.yyyy")</h3>
+        <ul>
+            @foreach (var entry in day)
+            {
+                <li class="entry @entry.Type">
+                    <span class="icon">@Icon(entry.Type)</span>
+                    <span class="what">@entry.Type</span>
+                    <span class="who">@entry.ActorDisplayName</span>
+                    <span class="time">@entry.OccurredAt.ToLocalTime().ToString("HH:mm")</span>
+                </li>
+            }
+        </ul>
+    }
+</section>
+
+@code {
+    [Parameter, EditorRequired] public OrderDto Order { get; set; } = null!;
+
+    private IEnumerable<OrderHistoryDto> Entries() => (Order.History ?? []).OrderByDescending(h => h.OccurredAt);
+
+    private static string Icon(string type) => type switch
+    {
+        "OrderCreated" => "🧾",
+        "StatusChanged" => "🔁",
+        "WorkNoteAdded" => "📝",
+        "CommunicationRecorded" => "💬",
+        "CommunicationFailed" => "⚠️",
+        "CustomerDecisionRequested" => "❓",
+        "CustomerDecisionRecorded" => "✔️",
+        "FittingScheduled" or "FittingCompleted" => "📏",
+        "PaymentRegistered" => "💳",
+        "OrderAssigned" => "🙋",
+        "LineAdded" => "➕",
+        _ => "•"
+    };
+}
