@@ -11,7 +11,7 @@
     @if (Tokens.Role == Roles.FrontDesk)
     {
         <a class="menu-item" href="front-desk"><span class="icon">🏠</span><span class="name">Home</span></a>
-        <button class="menu-item new-order"><span class="icon">🧵</span><span class="name">New order</span></button>
+        <button class="menu-item new-order" @onclick="() => _window = Window.NewOrder"><span class="icon">🧵</span><span class="name">New order</span></button>
         <button class="menu-item new-customer" @onclick="() => _window = Window.NewCustomer"><span class="icon">👤</span><span class="name">New customer</span></button>
     }
     else if (Tokens.Role == Roles.Workshop)
@@ -34,6 +34,10 @@
 {
     <NewCustomerWindow OnClose="CloseWindow" />
 }
+else if (_window == Window.NewOrder)
+{
+    <NewOrderWindow OnClose="CloseWindow" />
+}
 
 <div id="blazor-error-ui" data-nosnippet>
     An unhandled error has occurred.
@@ -46,7 +50,7 @@
     private static readonly string[] OpenPages = ["", "login", "register"];
 
     // The window the FrontDesk menu opened over the page, if any.
-    private enum Window { None, NewCustomer }
+    private enum Window { None, NewCustomer, NewOrder }
     private Window _window = Window.None;
 
     private void CloseWindow() => _window = Window.None;
