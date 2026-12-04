@@ -22,6 +22,20 @@ public static class TestDtos
     // A fitting two days from now that is not completed, for an order that is WaitingForFitting.
     public static FittingDto NewFitting() => new(Guid.NewGuid(), DateTimeOffset.Now.AddDays(2), null, null);
 
+    // The request or the fitting on the order, with its line in the history, like the API.
+    // The timeline shows them by that line, with Approve and Reject, or Complete (milestone 2).
+    public static OrderDto WithRequest(this OrderDto order, CustomerDecisionRequestDto request) => order with
+    {
+        CustomerDecisionRequests = [.. order.CustomerDecisionRequests ?? [], request],
+        History = [.. order.History ?? [], new OrderHistoryDto("CustomerDecisionRequested", DateTimeOffset.Now, "Ola N.", null, request.Id)]
+    };
+
+    public static OrderDto WithFitting(this OrderDto order, FittingDto fitting) => order with
+    {
+        Fittings = [.. order.Fittings ?? [], fitting],
+        History = [.. order.History ?? [], new OrderHistoryDto("FittingScheduled", DateTimeOffset.Now, "Ola N.", null, fitting.Id)]
+    };
+
     // The products in §4 the tests use: one for Repair and Reclamation, and one only for NewGarment.
     public static ProductDto ShortenTrousers() => new(Guid.NewGuid(), "Shorten trousers", "Service", 450m, ["Repair", "Reclamation"]);
     public static ProductDto BunadApron() => new(Guid.NewGuid(), "Bunad apron", "Product", 1800m, ["NewGarment"]);

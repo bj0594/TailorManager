@@ -34,4 +34,22 @@ public partial class OrderDetailsPageTests
         Assert.Contains(Examples.ReplyContent, message);
         Assert.Contains("Received", message);
     }
+
+    [Fact]
+    public void OrderDetailsPage_Timeline_PendingRequestAndOpenFittingHaveTheirButtons()
+    {
+        // Arrange
+        _tokens.Role = Roles.Workshop;
+        var order = TestDtos.NewOrder() with { Status = "WaitingForCustomer" };
+        order = order.WithRequest(TestDtos.NewDecisionRequest()).WithFitting(TestDtos.NewFitting());
+
+        // Act
+        var page = RenderOrder(order);
+
+        // Assert
+        var request = page.Find(".timeline li.CustomerDecisionRequested");
+        Assert.NotNull(request.QuerySelector("button.approve"));
+        Assert.NotNull(request.QuerySelector("button.reject"));
+        Assert.NotNull(page.Find(".timeline li.FittingScheduled").QuerySelector("button.completefitting"));
+    }
 }
