@@ -12,7 +12,7 @@
     {
         <a class="menu-item" href="front-desk"><span class="icon">🏠</span><span class="name">Home</span></a>
         <button class="menu-item new-order"><span class="icon">🧵</span><span class="name">New order</span></button>
-        <button class="menu-item new-customer"><span class="icon">👤</span><span class="name">New customer</span></button>
+        <button class="menu-item new-customer" @onclick="() => _window = Window.NewCustomer"><span class="icon">👤</span><span class="name">New customer</span></button>
     }
     else if (Tokens.Role == Roles.Workshop)
     {
@@ -30,6 +30,11 @@
 
 <main>@Body</main>
 
+@if (_window == Window.NewCustomer)
+{
+    <NewCustomerWindow OnClose="CloseWindow" />
+}
+
 <div id="blazor-error-ui" data-nosnippet>
     An unhandled error has occurred.
     <a href="." class="reload">Reload</a>
@@ -39,6 +44,12 @@
 @code {
     // The pages anyone can open: the start page, login and register. Every other page needs a login (§5, Pages require login).
     private static readonly string[] OpenPages = ["", "login", "register"];
+
+    // The window the FrontDesk menu opened over the page, if any.
+    private enum Window { None, NewCustomer }
+    private Window _window = Window.None;
+
+    private void CloseWindow() => _window = Window.None;
 
     // The Workshop menu's statuses and the number of orders in each (GET /orders/summary).
     private List<StatusCountDto> _queues = [];

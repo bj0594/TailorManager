@@ -1,0 +1,27 @@
+@* A window over the page with the customer form (§4, Web pages): opened from the menu.
+   The X closes it without adding anything. The same form is step 2 in NewOrderWindow. *@
+<div class="window-backdrop">
+    <div class="window new-customer-window">
+        <header>
+            <h2>New customer</h2>
+            <button class="close" @onclick="OnClose" title="Close">✕</button>
+        </header>
+
+        @if (_error is not null)
+        {
+            <p class="error">@_error</p>
+        }
+
+        <NewCustomerForm OnAdded="Added" OnError="ShowError" />
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public EventCallback OnClose { get; set; }
+
+    private string? _error;
+
+    private void ShowError(string message) => _error = message;
+
+    private Task Added(CustomerDto customer) => OnClose.InvokeAsync();
+}
