@@ -1,4 +1,35 @@
 @page "/workshop"
+@inject IOrdersClient Orders
 
-@* Workshop's start page (§4, Web pages, milestone 2). *@
+@* Workshop's start page (§4, Web pages, milestone 2): the newest orders, my orders, my notifications,
+   the most urgent orders (by due date), and the queues. *@
 <h1>Workshop</h1>
+
+<section class="newest">
+    <h2>Newest orders</h2>
+    <OrderList Orders="_newest" />
+</section>
+
+<section class="mine">
+    <h2>My orders</h2>
+    <OrderList Orders="_mine" />
+</section>
+
+<section class="urgent">
+    <h2>Most urgent</h2>
+    <OrderList Orders="_urgent" />
+</section>
+
+@code {
+    // GET /orders?sort=newest, GET /orders?assignedTo=me and GET /orders?sort=dueDate.
+    private List<OrderDto> _newest = [];
+    private List<OrderDto> _mine = [];
+    private List<OrderDto> _urgent = [];
+
+    protected override async Task OnInitializedAsync()
+    {
+        _newest = await Orders.ListOrdersAsync(sort: "newest");
+        _mine = await Orders.ListOrdersAsync(assignedToMe: true);
+        _urgent = await Orders.ListOrdersAsync(sort: "dueDate");
+    }
+}
