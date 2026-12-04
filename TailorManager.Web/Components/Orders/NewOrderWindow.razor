@@ -1,6 +1,7 @@
 @inject ICustomersClient Customers
 @inject IProductsClient Products
 @inject IOrdersClient Orders
+@inject NavigationManager Navigation
 
 @* A new order, one step at a time, in a window over the page (§3, Create an order).
    Next is only possible when the step is filled in, Previous goes back, and the X closes the window without creating anything. *@
@@ -155,6 +156,10 @@
             {
                 <button class="next" disabled="@(!CanGoOn())" @onclick="Next">Next</button>
             }
+            else
+            {
+                <button class="create" @onclick="Create">Create</button>
+            }
         </footer>
     </div>
 </div>
@@ -250,6 +255,24 @@
         {
             _earlierOrders = await Orders.ListOrdersAsync(customerId: _customer!.Id);
         }
+    }
+
+    // The order, then the signed form and the inspection fee (POST /orders, /approvals and /inspection-fee-agreements),
+    // and then the order's page.
+    private async Task Create()
+    {
+        var lines = _lines.Select(l => l.ProductId is null
+            ? new NewOrderLineInput(null, l.Description, l.Quantity, l.UnitPrice)
+            : new NewOrderLineInput(l.ProductId, null, l.Quantity, null)).ToList();
+        Guid? relatedOrderId = _relatedOrderId == "" ? null : Guid.Parse(_relatedOrderId);
+        var order = await Orders.CreateOrderAsync(_customer!.Id, _type, _workDescription, lines, relatedOrderId, _dueDate);
+        await Orders.RecordInitialApprovalAsync(order.Id, "SignedForm", _signedForm);
+        if (_inspectionFee is > 0)
+        {
+            await Orders.RecordInspectionFeeAgreementAsync(order.Id, _inspectionFee.Value, _inspectionFeeReference);
+        }
+        Navigation.NavigateTo($"orders/{order.Id}");
+        await OnClose.InvokeAsync();
     }
 
     private async Task FindCustomers() =>
