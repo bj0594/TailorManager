@@ -4,7 +4,7 @@ using TailorManager.Web.Api;
 
 namespace TailorManager.Web.Tests;
 
-// FittingForm and FittingList on the order page. RenderOrder is in OrderDetailsPageTests.cs.
+// FittingForm, and the fittings in the timeline (milestone 2), on the order page. RenderOrder is in OrderDetailsPageTests.cs.
 public partial class OrderDetailsPageTests
 {
     [Fact]
@@ -25,7 +25,7 @@ public partial class OrderDetailsPageTests
         {
             Assert.Contains((order.Id, scheduledAt), _orders.ScheduledFittings);
             Assert.Contains("WaitingForFitting", page.Find(".status").TextContent);
-            Assert.Single(page.FindAll("ul.fittings li"));
+            Assert.Single(page.FindAll(".timeline li.FittingScheduled"));
         });
     }
 
@@ -35,18 +35,18 @@ public partial class OrderDetailsPageTests
         // Arrange
         _tokens.Role = Roles.Workshop;
         var fitting = TestDtos.NewFitting();
-        var order = TestDtos.NewOrder() with { Status = "WaitingForFitting", Fittings = [fitting] };
+        var order = (TestDtos.NewOrder() with { Status = "WaitingForFitting" }).WithFitting(fitting);
         var page = RenderOrder(order);
 
         // Act
-        page.Find("ul.fittings input.outcome").Change(Examples.FittingOutcome);
-        page.Find("ul.fittings button.completefitting").Click();
+        page.Find(".timeline input.outcome").Change(Examples.FittingOutcome);
+        page.Find(".timeline button.completefitting").Click();
 
         // Assert
         page.WaitForAssertion(() =>
         {
             Assert.Contains((order.Id, fitting.Id, Examples.FittingOutcome), _orders.CompletedFittings);
-            Assert.Contains(Examples.FittingOutcome, page.Find("ul.fittings").TextContent);
+            Assert.Contains(Examples.FittingOutcome, page.Find(".timeline li.FittingScheduled").TextContent);
         });
     }
 

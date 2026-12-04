@@ -3,7 +3,7 @@ using TailorManager.Web.Api;
 
 namespace TailorManager.Web.Tests;
 
-// DecisionRequestForm and DecisionRequestList on the order page. RenderOrder is in OrderDetailsPageTests.cs.
+// DecisionRequestForm, and the requests in the timeline (milestone 2), on the order page. RenderOrder is in OrderDetailsPageTests.cs.
 public partial class OrderDetailsPageTests
 {
     [Fact]
@@ -33,7 +33,7 @@ public partial class OrderDetailsPageTests
         // Arrange
         _tokens.Role = Roles.Workshop;
         var request = TestDtos.NewDecisionRequest();
-        var order = TestDtos.NewOrder() with { Status = "WaitingForCustomer", CustomerDecisionRequests = [request] };
+        var order = (TestDtos.NewOrder() with { Status = "WaitingForCustomer" }).WithRequest(request);
         var page = RenderOrder(order);
 
         // Act
@@ -53,7 +53,7 @@ public partial class OrderDetailsPageTests
         // Arrange
         _tokens.Role = Roles.Workshop;
         var request = TestDtos.NewDecisionRequest();
-        var order = TestDtos.NewOrder() with { Status = "WaitingForCustomer", CustomerDecisionRequests = [request] };
+        var order = (TestDtos.NewOrder() with { Status = "WaitingForCustomer" }).WithRequest(request);
         var page = RenderOrder(order);
 
         // Act
@@ -64,7 +64,7 @@ public partial class OrderDetailsPageTests
         {
             Assert.Contains(_orders.Decisions, d => d.Id == order.Id && d.RequestId == request.Id && !d.Approved);
             Assert.Contains(Examples.AgreedPrice.ToString(), page.Find(".current-price").TextContent);
-            Assert.Contains("Rejected", page.Find(".decisionrequests").TextContent);
+            Assert.Contains("Rejected", page.Find(".timeline li.CustomerDecisionRequested").TextContent);
         });
     }
 
@@ -75,7 +75,7 @@ public partial class OrderDetailsPageTests
         _tokens.Role = Roles.Workshop;
         var request = TestDtos.NewDecisionRequest();
         var answer = new CommunicationDto(Guid.NewGuid(), "Email", "Incoming", "Customer", Examples.CommunicationContent, "Received", DateTimeOffset.Now);
-        var order = TestDtos.NewOrder() with { Status = "WaitingForCustomer", CustomerDecisionRequests = [request], Communications = [answer] };
+        var order = (TestDtos.NewOrder() with { Status = "WaitingForCustomer", Communications = [answer] }).WithRequest(request);
         var page = RenderOrder(order);
 
         // Act
@@ -90,7 +90,7 @@ public partial class OrderDetailsPageTests
     {
         // Arrange
         _tokens.Role = Roles.Workshop;
-        var order = TestDtos.NewOrder() with { Status = "WaitingForCustomer", CustomerDecisionRequests = [TestDtos.NewDecisionRequest()] };
+        var order = (TestDtos.NewOrder() with { Status = "WaitingForCustomer" }).WithRequest(TestDtos.NewDecisionRequest());
         _orders.Fail = new HttpRequestException("Record the customer's written response first.");
         var page = RenderOrder(order);
 

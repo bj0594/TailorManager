@@ -102,7 +102,7 @@ public class FakeOrdersClient : IOrdersClient
 
     public Task ScheduleFittingAsync(Guid id, DateTimeOffset scheduledAt) =>
         Record(() => ScheduledFittings.Add((id, scheduledAt)), id, "WaitingForFitting",
-            order => order with { Fittings = (order.Fittings ?? []).Append(new FittingDto(Guid.NewGuid(), scheduledAt, null, null)).ToList() });
+            order => order.WithFitting(new FittingDto(Guid.NewGuid(), scheduledAt, null, null)));
 
     // Writes the outcome on the fitting. The status stays, like the API until every fitting is completed.
     public Task CompleteFittingAsync(Guid id, Guid fittingId, string outcome) =>
