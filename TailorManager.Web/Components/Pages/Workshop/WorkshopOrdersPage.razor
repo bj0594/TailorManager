@@ -27,6 +27,9 @@ else if (_items.Count == 0)
 <OrderList Orders="_items" />
 
 @code {
+    // The status from the menu (/workshop/orders/{Status}), or null on /workshop/orders.
+    [Parameter] public string? Status { get; set; }
+
     private List<OrderDto> _items = [];
 
     // The status in the list, or "" for every order.

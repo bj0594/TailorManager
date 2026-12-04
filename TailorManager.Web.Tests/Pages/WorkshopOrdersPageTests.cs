@@ -24,6 +24,21 @@ public class WorkshopOrdersPageTests : PageTestContext
     }
 
     [Fact]
+    public void WorkshopOrdersPage_StatusFromTheMenu_ShowsThoseOrders()
+    {
+        // Arrange
+        _orders.Items.Add(TestDtos.NewOrder() with { Status = "InProgress" });
+        _orders.Items.Add(TestDtos.NewOrder(workDescription: Examples.OtherWorkDescription));
+
+        // Act: the menu item opens /workshop/orders/InProgress
+        var page = Render<WorkshopOrdersPage>(p => p.Add(x => x.Status, "InProgress"));
+
+        // Assert
+        page.WaitForAssertion(() =>
+            Assert.Contains(Examples.WorkDescription, Assert.Single(page.FindAll("li")).TextContent));
+    }
+
+    [Fact]
     public void WorkshopOrdersPage_NoOrders_ShowsNoOrdersYet()
     {
         // Act
