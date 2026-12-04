@@ -1,0 +1,29 @@
+@inject IOrdersClient Client
+@inject TokenStore Tokens
+
+@* One change the workshop asked the customer about. Workshop records the answer on a pending one.
+   Used in the timeline, on the request's line. *@
+<span class="decisionrequest">
+    @Request.ProposedWorkChange (@Request.ProposedPriceAdjustment), @Request.Status
+    @if (Request.Status == "Pending" && Tokens.Role == Roles.Workshop)
+    {
+        <button class="approve" @onclick="() => RecordCustomerDecision(true)">Approve</button>
+        <button class="reject" @onclick="() => RecordCustomerDecision(false)">Reject</button>
+    }
+</span>
+
+@code {
+    [Parameter, EditorRequired] public OrderDto Order { get; set; } = default!;
+    [Parameter, EditorRequired] public CustomerDecisionRequestDto Request { get; set; } = default!;
+
+    // The page's Run: sends the action, reads the order again, and shows the API's message when it says no.
+    [Parameter, EditorRequired] public Func<Func<Task>, Task<bool>> Run { get; set; } = default!;
+
+    // The decision points to the customer's latest message. Without one, the API says
+    // "Record the customer's written response first.", and the page shows it.
+    private Task RecordCustomerDecision(bool approved)
+    {
+        var answer = (Order.Communications ?? []).Where(c => c.Direction == "Incoming").OrderBy(c => c.OccurredAt).LastOrDefault();
+        return Run(() => Client.RecordCustomerDecisionAsync(Order.Id, Request.Id, answer?.Id ?? Guid.Empty, approved));
+    }
+}

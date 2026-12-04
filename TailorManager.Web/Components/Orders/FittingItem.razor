@@ -1,0 +1,30 @@
+@inject IOrdersClient Client
+@inject TokenStore Tokens
+
+@* One fitting with the customer. Workshop writes the outcome on one that is not completed. Used in the timeline, on the fitting's line. *@
+<span class="fitting">
+    @Fitting.ScheduledAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm") @Fitting.Outcome
+    @if (Fitting.CompletedAt is null && Tokens.Role == Roles.Workshop)
+    {
+        <input class="outcome" @bind="_outcome" placeholder="Outcome" />
+        <button class="completefitting" @onclick="CompleteFitting">Complete</button>
+    }
+</span>
+
+@code {
+    [Parameter, EditorRequired] public OrderDto Order { get; set; } = default!;
+    [Parameter, EditorRequired] public FittingDto Fitting { get; set; } = default!;
+
+    // The page's Run: sends the action, reads the order again, and shows the API's message when it says no.
+    [Parameter, EditorRequired] public Func<Func<Task>, Task<bool>> Run { get; set; } = default!;
+
+    private string _outcome = "";
+
+    private async Task CompleteFitting()
+    {
+        if (await Run(() => Client.CompleteFittingAsync(Order.Id, Fitting.Id, _outcome)))
+        {
+            _outcome = "";
+        }
+    }
+}

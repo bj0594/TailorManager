@@ -11,7 +11,15 @@
                 <li class="entry @entry.Type">
                     <span class="icon">@Icon(entry.Type)</span>
                     <span class="what">@entry.Type</span>
-                    @if (Details(entry) is { } details)
+                    @if (Order.CustomerDecisionRequests?.FirstOrDefault(r => r.Id == entry.RelatedEntityId) is { } request)
+                    {
+                        <DecisionRequestItem Order="Order" Request="request" Run="Run" />
+                    }
+                    else if (Order.Fittings?.FirstOrDefault(f => f.Id == entry.RelatedEntityId) is { } fitting)
+                    {
+                        <FittingItem Order="Order" Fitting="fitting" Run="Run" />
+                    }
+                    else if (Details(entry) is { } details)
                     {
                         <span class="details">@details</span>
                     }
@@ -25,6 +33,9 @@
 
 @code {
     [Parameter, EditorRequired] public OrderDto Order { get; set; } = null!;
+
+    // The page's Run, for Approve, Reject and Complete on the lines of a pending request and an open fitting.
+    [Parameter, EditorRequired] public Func<Func<Task>, Task<bool>> Run { get; set; } = default!;
 
     private IEnumerable<OrderHistoryDto> Entries() => (Order.History ?? []).OrderByDescending(h => h.OccurredAt);
 
