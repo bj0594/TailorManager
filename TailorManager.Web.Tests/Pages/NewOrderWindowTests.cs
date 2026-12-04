@@ -1,4 +1,6 @@
 using Bunit;
+using Microsoft.AspNetCore.Components;
+using Microsoft.Extensions.DependencyInjection;
 using TailorManager.Web.Api;
 using TailorManager.Web.Components.Orders;
 
@@ -117,6 +119,38 @@ public class NewOrderWindowTests : PageTestContext
         // Assert
         Assert.Contains("0 kr", window.Find(".summary .total").TextContent);
         Assert.Contains("Covered", window.Find(".summary .payment").TextContent);
+    }
+
+    [Fact]
+    public void NewOrderWindow_Create_SendsTheOrderTheSignedFormAndTheFeeAndOpensTheOrder()
+    {
+        // Arrange: a repair with Shorten trousers, the signed form and an inspection fee
+        _products.Items.Add(TestDtos.ShortenTrousers());
+        var window = Render<NewOrderWindow>();
+        ChooseType(window, "Repair");
+        var customer = ChooseCustomer(window);
+        AddProduct(window);
+        Describe(window);
+        Next(window);
+        window.Find("#signedForm").Change(Examples.ApprovalDocumentReference);
+        window.Find("#inspectionFee").Change(Examples.InspectionFeeAmount.ToString());
+        window.Find("#inspectionFeeReference").Change(Examples.InspectionFeeDocumentReference);
+        Next(window);
+
+        // Act
+        window.Find("button.create").Click();
+
+        // Assert: the order with the product line, then the two approvals, then the order page
+        var navigation = Services.GetRequiredService<NavigationManager>();
+        window.WaitForAssertion(() =>
+        {
+            var order = Assert.Single(_orders.Items);
+            Assert.Equal(customer.Id, order.CustomerId);
+            Assert.Equal("Repair", order.Type);
+            Assert.Contains((order.Id, "SignedForm", (string?)Examples.ApprovalDocumentReference), _orders.InitialApprovals);
+            Assert.Contains((order.Id, Examples.InspectionFeeAmount, Examples.InspectionFeeDocumentReference), _orders.InspectionFeeAgreements);
+            Assert.EndsWith($"/orders/{order.Id}", navigation.Uri);
+        });
     }
 
     // Step 1: the type, then Next.
