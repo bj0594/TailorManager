@@ -309,4 +309,18 @@ public class FrontDeskHomePageTests : PageTestContext
             Assert.Contains(Examples.OtherWorkDescription, orders[0].TextContent);
         });
     }
+
+    [Fact]
+    public void FrontDeskHomePage_Always_ShowsTheOrdersReadyForPickup()
+    {
+        // Arrange
+        _orders.Items.Add(TestDtos.NewOrder() with { Status = "ReadyForPickup", ReadyForPickupAt = DateTimeOffset.Now });
+        _orders.Items.Add(TestDtos.NewOrder(workDescription: Examples.OtherWorkDescription) with { Status = "InProgress" });
+
+        // Act
+        var page = Render<FrontDeskHomePage>();
+
+        // Assert
+        page.WaitForAssertion(() => Assert.Contains(Examples.WorkDescription, Assert.Single(page.FindAll(".ready li")).TextContent));
+    }
 }
