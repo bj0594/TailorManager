@@ -146,16 +146,18 @@ public partial class OrderDetailsPageTests : PageTestContext
     }
 
     [Fact]
-    public void OrderDetailsPage_WithHistory_ShowsItOldestFirst()
+    // Milestone 2: the timeline replaces the history list. It was oldest first, and is now newest first,
+    // with a line for each date and an icon for each kind of entry (§4, Web pages).
+    public void OrderDetailsPage_WithHistory_ShowsItNewestFirstWithDateLinesAndIcons()
     {
-        // Arrange: the API's list in the wrong order, so the test shows the page sorts it
+        // Arrange: the API's list oldest first, a day apart
         var createdAt = new DateTimeOffset(2026, 11, 2, 9, 0, 0, TimeSpan.Zero);
         var order = TestDtos.NewOrder() with
         {
             History =
             [
-                new("StatusChanged", createdAt.AddHours(1), "Ola N.", null),
-                new("OrderCreated", createdAt, Examples.EmployeeDisplayName, null)
+                new("OrderCreated", createdAt, Examples.EmployeeDisplayName, null),
+                new("StatusChanged", createdAt.AddDays(1), "Ola N.", null)
             ]
         };
 
@@ -163,11 +165,13 @@ public partial class OrderDetailsPageTests : PageTestContext
         var page = RenderOrder(order);
 
         // Assert
-        var entries = page.FindAll("ul.history li");
+        var entries = page.FindAll(".timeline li.entry");
         Assert.Equal(2, entries.Count);
-        Assert.Contains("OrderCreated", entries[0].TextContent);
-        Assert.Contains(Examples.EmployeeDisplayName, entries[0].TextContent);
-        Assert.Contains("StatusChanged", entries[1].TextContent);
+        Assert.Contains("StatusChanged", entries[0].ClassList);
+        Assert.Contains("OrderCreated", entries[1].ClassList);
+        Assert.Contains(Examples.EmployeeDisplayName, entries[1].TextContent);
+        Assert.All(entries, entry => Assert.NotNull(entry.QuerySelector(".icon")));
+        Assert.Equal(2, page.FindAll(".timeline .date").Count);
     }
 
     [Fact]
