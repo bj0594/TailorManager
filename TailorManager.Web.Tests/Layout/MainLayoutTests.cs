@@ -56,6 +56,29 @@ public class MainLayoutTests : PageTestContext
     }
 
     [Fact]
+    public void MainLayout_Workshop_ShowsOneItemPerStatusWithTheNumberOfOrders()
+    {
+        // Arrange: the queues from GET /orders/summary
+        _tokens.Token = "token";
+        _tokens.Role = Roles.Workshop;
+        _orders.Summary.Add(new StatusCountDto("Submitted", 2, 1));
+        _orders.Summary.Add(new StatusCountDto("InProgress", 4, 0));
+
+        // Act
+        var layout = Render<MainLayout>(p => p.Add(l => l.Body, "<p>page</p>"));
+
+        // Assert: Home, and one item per status that opens its list, with the payable and covered orders together
+        layout.WaitForAssertion(() =>
+        {
+            var submitted = layout.Find("nav.menu a[href='workshop/orders/Submitted']");
+            Assert.Equal("3", submitted.QuerySelector(".count")!.TextContent);
+            Assert.NotNull(submitted.QuerySelector(".icon"));
+            Assert.Equal("4", layout.Find("nav.menu a[href='workshop/orders/InProgress'] .count").TextContent);
+            Assert.NotNull(layout.Find("nav.menu a[href='workshop']"));
+        });
+    }
+
+    [Fact]
     public void MainLayout_LoggedOut_LinksNoPages()
     {
         // Act
