@@ -54,9 +54,36 @@
             <ul class="products">
                 @foreach (var product in _products)
                 {
-                    <li>@product.Name, @product.Price kr</li>
+                    <li>
+                        @product.Name, @product.Price kr
+                        <button class="add-product" @onclick="() => AddProduct(product)">Add</button>
+                    </li>
                 }
             </ul>
+
+            <div class="manual-line">
+                <input id="line-description" @bind="_lineDescription" placeholder="Something not in the list" />
+                @if (_type != "Reclamation")
+                {
+                    <input id="line-price" type="number" @bind="_linePrice" placeholder="Price" />
+                }
+                <button class="add-line" @onclick="AddManualLine">Add line</button>
+            </div>
+
+            <ul class="lines">
+                @foreach (var line in _lines)
+                {
+                    <li>
+                        @line.Quantity × @line.Description, @(_type == "Reclamation" ? 0 : line.UnitPrice) kr
+                        <button class="remove-line" @onclick="() => _lines.Remove(line)">Remove</button>
+                    </li>
+                }
+            </ul>
+        }
+
+        @if (_error is not null)
+        {
+            <p class="error">@_error</p>
         }
 
         <footer>
@@ -80,6 +107,9 @@
 
     private int _step = 1;
 
+    // The message on the step: from the window's own checks, or from the API.
+    private string? _error;
+
     // Step 1: NewGarment, Repair or Reclamation.
     private string _type = "";
 
@@ -91,13 +121,43 @@
     // Step 3: the products and services for the type (GET /products?orderType=).
     private List<ProductDto> _products = [];
 
+    // Step 3: the lines on the order, and the manual line being written.
+    // A reclamation is covered (§6): its manual lines have no price, and the API gives every line 0.
+    private record Line(Guid? ProductId, string Description, int Quantity, decimal UnitPrice);
+    private readonly List<Line> _lines = [];
+    private string _lineDescription = "";
+    private decimal? _linePrice;
+
     // True when the step is filled in.
     private bool CanGoOn() => _step switch
     {
         1 => _type != "",
         2 => _customer is not null,
+        3 => _lines.Count > 0,
         _ => false
     };
+
+    private void AddProduct(ProductDto product) => _lines.Add(new Line(product.Id, product.Name, 1, product.Price));
+
+    // A manual line needs a description, and a price that is not negative, like in Core.
+    private void AddManualLine()
+    {
+        var price = _type == "Reclamation" ? 0m : _linePrice;
+        if (string.IsNullOrWhiteSpace(_lineDescription) || price is null)
+        {
+            _error = "A manual line needs a description and a price.";
+            return;
+        }
+        if (price < 0)
+        {
+            _error = "The price cannot be negative.";
+            return;
+        }
+        _error = null;
+        _lines.Add(new Line(null, _lineDescription, 1, price.Value));
+        _lineDescription = "";
+        _linePrice = null;
+    }
 
     // The next step reads what it shows: the products for the type.
     private async Task Next()
