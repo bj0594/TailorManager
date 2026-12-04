@@ -323,4 +323,18 @@ public class FrontDeskHomePageTests : PageTestContext
         // Assert
         page.WaitForAssertion(() => Assert.Contains(Examples.WorkDescription, Assert.Single(page.FindAll(".ready li")).TextContent));
     }
+
+    [Fact]
+    public void FrontDeskHomePage_ReadyForMoreThan14Days_ShowsThemApart()
+    {
+        // Arrange: one ready for 15 days, and one since yesterday
+        _orders.Items.Add(TestDtos.NewOrder() with { Status = "ReadyForPickup", ReadyForPickupAt = DateTimeOffset.Now.AddDays(-15) });
+        _orders.Items.Add(TestDtos.NewOrder(workDescription: Examples.OtherWorkDescription) with { Status = "ReadyForPickup", ReadyForPickupAt = DateTimeOffset.Now.AddDays(-1) });
+
+        // Act
+        var page = Render<FrontDeskHomePage>();
+
+        // Assert
+        page.WaitForAssertion(() => Assert.Contains(Examples.WorkDescription, Assert.Single(page.FindAll(".ready-long li")).TextContent));
+    }
 }
