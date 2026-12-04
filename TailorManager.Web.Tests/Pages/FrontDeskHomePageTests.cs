@@ -289,4 +289,24 @@ public class FrontDeskHomePageTests : PageTestContext
             Assert.Equal($"orders/{orderId}", fitting.QuerySelector("a")!.GetAttribute("href"));
         });
     }
+
+    [Fact]
+    public void FrontDeskHomePage_Always_ShowsTheNewestSubmittedOrdersFirst()
+    {
+        // Arrange: two submitted orders a day apart, and one in progress
+        _orders.Items.Add(TestDtos.NewOrder() with { CreatedAt = DateTimeOffset.Now.AddDays(-1) });
+        _orders.Items.Add(TestDtos.NewOrder(workDescription: Examples.OtherWorkDescription));
+        _orders.Items.Add(TestDtos.NewOrder() with { Status = "InProgress" });
+
+        // Act
+        var page = Render<FrontDeskHomePage>();
+
+        // Assert
+        page.WaitForAssertion(() =>
+        {
+            var orders = page.FindAll(".newest li");
+            Assert.Equal(2, orders.Count);
+            Assert.Contains(Examples.OtherWorkDescription, orders[0].TextContent);
+        });
+    }
 }
