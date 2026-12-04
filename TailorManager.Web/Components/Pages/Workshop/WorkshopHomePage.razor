@@ -1,6 +1,7 @@
 @page "/workshop"
 @inject IOrdersClient Orders
 @inject INotificationsClient Notifications
+@inject NavigationManager Navigation
 
 @* Workshop's start page (§4, Web pages, milestone 2): the newest orders, my orders, my notifications,
    the most urgent orders (by due date), and the queues. *@
@@ -22,7 +23,7 @@
         @foreach (var notification in _notifications)
         {
             <li class="@(notification.ReadAt is null ? "unread" : "read")">
-                Order @notification.OrderNumber: @Describe(notification)
+                <button class="open" @onclick="() => Open(notification)">Order @notification.OrderNumber: @Describe(notification)</button>
             </li>
         }
     </ul>
@@ -67,6 +68,13 @@
         _mine = await Orders.ListOrdersAsync(assignedToMe: true);
         _urgent = await Orders.ListOrdersAsync(sort: "dueDate");
         _queues = await Orders.GetQueueSummaryAsync();
+    }
+
+    // A notification opens its order, and is marked read (PATCH /notifications/{id}/read).
+    private async Task Open(NotificationDto notification)
+    {
+        await Notifications.MarkReadAsync(notification.Id);
+        Navigation.NavigateTo($"orders/{notification.OrderId}");
     }
 
     private static string Describe(NotificationDto notification) => notification.Type switch
