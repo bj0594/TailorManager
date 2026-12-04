@@ -49,6 +49,16 @@
                     </li>
                 }
             </ul>
+
+            @* The same form as NewCustomerWindow: a customer who is not registered yet. *@
+            if (_addingCustomer)
+            {
+                <NewCustomerForm OnAdded="CustomerAdded" OnError="ShowError" />
+            }
+            else
+            {
+                <button class="add-customer" @onclick="() => _addingCustomer = true">New customer</button>
+            }
         }
 
         @if (_step == 3)
@@ -182,6 +192,7 @@
     private CustomerDto? _customer;
     private string _customerSearch = "";
     private List<CustomerDto> _customerResults = [];
+    private bool _addingCustomer;
 
     // Step 3: the products and services for the type (GET /products?orderType=).
     private List<ProductDto> _products = [];
@@ -274,6 +285,15 @@
         Navigation.NavigateTo($"orders/{order.Id}");
         await OnClose.InvokeAsync();
     }
+
+    private void CustomerAdded(CustomerDto customer)
+    {
+        _error = null;
+        _customer = customer;
+        _addingCustomer = false;
+    }
+
+    private void ShowError(string message) => _error = message;
 
     private async Task FindCustomers() =>
         _customerResults = await Customers.FindCustomersAsync(string.IsNullOrWhiteSpace(_customerSearch) ? null : _customerSearch);
