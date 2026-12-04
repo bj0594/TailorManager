@@ -144,3 +144,155 @@ button:hover,
         padding: 0.75rem 1rem;
     }
 }
+
+/* Milestone 2: the layout from the mockups (Documentation/mockups). */
+
+/* The menu down the left side, with an icon and a name per item, and the page to the right of it. */
+.app {
+    display: grid;
+    grid-template-columns: 13rem 1fr;
+    min-height: 100vh;
+}
+
+.app main {
+    max-width: none;
+    margin: 0;
+}
+
+nav.menu {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    gap: 0.25rem;
+    border-bottom: none;
+    border-right: 3px solid var(--brass);
+}
+
+nav.menu .menu-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.4rem 0.6rem;
+    border: none;
+    background: none;
+    text-align: left;
+    font: inherit;
+    cursor: pointer;
+    color: inherit;
+    text-decoration: none;
+}
+
+nav.menu .menu-item {
+    color: #f1ece3;
+    font-weight: 600;
+}
+
+nav.menu .menu-item:hover {
+    color: var(--brass);
+}
+
+nav.menu .count {
+    margin-left: auto;
+    font-weight: bold;
+}
+
+/* A window over the page: new order and new customer. */
+.window-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.35);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+}
+
+.window {
+    background: white;
+    border-radius: 8px;
+    padding: 1rem 1.5rem;
+    width: min(40rem, 95vw);
+    max-height: 90vh;
+    overflow: auto;
+}
+
+.window header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.window .steps {
+    display: flex;
+    gap: 1rem;
+    padding: 0;
+    list-style: none;
+    font-size: 0.85rem;
+    color: #777;
+}
+
+.window .steps li.current {
+    color: black;
+    font-weight: bold;
+}
+
+.window footer {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 1rem;
+}
+
+/* The order page: the actions on the left, the order and its timeline in the middle, the details on the right. */
+.order-page {
+    display: grid;
+    grid-template-columns: 14rem 1fr 16rem;
+    gap: 1.5rem;
+    align-items: start;
+}
+
+.order-page nav.actions {
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 0;
+    background: none;
+    border: none;
+}
+
+.order-page aside.details {
+    position: sticky;
+    top: 1rem;
+    border-left: 1px solid #ddd;
+    padding-left: 1rem;
+}
+
+.timeline {
+    max-height: 70vh;
+    overflow-y: auto;
+}
+
+.timeline .date {
+    border-bottom: 1px solid #ddd;
+    font-size: 0.9rem;
+    color: #555;
+}
+
+.timeline ul {
+    list-style: none;
+    padding: 0;
+}
+
+.timeline li.entry {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    padding: 0.3rem 0;
+}
+
+.timeline .who,
+.timeline .time {
+    color: #777;
+    font-size: 0.85rem;
+}
+
+.notifications li.unread {
+    font-weight: bold;
+}

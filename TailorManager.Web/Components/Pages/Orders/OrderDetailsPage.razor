@@ -3,8 +3,8 @@
 @inject ICustomersClient Customers
 @inject TokenStore Tokens
 
-@* One order. The lists and the forms are components in Components/Orders: each form gets Run, so it sends
-   through the page, and the page reads the order again and shows the error. The buttons are here. *@
+@* One order (§4, Web pages). The timeline, the lists and the forms are components in Components/Orders: each form gets Run,
+   so it sends through the page, and the page reads the order again and shows the error. The buttons are here. *@
 @if (_notFound)
 {
     <p class="error">Order not found</p>
@@ -15,88 +15,93 @@ else if (_item is null)
 }
 else
 {
-    <header class="order-top">
-        <p class="order-number">Order @_item.OrderNumber</p>
-        <h1>@_item.WorkDescription</h1>
-        <p class="outstanding-balance">Outstanding balance: @_item.OutstandingBalance</p>
-        <table class="lines">
-            @foreach (var line in _item.Lines ?? [])
+    @* Like the mockups: the actions on the left, the order in the middle with the timeline, and the details on the right. *@
+    <div class="order-page">
+        @* The menu on the left: the actions for the logged-in part that the status allows (§4, Order status). *@
+        <nav class="actions">
+            @if (Tokens.Role == Roles.Workshop)
             {
-                <tr class="line">
-                    <td>@line.Quantity × @line.Description</td>
-                    <td>@line.LineTotal kr</td>
-                </tr>
+                if (!Is("Delivered"))
+                {
+                    <button class="take" @onclick="TakeOrder">Take the order</button>
+                }
+                if (Is("Submitted"))
+                {
+                    <button class="start" @onclick="StartWork">Start</button>
+                }
+                if (Is("InProgress"))
+                {
+                    <button class="readyforpickup" @onclick="MarkReadyForPickup">Ready for pickup</button>
+                }
+                if (Is("InProgress", "WaitingForCustomer"))
+                {
+                    <DecisionRequestForm Order="_item" Run="Run" />
+                }
+                if (Is("InProgress", "WaitingForFitting"))
+                {
+                    <FittingForm Order="_item" Run="Run" ShowError="ShowError" />
+                }
+                <CommunicationForm Order="_item" Run="Run" />
             }
-        </table>
-    </header>
 
-    @* The column to the right, fixed while the timeline scrolls (§4, Web pages). *@
-    <aside class="details">
-        <p class="status">Status: @StatusIcons.For(_item.Status) @_item.Status</p>
-        <p class="assigned">Employee: @(_item.AssignedEmployeeName ?? "Nobody yet")</p>
-        <p class="due-date">Due: @(_item.DueDate?.ToString("dd.MM.yyyy") ?? "No due date")</p>
-        <p class="customer">@_customer?.Name, @_customer?.Phone, @_customer?.Email</p>
-        @if (_item.RelatedOrderId is { } earlierId)
-        {
-            <p class="earlier-order">Earlier order: <a href="orders/@earlierId">open</a></p>
-        }
-        <p class="next-fitting">Next fitting: @(NextFitting()?.ScheduledAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm") ?? "None")</p>
-        <p class="payment">@(_item.IsCovered ? "Covered" : "Payable")</p>
-    </aside>
+            @if (Tokens.Role == Roles.FrontDesk)
+            {
+                if (Is("ReadyForPickup"))
+                {
+                    <PaymentForm Order="_item" Run="Run" />
+                    <button class="deliver" @onclick="MarkDelivered">Deliver</button>
+                }
+                <InitialApprovalForm Order="_item" Run="Run" />
+                <InspectionFeeForm Order="_item" Run="Run" />
+            }
+        </nav>
 
-    <p class="current-price">Agreed price: @_item.CurrentAgreedPrice</p>
+        <div class="order-main">
+            <header class="order-top">
+                <p class="order-number">Order @_item.OrderNumber</p>
+                <h1>@_item.WorkDescription</h1>
+                <p class="outstanding-balance">Outstanding balance: @_item.OutstandingBalance</p>
+                <table class="lines">
+                    @foreach (var line in _item.Lines ?? [])
+                    {
+                        <tr class="line">
+                            <td>@line.Quantity × @line.Description</td>
+                            <td>@line.LineTotal kr</td>
+                        </tr>
+                    }
+                </table>
+            </header>
 
-    <ApprovalList Order="_item" />
-    <CommunicationList Order="_item" />
-    @if (Tokens.Role == Roles.Workshop)
-    {
-        <WorkNoteForm Order="_item" Run="Run" ShowError="ShowError" />
-    }
-    <Timeline Order="_item" Run="Run" />
+            @if (_error is not null)
+            {
+                <p class="error">@_error</p>
+            }
 
-    @if (_error is not null)
-    {
-        <p class="error">@_error</p>
-    }
+            <p class="current-price">Agreed price: @_item.CurrentAgreedPrice</p>
 
-    @* The menu on the left: the actions for the logged-in part that the status allows (§4, Order status). *@
-    <nav class="actions">
-        @if (Tokens.Role == Roles.Workshop)
-        {
-            if (!Is("Delivered"))
+            @if (Tokens.Role == Roles.Workshop)
             {
-                <button class="take" @onclick="TakeOrder">Take the order</button>
+                <WorkNoteForm Order="_item" Run="Run" ShowError="ShowError" />
             }
-            if (Is("Submitted"))
-            {
-                <button class="start" @onclick="StartWork">Start</button>
-            }
-            if (Is("InProgress"))
-            {
-                <button class="readyforpickup" @onclick="MarkReadyForPickup">Ready for pickup</button>
-            }
-            if (Is("InProgress", "WaitingForCustomer"))
-            {
-                <DecisionRequestForm Order="_item" Run="Run" />
-            }
-            if (Is("InProgress", "WaitingForFitting"))
-            {
-                <FittingForm Order="_item" Run="Run" ShowError="ShowError" />
-            }
-            <CommunicationForm Order="_item" Run="Run" />
-        }
+            <Timeline Order="_item" Run="Run" />
+            <ApprovalList Order="_item" />
+            <CommunicationList Order="_item" />
+        </div>
 
-        @if (Tokens.Role == Roles.FrontDesk)
-        {
-            if (Is("ReadyForPickup"))
+        @* The column to the right, fixed while the timeline scrolls (§4, Web pages). *@
+        <aside class="details">
+            <p class="status">Status: @StatusIcons.For(_item.Status) @_item.Status</p>
+            <p class="assigned">Employee: @(_item.AssignedEmployeeName ?? "Nobody yet")</p>
+            <p class="due-date">Due: @(_item.DueDate?.ToString("dd.MM.yyyy") ?? "No due date")</p>
+            <p class="customer">@_customer?.Name, @_customer?.Phone, @_customer?.Email</p>
+            @if (_item.RelatedOrderId is { } earlierId)
             {
-                <PaymentForm Order="_item" Run="Run" />
-                <button class="deliver" @onclick="MarkDelivered">Deliver</button>
+                <p class="earlier-order">Earlier order: <a href="orders/@earlierId">open</a></p>
             }
-            <InitialApprovalForm Order="_item" Run="Run" />
-            <InspectionFeeForm Order="_item" Run="Run" />
-        }
-    </nav>
+            <p class="next-fitting">Next fitting: @(NextFitting()?.ScheduledAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm") ?? "None")</p>
+            <p class="payment">@(_item.IsCovered ? "Covered" : "Payable")</p>
+        </aside>
+    </div>
 }
 
 @code {

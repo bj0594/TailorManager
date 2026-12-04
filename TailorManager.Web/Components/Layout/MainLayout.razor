@@ -6,6 +6,7 @@
 <PageTitle>Tailor Manager</PageTitle>
 
 @* The menu down the left side, with an icon and a name per item, for the logged-in part (§4, Web pages). *@
+<div class="app">
 <nav class="menu">
     <img src="icon.png" alt="" width="32" height="32" />
     @if (Tokens.Role == Roles.FrontDesk)
@@ -29,6 +30,7 @@
 </nav>
 
 <main>@Body</main>
+</div>
 
 @if (_window == Window.NewCustomer)
 {
