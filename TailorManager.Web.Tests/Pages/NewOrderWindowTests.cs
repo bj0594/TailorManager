@@ -218,6 +218,24 @@ public class NewOrderWindowTests : PageTestContext
         });
     }
 
+    [Fact]
+    public void NewOrderWindow_NegativeManualPrice_ShowsTheMessage()
+    {
+        // Arrange
+        var window = Render<NewOrderWindow>();
+        ChooseType(window, "Repair");
+        ChooseCustomer(window);
+
+        // Act
+        window.Find("#line-description").Change(Examples.ManualLineDescription);
+        window.Find("#line-price").Change("-1");
+        window.Find("button.add-line").Click();
+
+        // Assert
+        Assert.Contains("The price cannot be negative.", window.Find(".error").TextContent);
+        Assert.Empty(window.FindAll("ul.lines li"));
+    }
+
     // Step 1: the type, then Next.
     private static void ChooseType(IRenderedComponent<NewOrderWindow> window, string type)
     {
