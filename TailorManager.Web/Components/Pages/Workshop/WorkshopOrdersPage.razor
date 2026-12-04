@@ -1,4 +1,5 @@
 @page "/workshop/orders"
+@page "/workshop/orders/{Status}"
 @inject IOrdersClient Client
 
 @* Every order, filtered by status (GET /orders?status=). Each one links to its order page. *@
@@ -36,7 +37,12 @@ else if (_items.Count == 0)
     private string _search = "";
     private string? _error;
 
-    protected override async Task OnInitializedAsync() => await Search();
+    // The menu opens the page with a status in the address, and the list shows it.
+    protected override async Task OnParametersSetAsync()
+    {
+        _search = Status ?? "";
+        await Search();
+    }
 
     // An API that does not answer gives HttpRequestException: the page says so instead of crashing.
     private async Task Search()
