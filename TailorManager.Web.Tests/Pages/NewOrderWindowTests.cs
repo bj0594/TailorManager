@@ -73,6 +73,29 @@ public class NewOrderWindowTests : PageTestContext
         Assert.False(window.Find("button.next").HasAttribute("disabled"));
     }
 
+    [Fact]
+    public void NewOrderWindow_Summary_ShowsTheLinesTheTotalAndPayable()
+    {
+        // Arrange: a repair with Shorten trousers (450) and a manual line (200)
+        _products.Items.Add(TestDtos.ShortenTrousers());
+        var window = Render<NewOrderWindow>();
+        ChooseType(window, "Repair");
+        ChooseCustomer(window);
+        window.Find("button.add-product").Click();
+        AddManualLine(window);
+        Next(window);
+        Describe(window);
+        Next(window);
+
+        // Act
+        SignForm(window);
+
+        // Assert
+        Assert.Equal(2, window.FindAll(".summary .summary-line").Count);
+        Assert.Contains("650", window.Find(".summary .total").TextContent);
+        Assert.Contains("Payable", window.Find(".summary .payment").TextContent);
+    }
+
     // Step 1: the type, then Next.
     private static void ChooseType(IRenderedComponent<NewOrderWindow> window, string type)
     {
@@ -103,6 +126,13 @@ public class NewOrderWindowTests : PageTestContext
     private static void Describe(IRenderedComponent<NewOrderWindow> window)
     {
         window.Find("#workDescription").Change(Examples.WorkDescription);
+        Next(window);
+    }
+
+    // Step 6: the reference to the signed form, then Next.
+    private static void SignForm(IRenderedComponent<NewOrderWindow> window)
+    {
+        window.Find("#signedForm").Change(Examples.ApprovalDocumentReference);
         Next(window);
     }
 
