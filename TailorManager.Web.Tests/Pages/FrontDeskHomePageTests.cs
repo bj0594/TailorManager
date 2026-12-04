@@ -1,5 +1,6 @@
 using Bunit;
 using TailorManager.Web.Components.Pages.FrontDesk;
+using TailorManager.Web.Api;
 
 namespace TailorManager.Web.Tests;
 
@@ -267,5 +268,25 @@ public class FrontDeskHomePageTests : PageTestContext
         // Assert
         page.WaitForAssertion(() => Assert.Contains("The work description is required.", page.Find(".error").TextContent));
         Assert.Empty(_orders.Items);
+    }
+
+    [Fact]
+    public void FrontDeskHomePage_Always_ShowsTodaysFittings()
+    {
+        // Arrange: a fitting today, and one tomorrow
+        var orderId = Guid.NewGuid();
+        _orders.Fittings.Add(new FittingOverviewDto(orderId, Examples.FirstOrderNumber, Examples.CustomerName, Guid.NewGuid(), DateTimeOffset.Now, null));
+        _orders.Fittings.Add(new FittingOverviewDto(Guid.NewGuid(), 1002, Examples.OtherCustomerName, Guid.NewGuid(), DateTimeOffset.Now.AddDays(1), null));
+
+        // Act
+        var page = Render<FrontDeskHomePage>();
+
+        // Assert: today's, with a link to the order
+        page.WaitForAssertion(() =>
+        {
+            var fitting = Assert.Single(page.FindAll(".todays-fittings li"));
+            Assert.Contains(Examples.CustomerName, fitting.TextContent);
+            Assert.Equal($"orders/{orderId}", fitting.QuerySelector("a")!.GetAttribute("href"));
+        });
     }
 }
