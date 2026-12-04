@@ -37,6 +37,23 @@ public class NewOrderWindowTests : PageTestContext
         Assert.Contains("Shorten trousers", Assert.Single(window.FindAll("ul.products li")).TextContent);
     }
 
+    [Fact]
+    public void NewOrderWindow_ManualLine_IsAddedAndTheStepCanGoOn()
+    {
+        // Arrange
+        var window = Render<NewOrderWindow>();
+        ChooseType(window, "Repair");
+        ChooseCustomer(window);
+        Assert.True(window.Find("button.next").HasAttribute("disabled"));
+
+        // Act
+        AddManualLine(window);
+
+        // Assert
+        Assert.Contains(Examples.ManualLineDescription, Assert.Single(window.FindAll("ul.lines li")).TextContent);
+        Assert.False(window.Find("button.next").HasAttribute("disabled"));
+    }
+
     // Step 1: the type, then Next.
     private static void ChooseType(IRenderedComponent<NewOrderWindow> window, string type)
     {
@@ -54,6 +71,14 @@ public class NewOrderWindowTests : PageTestContext
         window.Find("ul.customer-results button.choose").Click();
         Next(window);
         return customer;
+    }
+
+    // Step 3: a manual line, "Extra lining" for 200 (§4).
+    private static void AddManualLine(IRenderedComponent<NewOrderWindow> window)
+    {
+        window.Find("#line-description").Change(Examples.ManualLineDescription);
+        window.Find("#line-price").Change(Examples.ManualLinePrice.ToString());
+        window.Find("button.add-line").Click();
     }
 
     private static void Next(IRenderedComponent<NewOrderWindow> window) => window.Find("button.next").Click();
