@@ -169,6 +169,30 @@ public class NewOrderWindowTests : PageTestContext
         Assert.Empty(_orders.Items);
     }
 
+    [Fact]
+    public void NewOrderWindow_NewCustomerInTheCustomerStep_ChoosesThem()
+    {
+        // Arrange
+        var window = Render<NewOrderWindow>();
+        ChooseType(window, "Repair");
+
+        // Act: the customer form in the step
+        window.Find("button.add-customer").Click();
+        window.Find("#name").Change(Examples.CustomerName);
+        window.Find("#phone").Change(Examples.CustomerPhone);
+        window.Find("#email").Change(Examples.CustomerEmail);
+        window.Find("#address").Change(Examples.CustomerAddress);
+        window.Find("form").Submit();
+
+        // Assert: the new customer is chosen, and the step can go on
+        window.WaitForAssertion(() =>
+        {
+            Assert.Single(_customers.Items);
+            Assert.Contains(Examples.CustomerName, window.Find(".chosen-customer").TextContent);
+            Assert.False(window.Find("button.next").HasAttribute("disabled"));
+        });
+    }
+
     // Step 1: the type, then Next.
     private static void ChooseType(IRenderedComponent<NewOrderWindow> window, string type)
     {
