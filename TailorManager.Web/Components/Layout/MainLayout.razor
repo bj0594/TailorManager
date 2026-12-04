@@ -1,6 +1,7 @@
 @inherits LayoutComponentBase
 @inject TokenStore Tokens
 @inject NavigationManager Navigation
+@inject IOrdersClient Orders
 
 <PageTitle>Tailor Manager</PageTitle>
 
@@ -15,7 +16,15 @@
     }
     else if (Tokens.Role == Roles.Workshop)
     {
-        <a href="workshop/orders">Orders</a>
+        <a class="menu-item" href="workshop"><span class="icon">🏠</span><span class="name">Home</span></a>
+        @foreach (var queue in _queues)
+        {
+            <a class="menu-item" href="workshop/orders/@queue.Status">
+                <span class="icon">@StatusIcons.For(queue.Status)</span>
+                <span class="name">@queue.Status</span>
+                <span class="count">@(queue.Payable + queue.Covered)</span>
+            </a>
+        }
     }
 </nav>
 
@@ -31,13 +40,30 @@
     // The pages anyone can open: the start page, login and register. Every other page needs a login (§5, Pages require login).
     private static readonly string[] OpenPages = ["", "login", "register"];
 
+    // The Workshop menu's statuses and the number of orders in each (GET /orders/summary).
+    private List<StatusCountDto> _queues = [];
+
     // Runs for every page, because the layout gets a new Body each time the address changes.
-    protected override void OnParametersSet()
+    // So the numbers in the Workshop menu are read again after each action.
+    protected override async Task OnParametersSetAsync()
     {
         var page = Navigation.ToBaseRelativePath(Navigation.Uri).Split('?', '#')[0].TrimEnd('/');
         if (!Tokens.IsLoggedIn && !OpenPages.Contains(page))
         {
             Navigation.NavigateTo("/login");
+            return;
+        }
+        if (Tokens.IsLoggedIn && Tokens.Role == Roles.Workshop)
+        {
+            try
+            {
+                _queues = await Orders.GetQueueSummaryAsync();
+            }
+            catch (HttpRequestException)
+            {
+                // The menu still works without the numbers.
+                _queues = [];
+            }
         }
     }
 }
