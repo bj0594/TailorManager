@@ -11,6 +11,10 @@
                 <li class="entry @entry.Type">
                     <span class="icon">@Icon(entry.Type)</span>
                     <span class="what">@entry.Type</span>
+                    @if (Details(entry) is { } details)
+                    {
+                        <span class="details">@details</span>
+                    }
                     <span class="who">@entry.ActorDisplayName</span>
                     <span class="time">@entry.OccurredAt.ToLocalTime().ToString("HH:mm")</span>
                 </li>
@@ -23,6 +27,21 @@
     [Parameter, EditorRequired] public OrderDto Order { get; set; } = null!;
 
     private IEnumerable<OrderHistoryDto> Entries() => (Order.History ?? []).OrderByDescending(h => h.OccurredAt);
+
+    // What the line is about: the note, the message (from CommunicationEntry, by RelatedEntityId), or the status change.
+    private string? Details(OrderHistoryDto entry)
+    {
+        if (entry.FromStatus is not null && entry.ToStatus is not null)
+        {
+            return $"{entry.FromStatus} → {entry.ToStatus}";
+        }
+        if (Order.Communications?.FirstOrDefault(c => c.Id == entry.RelatedEntityId) is { } message)
+        {
+            var direction = message.Direction == "Incoming" ? "from the customer" : "to the customer";
+            return $"{message.Channel} {direction}: {message.Content} ({message.Outcome})";
+        }
+        return entry.Note;
+    }
 
     private static string Icon(string type) => type switch
     {
