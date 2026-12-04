@@ -1623,48 +1623,48 @@ The same rules as above: one heading per function, the main flow first, then log
 
 ### (Both) The menu
 
-- [ ] Web: the menu is down the left side, with an icon and a name per item, for the logged-in part
-- [ ] Web: the Workshop menu has one item per status with the number of orders, and opens the list for the status
+- [x] Web: the menu is down the left side, with an icon and a name per item, for the logged-in part
+- [x] Web: the Workshop menu has one item per status with the number of orders, and opens the list for the status
 
 ### (FrontDesk) The FrontDesk start page
 
-- [ ] Web: the start page shows today's fittings, the newest submitted orders, the orders ready for pickup, and the ones ready for more than 14 days
-- [ ] Web: the search shows the matching customers with their orders under the field, and an order number opens the order
-- [ ] Web: the search shows "No customers found" and "Could not load customers"
+- [x] Web: the start page shows today's fittings, the newest submitted orders, the orders ready for pickup, and the ones ready for more than 14 days
+- [x] Web: the search shows the matching customers with their orders under the field, and an order number opens the order
+- [x] Web: the search shows "No customers found" and "Could not load customers"
 
 ### (Workshop) The Workshop start page
 
-- [ ] Web: the start page shows the newest orders, my orders, my notifications, the most urgent orders, and the queues
-- [ ] Web: a notification opens its order and is marked read
+- [x] Web: the start page shows the newest orders, my orders, my notifications, the most urgent orders, and the queues
+- [x] Web: a notification opens its order and is marked read
 
 ### (FrontDesk) The new order window
 
-- [ ] Web: the window shows the 7 steps, and Next is only possible when the step is filled in
-- [ ] Web: the product step only shows the products for the chosen type, and a manual line can be added
-- [ ] Web: the earlier order is required for a reclamation
-- [ ] Web: the summary shows the lines, the total, and payable or covered
-- [ ] Web: Create sends the order, the signed form and the inspection fee, and opens the order
-- [ ] Web: the X closes the window without creating anything
-- [ ] Web: a new customer can be added in the customer step
-- [ ] Web: the step shows the API's message when it says no
+- [x] Web: the window shows the 7 steps, and Next is only possible when the step is filled in
+- [x] Web: the product step only shows the products for the chosen type, and a manual line can be added
+- [x] Web: the earlier order is required for a reclamation
+- [x] Web: the summary shows the lines, the total, and payable or covered
+- [x] Web: Create sends the order, the signed form and the inspection fee, and opens the order
+- [x] Web: the X closes the window without creating anything
+- [x] Web: a new customer can be added in the customer step
+- [x] Web: the step shows the API's message when it says no
 
 ### (FrontDesk) The new customer window
 
-- [ ] Web: the window adds a customer from the menu
+- [x] Web: the window adds a customer from the menu
 
 ### (Both) The order page
 
-- [ ] Web: the top shows the order number, the description and the outstanding balance, and the products and services with their totals
-- [ ] Web: the column to the right shows the status, the assigned employee, the due date, the customer, the earlier order, the next fitting, and payable or covered
-- [ ] Web: the menu on the left only shows the actions for the logged-in part that the status allows
-- [ ] Web: Take order is shown for Workshop
+- [x] Web: the top shows the order number, the description and the outstanding balance, and the products and services with their totals
+- [x] Web: the column to the right shows the status, the assigned employee, the due date, the customer, the earlier order, the next fitting, and payable or covered
+- [x] Web: the menu on the left only shows the actions for the logged-in part that the status allows
+- [x] Web: Take order is shown for Workshop
 
 ### (Both) The timeline
 
-- [ ] Web: the timeline shows every entry newest first, with a line per date and an icon per type
-- [ ] Web: a note shows its text, a message its channel, content and Sent, Delivered or Failed, and a status change from → to
-- [ ] Web: a pending decision request has Approve and Reject, and an open fitting has Complete
-- [ ] Web: the row above the timeline sends a note, an SMS or an email
+- [x] Web: the timeline shows every entry newest first, with a line per date and an icon per type
+- [x] Web: a note shows its text, a message its channel, content and Sent, Delivered or Failed, and a status change from → to
+- [x] Web: a pending decision request has Approve and Reject, and an open fitting has Complete
+- [x] Web: the row above the timeline sends a note, an SMS or an email
 
 Manual checks (milestone 2):
 
