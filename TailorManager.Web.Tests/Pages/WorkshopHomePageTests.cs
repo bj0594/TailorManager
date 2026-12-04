@@ -70,4 +70,25 @@ public class WorkshopHomePageTests : PageTestContext
             Assert.Equal("1", row.QuerySelector(".covered")!.TextContent);
         });
     }
+
+    [Fact]
+    public void WorkshopHomePage_ClickNotification_MarksItReadAndOpensTheOrder()
+    {
+        // Arrange
+        var orderId = Guid.NewGuid();
+        var notification = TestDtos.NewNotification(orderId);
+        _notifications.Items.Add(notification);
+        var page = Render<WorkshopHomePage>();
+
+        // Act
+        page.Find(".notifications li button.open").Click();
+
+        // Assert
+        var navigation = Services.GetRequiredService<NavigationManager>();
+        page.WaitForAssertion(() =>
+        {
+            Assert.Contains(notification.Id, _notifications.ReadIds);
+            Assert.EndsWith($"/orders/{orderId}", navigation.Uri);
+        });
+    }
 }
