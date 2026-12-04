@@ -22,6 +22,14 @@ public static class TestDtos
     // A fitting two days from now that is not completed, for an order that is WaitingForFitting.
     public static FittingDto NewFitting() => new(Guid.NewGuid(), DateTimeOffset.Now.AddDays(2), null, null);
 
+    // The products in §4 the tests use: one for Repair and Reclamation, and one only for NewGarment.
+    public static ProductDto ShortenTrousers() => new(Guid.NewGuid(), "Shorten trousers", "Service", 450m, ["Repair", "Reclamation"]);
+    public static ProductDto BunadApron() => new(Guid.NewGuid(), "Bunad apron", "Product", 1800m, ["NewGarment"]);
+
+    // A notification about an order, not read yet.
+    public static NotificationDto NewNotification(Guid orderId, string type = "CustomerReplied") =>
+        new(Guid.NewGuid(), orderId, Examples.FirstOrderNumber, type, DateTimeOffset.Now, null);
+
     // The JSON the API sends for an object, with camelCase names, for _handler.Respond in the client tests.
     public static string ToJson(object value) => JsonSerializer.Serialize(value, JsonSerializerOptions.Web);
 }

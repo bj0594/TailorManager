@@ -27,6 +27,12 @@ public class FakeOrdersClient : IOrdersClient
     public List<(Guid Id, CommunicationInput Communication)> RecordedCommunications { get; } = [];
     public List<(Guid Id, string Method, string? DocumentReference)> InitialApprovals { get; } = [];
     public List<(Guid Id, decimal Amount, string DocumentReference)> InspectionFeeAgreements { get; } = [];
+    public List<Guid> AssignedIds { get; } = [];
+    public List<(Guid Id, string Channel, string Content)> SentMessages { get; } = [];
+
+    // What GET /fittings and GET /orders/summary answer. The tests fill them.
+    public List<FittingOverviewDto> Fittings { get; } = [];
+    public List<StatusCountDto> Summary { get; } = [];
 
     // The logged-in employee, for assignedToMe. The tests that list "my orders" set it.
     public Guid MyEmployeeId { get; set; }
@@ -51,6 +57,16 @@ public class FakeOrdersClient : IOrdersClient
         };
         return Task.FromResult(orders.ToList());
     }
+
+    public Task<List<FittingOverviewDto>> ListFittingsAsync(DateTimeOffset from, DateTimeOffset to) =>
+        Task.FromResult(Fittings.Where(f => f.ScheduledAt >= from && f.ScheduledAt < to).ToList());
+
+    public Task<List<StatusCountDto>> GetQueueSummaryAsync() => Task.FromResult(Summary.ToList());
+
+    public Task<OrderDto> GetOrderByNumberAsync(int orderNumber) =>
+        Items.SingleOrDefault(i => i.OrderNumber == orderNumber) is { } order
+            ? Task.FromResult(order)
+            : Task.FromException<OrderDto>(new HttpRequestException($"Order {orderNumber} was not found.", null, HttpStatusCode.NotFound));
 
     // An unknown id gets 404, like GetFromJsonAsync throws when the API says Not Found.
     public Task<OrderDto> GetOrderAsync(Guid id) =>
@@ -122,6 +138,21 @@ public class FakeOrdersClient : IOrdersClient
         Record(() => Payments.Add((id, amount, transactionReference)), id, "Delivered");
 
     public Task MarkDeliveredAsync(Guid id) => Record(() => DeliveredIds.Add(id), id, "Delivered");
+
+    // The order is the logged-in employee's, shown as "Ola N." like the API.
+    public Task AssignToMeAsync(Guid id) =>
+        Record(() => AssignedIds.Add(id), id, null, order => order with { AssignedEmployeeId = MyEmployeeId, AssignedEmployeeName = "Ola N." });
+
+    // A queued message, with its line in the history, like the API.
+    public Task SendMessageAsync(Guid id, string channel, string content)
+    {
+        var message = new CommunicationDto(Guid.NewGuid(), channel, "Outgoing", "Manual", content, "Queued", DateTimeOffset.Now);
+        return Record(() => SentMessages.Add((id, channel, content)), id, null, order => order with
+        {
+            Communications = (order.Communications ?? []).Append(message).ToList(),
+            History = (order.History ?? []).Append(new OrderHistoryDto("CommunicationRecorded", message.OccurredAt, "Ola N.", null, message.Id)).ToList()
+        });
+    }
 
     // The request gets Approved or Rejected. An approved price adjustment is added to the price and the balance.
     private static OrderDto Decide(OrderDto order, Guid requestId, bool approved)

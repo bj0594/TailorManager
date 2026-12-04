@@ -13,6 +13,8 @@ public abstract class PageTestContext : BunitContext
     protected readonly FakeCustomersClient _customers = new();
     protected readonly FakeOrdersClient _orders = new();
     protected readonly FakeAuthClient _auth = new();
+    protected readonly FakeProductsClient _products = new();
+    protected readonly FakeNotificationsClient _notifications = new();
     protected readonly TokenStore _tokens = new();
 
     protected PageTestContext()
@@ -20,6 +22,8 @@ public abstract class PageTestContext : BunitContext
         Services.AddSingleton<ICustomersClient>(_customers);
         Services.AddSingleton<IOrdersClient>(_orders);
         Services.AddSingleton<IAuthClient>(_auth);
+        Services.AddSingleton<IProductsClient>(_products);
+        Services.AddSingleton<INotificationsClient>(_notifications);
         Services.AddSingleton(_tokens);
     }
 }
