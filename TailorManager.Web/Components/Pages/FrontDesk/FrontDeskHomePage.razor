@@ -37,6 +37,16 @@ else if (_searched && _results.Count == 0)
     }
 </ul>
 
+<section class="todays-fittings">
+    <h2>Today's fittings</h2>
+    <ul>
+        @foreach (var fitting in _fittings)
+        {
+            <li><a href="orders/@fitting.OrderId">@fitting.ScheduledAt.ToLocalTime().ToString("HH:mm") @fitting.CustomerName, order @fitting.OrderNumber</a></li>
+        }
+    </ul>
+</section>
+
 @* The order form comes after the customer form, so "form" in the tests is still the customer form. *@
 @if (_orderCustomer is not null)
 {
@@ -44,6 +54,15 @@ else if (_searched && _results.Count == 0)
 }
 
 @code {
+    // Today's fittings, from midnight to midnight here (GET /fittings?from=&to=).
+    private List<FittingOverviewDto> _fittings = [];
+
+    protected override async Task OnInitializedAsync()
+    {
+        var today = new DateTimeOffset(DateTime.Today);
+        _fittings = await Orders.ListFittingsAsync(today, today.AddDays(1));
+    }
+
     // The customers to show. The search fills it, and a new customer is added to it.
     private readonly List<CustomerDto> _results = [];
 
