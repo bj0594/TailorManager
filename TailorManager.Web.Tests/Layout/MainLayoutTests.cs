@@ -79,6 +79,30 @@ public class MainLayoutTests : PageTestContext
     }
 
     [Fact]
+    public void MainLayout_NewCustomer_AddsTheCustomerInAWindow()
+    {
+        // Arrange
+        _tokens.Token = "token";
+        _tokens.Role = Roles.FrontDesk;
+        var layout = Render<MainLayout>(p => p.Add(l => l.Body, "<p>page</p>"));
+
+        // Act: the menu opens the window over the page
+        layout.Find("button.new-customer").Click();
+        layout.Find(".new-customer-window #name").Change(Examples.CustomerName);
+        layout.Find(".new-customer-window #phone").Change(Examples.CustomerPhone);
+        layout.Find(".new-customer-window #email").Change(Examples.CustomerEmail);
+        layout.Find(".new-customer-window #address").Change(Examples.CustomerAddress);
+        layout.Find(".new-customer-window form").Submit();
+
+        // Assert: the customer is added, and the window closes
+        layout.WaitForAssertion(() =>
+        {
+            Assert.Equal(Examples.CustomerName, Assert.Single(_customers.Items).Name);
+            Assert.Empty(layout.FindAll(".new-customer-window"));
+        });
+    }
+
+    [Fact]
     public void MainLayout_LoggedOut_LinksNoPages()
     {
         // Act
