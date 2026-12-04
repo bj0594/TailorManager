@@ -30,6 +30,14 @@ public class OrdersClient : IOrdersClient
         {
             filters.Add($"sort={sort}");
         }
+        if (readyBefore is not null)
+        {
+            filters.Add($"readyBefore={Uri.EscapeDataString(readyBefore.Value.ToString("O"))}");
+        }
+        if (assignedToMe)
+        {
+            filters.Add("assignedTo=me");
+        }
         var url = filters.Count == 0 ? "orders" : $"orders?{string.Join("&", filters)}";
         return await _http.GetFromJsonAsync<List<OrderDto>>(url) ?? [];
     }
