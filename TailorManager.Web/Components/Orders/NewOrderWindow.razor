@@ -105,6 +105,42 @@
             </label>
         }
 
+        @if (_step == 6)
+        {
+            <label>
+                Signed form (reference)
+                <input id="signedForm" @bind="_signedForm" placeholder="FORM-1001" />
+            </label>
+            <label>
+                Inspection fee (optional)
+                <input id="inspectionFee" type="number" @bind="_inspectionFee" />
+            </label>
+            <label>
+                Inspection fee agreement (reference)
+                <input id="inspectionFeeReference" @bind="_inspectionFeeReference" />
+            </label>
+        }
+
+        @if (_step == 7)
+        {
+            <table class="summary">
+                @foreach (var line in _lines)
+                {
+                    <tr class="summary-line">
+                        <td>@line.Quantity × @line.Description</td>
+                        <td>@LineTotal(line) kr</td>
+                    </tr>
+                }
+                <tr class="total">
+                    <td>Total</td>
+                    <td>@_lines.Sum(LineTotal) kr</td>
+                </tr>
+                <tr class="payment">
+                    <td colspan="2">@(_type == "Reclamation" ? "Covered" : "Payable")</td>
+                </tr>
+            </table>
+        }
+
         @if (_error is not null)
         {
             <p class="error">@_error</p>
@@ -160,6 +196,14 @@
     private List<OrderDto> _earlierOrders = [];
     private string _relatedOrderId = "";
 
+    // Step 6: the signed form, and the inspection fee if one is agreed (then its reference too).
+    private string _signedForm = "";
+    private decimal? _inspectionFee;
+    private string _inspectionFeeReference = "";
+
+    // A reclamation is always covered, so its lines are 0 (§6).
+    private decimal LineTotal(Line line) => _type == "Reclamation" ? 0 : line.Quantity * line.UnitPrice;
+
     // True when the step is filled in.
     private bool CanGoOn() => _step switch
     {
@@ -168,6 +212,7 @@
         3 => _lines.Count > 0,
         4 => !string.IsNullOrWhiteSpace(_workDescription),
         5 => _type != "Reclamation" || _relatedOrderId != "",
+        6 => !string.IsNullOrWhiteSpace(_signedForm) && (_inspectionFee is null or 0 || !string.IsNullOrWhiteSpace(_inspectionFeeReference)),
         _ => false
     };
 
