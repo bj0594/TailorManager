@@ -236,6 +236,22 @@ public class NewOrderWindowTests : PageTestContext
         Assert.Empty(window.FindAll("ul.lines li"));
     }
 
+    [Fact]
+    public void NewOrderWindow_NoWorkDescription_CannotGoOn()
+    {
+        // Arrange
+        _products.Items.Add(TestDtos.ShortenTrousers());
+        var window = Render<NewOrderWindow>();
+        ChooseType(window, "Repair");
+        ChooseCustomer(window);
+
+        // Act: the description step, with nothing written
+        AddProduct(window);
+
+        // Assert
+        Assert.True(window.Find("button.next").HasAttribute("disabled"));
+    }
+
     // Step 1: the type, then Next.
     private static void ChooseType(IRenderedComponent<NewOrderWindow> window, string type)
     {
