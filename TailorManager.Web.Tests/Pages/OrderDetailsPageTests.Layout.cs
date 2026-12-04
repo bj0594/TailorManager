@@ -66,4 +66,23 @@ public partial class OrderDetailsPageTests
         Assert.Contains(fittingAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm"), details.QuerySelector(".next-fitting")!.TextContent);
         Assert.Contains("Covered", details.QuerySelector(".payment")!.TextContent);
     }
+
+    [Fact]
+    public void OrderDetailsPage_ActionMenu_ShowsOnlyWhatTheStatusAllows()
+    {
+        // Act and assert: Workshop, on an order in progress
+        _tokens.Role = Roles.Workshop;
+        var inProgress = RenderOrder(TestDtos.NewOrder() with { Status = "InProgress" });
+        Assert.NotEmpty(inProgress.FindAll("nav.actions button.readyforpickup"));
+        Assert.NotEmpty(inProgress.FindAll("nav.actions form.decisionrequest"));
+        Assert.NotEmpty(inProgress.FindAll("nav.actions form.fitting"));
+        Assert.Empty(inProgress.FindAll("button.start"));
+
+        // Act and assert: FrontDesk, on a submitted order
+        _tokens.Role = Roles.FrontDesk;
+        var submitted = RenderOrder(TestDtos.NewOrder());
+        Assert.NotEmpty(submitted.FindAll("nav.actions form.initialapproval"));
+        Assert.Empty(submitted.FindAll("form.payment"));
+        Assert.Empty(submitted.FindAll("button.deliver"));
+    }
 }
