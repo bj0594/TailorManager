@@ -21,7 +21,7 @@ public class MainLayoutTests : PageTestContext
 
         // Assert
         var links = layout.FindAll("nav a").Select(a => a.GetAttribute("href")).ToList();
-        Assert.Contains("front-desk/orders", links);
+        Assert.Contains("front-desk", links);
         Assert.DoesNotContain("workshop/orders", links);
     }
 

@@ -4,12 +4,14 @@
 
 <PageTitle>Tailor Manager</PageTitle>
 
-<nav>
+@* The menu down the left side, with an icon and a name per item, for the logged-in part (§4, Web pages). *@
+<nav class="menu">
     <img src="icon.png" alt="" width="32" height="32" />
     @if (Tokens.Role == Roles.FrontDesk)
     {
-        <a href="front-desk">Search</a>
-        <a href="front-desk/orders">Ready for pickup</a>
+        <a class="menu-item" href="front-desk"><span class="icon">🏠</span><span class="name">Home</span></a>
+        <button class="menu-item new-order"><span class="icon">🧵</span><span class="name">New order</span></button>
+        <button class="menu-item new-customer"><span class="icon">👤</span><span class="name">New customer</span></button>
     }
     else if (Tokens.Role == Roles.Workshop)
     {
