@@ -41,6 +41,21 @@ public class MainLayoutTests : PageTestContext
     }
 
     [Fact]
+    public void MainLayout_FrontDesk_ShowsHomeNewOrderAndNewCustomerWithIcons()
+    {
+        // Arrange
+        _tokens.Role = Roles.FrontDesk;
+
+        // Act
+        var layout = Render<MainLayout>(p => p.Add(l => l.Body, "<p>page</p>"));
+
+        // Assert: down the left side, an icon and a name per item
+        var items = layout.FindAll("nav.menu .menu-item");
+        Assert.Equal(new[] { "Home", "New order", "New customer" }, items.Select(i => i.QuerySelector(".name")!.TextContent.Trim()));
+        Assert.All(items, item => Assert.NotNull(item.QuerySelector(".icon")));
+    }
+
+    [Fact]
     public void MainLayout_LoggedOut_LinksNoPages()
     {
         // Act
