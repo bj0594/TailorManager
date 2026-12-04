@@ -67,23 +67,20 @@ public partial class OrderDetailsPageTests
         });
     }
 
+    // Milestone 2: the payment form is only in the menu when the order is ready for pickup,
+    // so a payment before that cannot be sent (the API still answers 409 if it is).
     [Fact]
-    public void OrderDetailsPage_PaymentBeforeReady_ShowsNotReadyForPickup()
+    public void OrderDetailsPage_PaymentBeforeReady_HasNoPaymentForm()
     {
         // Arrange
         _tokens.Role = Roles.FrontDesk;
-        var order = TestDtos.NewOrder();
-        _orders.Fail = new HttpRequestException("The order is not ready for pickup.");
-        var page = RenderOrder(order);
+        var order = TestDtos.NewOrder() with { Status = "InProgress" };
 
         // Act
-        page.Find("form.payment input.amount").Change(Examples.PaymentAmount.ToString());
-        page.Find("form.payment input.reference").Change(Examples.TransactionReference);
-        page.Find("form.payment").Submit();
+        var page = RenderOrder(order);
 
         // Assert
-        page.WaitForAssertion(() =>
-            Assert.Contains("The order is not ready for pickup.", page.Find(".error").TextContent));
+        Assert.Empty(page.FindAll("form.payment"));
     }
 
     [Fact]
@@ -91,7 +88,7 @@ public partial class OrderDetailsPageTests
     {
         // Arrange
         _tokens.Role = Roles.FrontDesk;
-        var order = TestDtos.NewOrder();
+        var order = TestDtos.NewOrder() with { Status = "ReadyForPickup" };
         _orders.Fail = new HttpRequestException("The amount is not the outstanding balance.");
         var page = RenderOrder(order);
 
@@ -110,7 +107,7 @@ public partial class OrderDetailsPageTests
     {
         // Arrange
         _tokens.Role = Roles.FrontDesk;
-        var order = TestDtos.NewOrder();
+        var order = TestDtos.NewOrder() with { Status = "ReadyForPickup" };
         _orders.Fail = new HttpRequestException("Register the payment first.");
         var page = RenderOrder(order);
 

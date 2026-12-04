@@ -57,23 +57,41 @@ else
         <p class="error">@_error</p>
     }
 
-    @if (Tokens.Role == Roles.Workshop)
-    {
-        <button class="start" @onclick="StartWork">Start</button>
-        <WorkNoteForm Order="_item" Run="Run" ShowError="ShowError" />
-        <button class="readyforpickup" @onclick="MarkReadyForPickup">Ready for pickup</button>
-        <DecisionRequestForm Order="_item" Run="Run" />
-        <FittingForm Order="_item" Run="Run" ShowError="ShowError" />
-        <CommunicationForm Order="_item" Run="Run" />
-    }
+    @* The menu on the left: the actions for the logged-in part that the status allows (§4, Order status). *@
+    <nav class="actions">
+        @if (Tokens.Role == Roles.Workshop)
+        {
+            if (Is("Submitted"))
+            {
+                <button class="start" @onclick="StartWork">Start</button>
+            }
+            <WorkNoteForm Order="_item" Run="Run" ShowError="ShowError" />
+            if (Is("InProgress"))
+            {
+                <button class="readyforpickup" @onclick="MarkReadyForPickup">Ready for pickup</button>
+            }
+            if (Is("InProgress", "WaitingForCustomer"))
+            {
+                <DecisionRequestForm Order="_item" Run="Run" />
+            }
+            if (Is("InProgress", "WaitingForFitting"))
+            {
+                <FittingForm Order="_item" Run="Run" ShowError="ShowError" />
+            }
+            <CommunicationForm Order="_item" Run="Run" />
+        }
 
-    @if (Tokens.Role == Roles.FrontDesk)
-    {
-        <PaymentForm Order="_item" Run="Run" />
-        <button class="deliver" @onclick="MarkDelivered">Deliver</button>
-        <InitialApprovalForm Order="_item" Run="Run" />
-        <InspectionFeeForm Order="_item" Run="Run" />
-    }
+        @if (Tokens.Role == Roles.FrontDesk)
+        {
+            if (Is("ReadyForPickup"))
+            {
+                <PaymentForm Order="_item" Run="Run" />
+                <button class="deliver" @onclick="MarkDelivered">Deliver</button>
+            }
+            <InitialApprovalForm Order="_item" Run="Run" />
+            <InspectionFeeForm Order="_item" Run="Run" />
+        }
+    </nav>
 }
 
 @code {
@@ -99,6 +117,9 @@ else
         }
         _customer = await Customers.GetCustomerAsync(_item.CustomerId);
     }
+
+    // True when the order has one of the statuses (the status rules in §4 decide which actions the menu shows).
+    private bool Is(params string[] statuses) => statuses.Contains(_item!.Status);
 
     // The first fitting that is not completed.
     private FittingDto? NextFitting() =>

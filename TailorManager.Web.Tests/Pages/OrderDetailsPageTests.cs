@@ -62,24 +62,25 @@ public partial class OrderDetailsPageTests : PageTestContext
 
     // Each action is shown only to the role that may do it (§4). The test checks both roles,
     // so a selector the page does not have cannot make it green. A new action is one more line here.
+    // Milestone 2: the menu only shows what the status allows, so each row has a status where the action is allowed.
     [Theory]
-    [InlineData(Roles.Workshop, Roles.FrontDesk, "button.start")]
-    [InlineData(Roles.Workshop, Roles.FrontDesk, "form.note")]
-    [InlineData(Roles.Workshop, Roles.FrontDesk, "button.readyforpickup")]
-    [InlineData(Roles.Workshop, Roles.FrontDesk, "form.decisionrequest")]
-    [InlineData(Roles.Workshop, Roles.FrontDesk, "button.approve")]
-    [InlineData(Roles.Workshop, Roles.FrontDesk, "button.reject")]
-    [InlineData(Roles.Workshop, Roles.FrontDesk, "form.fitting")]
-    [InlineData(Roles.Workshop, Roles.FrontDesk, "button.completefitting")]
-    [InlineData(Roles.Workshop, Roles.FrontDesk, "form.communication")]
-    [InlineData(Roles.FrontDesk, Roles.Workshop, "form.payment")]
-    [InlineData(Roles.FrontDesk, Roles.Workshop, "button.deliver")]
-    [InlineData(Roles.FrontDesk, Roles.Workshop, "form.initialapproval")]
-    [InlineData(Roles.FrontDesk, Roles.Workshop, "form.inspectionfee")]
-    public void OrderDetailsPage_OtherRole_HidesTheAction(string role, string otherRole, string action)
+    [InlineData(Roles.Workshop, Roles.FrontDesk, "Submitted", "button.start")]
+    [InlineData(Roles.Workshop, Roles.FrontDesk, "InProgress", "form.note")]
+    [InlineData(Roles.Workshop, Roles.FrontDesk, "InProgress", "button.readyforpickup")]
+    [InlineData(Roles.Workshop, Roles.FrontDesk, "InProgress", "form.decisionrequest")]
+    [InlineData(Roles.Workshop, Roles.FrontDesk, "WaitingForCustomer", "button.approve")]
+    [InlineData(Roles.Workshop, Roles.FrontDesk, "WaitingForCustomer", "button.reject")]
+    [InlineData(Roles.Workshop, Roles.FrontDesk, "InProgress", "form.fitting")]
+    [InlineData(Roles.Workshop, Roles.FrontDesk, "WaitingForFitting", "button.completefitting")]
+    [InlineData(Roles.Workshop, Roles.FrontDesk, "InProgress", "form.communication")]
+    [InlineData(Roles.FrontDesk, Roles.Workshop, "ReadyForPickup", "form.payment")]
+    [InlineData(Roles.FrontDesk, Roles.Workshop, "ReadyForPickup", "button.deliver")]
+    [InlineData(Roles.FrontDesk, Roles.Workshop, "Submitted", "form.initialapproval")]
+    [InlineData(Roles.FrontDesk, Roles.Workshop, "Submitted", "form.inspectionfee")]
+    public void OrderDetailsPage_OtherRole_HidesTheAction(string role, string otherRole, string status, string action)
     {
         // Arrange: with a pending request and an open fitting, so their buttons are there too
-        var order = TestDtos.NewOrder() with { CustomerDecisionRequests = [TestDtos.NewDecisionRequest()], Fittings = [TestDtos.NewFitting()] };
+        var order = TestDtos.NewOrder() with { Status = status, CustomerDecisionRequests = [TestDtos.NewDecisionRequest()], Fittings = [TestDtos.NewFitting()] };
 
         // Act and assert: the role sees it
         _tokens.Role = role;
@@ -189,9 +190,9 @@ public partial class OrderDetailsPageTests : PageTestContext
     [Fact]
     public void OrderDetailsPage_ReadyForPickupRejected_ShowsNotInProgress()
     {
-        // Arrange
+        // Arrange: the menu only shows the button in progress, so the API is the one that says no
         _tokens.Role = Roles.Workshop;
-        var order = TestDtos.NewOrder();
+        var order = TestDtos.NewOrder() with { Status = "InProgress" };
         _orders.Fail = new HttpRequestException("The order is not in progress.");
         var page = RenderOrder(order);
 
