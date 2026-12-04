@@ -50,70 +50,6 @@ public class FrontDeskHomePageTests : PageTestContext
     }
 
     [Fact]
-    public void FrontDeskHomePage_CreateOrder_SendsItToTheApi()
-    {
-        // Arrange
-        var customer = TestDtos.NewCustomer();
-        _customers.Items.Add(customer);
-        var page = Render<FrontDeskHomePage>();
-        page.Find("#search").Change(Examples.CustomerName);
-        page.Find("#search-button").Click();
-
-        // Act
-        page.WaitForElement(".results button.neworder").Click();
-        page.Find("#type").Change("NewGarment");
-        page.Find("#workDescription").Change(Examples.WorkDescription);
-        page.Find("#agreedPrice").Change(Examples.AgreedPrice.ToString());
-        page.Find("form.order").Submit();
-
-        // Assert
-        page.WaitForAssertion(() => Assert.Equal(customer.Id, Assert.Single(_orders.Items).CustomerId));
-    }
-
-    [Fact]
-    public void FrontDeskHomePage_CreateOrder_ShowsItUnderTheCustomer()
-    {
-        // Arrange
-        _customers.Items.Add(TestDtos.NewCustomer());
-        var page = Render<FrontDeskHomePage>();
-        page.Find("#search").Change(Examples.CustomerName);
-        page.Find("#search-button").Click();
-
-        // Act
-        page.WaitForElement(".results button.neworder").Click();
-        page.Find("#workDescription").Change(Examples.WorkDescription);
-        page.Find("#agreedPrice").Change(Examples.AgreedPrice.ToString());
-        page.Find("form.order").Submit();
-
-        // Assert
-        page.WaitForAssertion(() => Assert.Contains(Examples.WorkDescription, page.Find(".results .orders").TextContent));
-    }
-
-    [Fact]
-    public void FrontDeskHomePage_CreateOrderWithEarlierOrder_SendsTheLink()
-    {
-        // Arrange: the customer has an earlier order
-        var customer = TestDtos.NewCustomer();
-        _customers.Items.Add(customer);
-        var earlier = TestDtos.NewOrder(customer.Id);
-        _orders.Items.Add(earlier);
-        var page = Render<FrontDeskHomePage>();
-        page.Find("#search").Change(Examples.CustomerName);
-        page.Find("#search-button").Click();
-
-        // Act
-        page.WaitForElement(".results button.neworder").Click();
-        page.Find("#type").Change("Repair");
-        page.Find("#workDescription").Change(Examples.OtherWorkDescription);
-        page.Find("#agreedPrice").Change(Examples.AgreedPrice.ToString());
-        page.Find("#relatedOrder").Change(earlier.Id.ToString());
-        page.Find("form.order").Submit();
-
-        // Assert
-        page.WaitForAssertion(() => Assert.Equal(earlier.Id, _orders.Items.Last().RelatedOrderId));
-    }
-
-    [Fact]
     public void FrontDeskHomePage_SearchWithoutMatches_ShowsNoCustomersFound()
     {
         // Arrange
@@ -141,66 +77,6 @@ public class FrontDeskHomePageTests : PageTestContext
 
         // Assert
         page.WaitForAssertion(() => Assert.Contains("Could not load customers", page.Find(".error").TextContent));
-    }
-
-    [Fact]
-    public void FrontDeskHomePage_CreateOrderRejected_ShowsTheMessage()
-    {
-        // Arrange
-        _customers.Items.Add(TestDtos.NewCustomer());
-        _orders.Fail = new HttpRequestException("The earlier order belongs to another customer.");
-        var page = Render<FrontDeskHomePage>();
-        page.Find("#search").Change(Examples.CustomerName);
-        page.Find("#search-button").Click();
-
-        // Act
-        page.WaitForElement(".results button.neworder").Click();
-        page.Find("#workDescription").Change(Examples.WorkDescription);
-        page.Find("#agreedPrice").Change(Examples.AgreedPrice.ToString());
-        page.Find("form.order").Submit();
-
-        // Assert
-        page.WaitForAssertion(() =>
-            Assert.Contains("The earlier order belongs to another customer.", page.Find(".error").TextContent));
-    }
-
-    [Fact]
-    public void FrontDeskHomePage_NegativePrice_ShowsTheMessage()
-    {
-        // Arrange: the API says no, with its message
-        _customers.Items.Add(TestDtos.NewCustomer());
-        _orders.Fail = new HttpRequestException("The price cannot be negative.");
-        var page = Render<FrontDeskHomePage>();
-        page.Find("#search").Change(Examples.CustomerName);
-        page.Find("#search-button").Click();
-
-        // Act
-        page.WaitForElement(".results button.neworder").Click();
-        page.Find("#workDescription").Change(Examples.WorkDescription);
-        page.Find("#agreedPrice").Change("-1");
-        page.Find("form.order").Submit();
-
-        // Assert
-        page.WaitForAssertion(() => Assert.Contains("The price cannot be negative.", page.Find(".error").TextContent));
-    }
-
-    [Fact]
-    public void FrontDeskHomePage_OrderWithoutWorkDescription_ShowsTheMessage()
-    {
-        // Arrange
-        _customers.Items.Add(TestDtos.NewCustomer());
-        var page = Render<FrontDeskHomePage>();
-        page.Find("#search").Change(Examples.CustomerName);
-        page.Find("#search-button").Click();
-
-        // Act: no work description
-        page.WaitForElement(".results button.neworder").Click();
-        page.Find("#agreedPrice").Change(Examples.AgreedPrice.ToString());
-        page.Find("form.order").Submit();
-
-        // Assert
-        page.WaitForAssertion(() => Assert.Contains("The work description is required.", page.Find(".error").TextContent));
-        Assert.Empty(_orders.Items);
     }
 
     [Fact]

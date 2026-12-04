@@ -3,11 +3,11 @@
 @inject IOrdersClient Orders
 @inject NavigationManager Navigation
 
-@* FrontDesk's start page (§4, Web pages, milestone 2). It was FrontDeskSearchPage: find a customer with their orders,
-   and create an order for one (NewOrderForm in Components/Orders). A new customer is added in NewCustomerWindow, from the menu. *@
-<h1>Customers</h1>
+@* FrontDesk's start page (§4, Web pages, milestone 2): the search, today's fittings, the new orders, and the orders ready for pickup.
+   It was FrontDeskSearchPage. New orders and new customers are made in the windows the menu opens (NewOrderWindow, NewCustomerWindow). *@
+<h1>Front desk</h1>
 
-<input id="search" @bind="_search" placeholder="Search by name, phone or email" />
+<input id="search" @bind="_search" placeholder="Name, phone, email or order number" />
 <button id="search-button" @onclick="Search">Search</button>
 
 @if (_error is not null)
@@ -24,11 +24,10 @@ else if (_searched && _results.Count == 0)
     {
         <li>
             @customer.Name, @customer.Phone
-            <button class="neworder" @onclick="() => ChooseCustomer(customer)">New order</button>
             <div class="orders">
                 @foreach (var order in OrdersOf(customer))
                 {
-                    <a href="orders/@order.Id">@order.WorkDescription (@order.Status)</a>
+                    <a href="orders/@order.Id">@order.OrderNumber @order.WorkDescription (@order.Status)</a>
                 }
             </div>
         </li>
@@ -65,12 +64,6 @@ else if (_searched && _results.Count == 0)
     <OrderList Orders="_readyLong" />
 </section>
 
-@* The order form comes after the customer form, so "form" in the tests is still the customer form. *@
-@if (_orderCustomer is not null)
-{
-    <NewOrderForm Customer="_orderCustomer" EarlierOrders="OrdersOf(_orderCustomer)" OnCreated="CloseOrderForm" OnError="ShowError" />
-}
-
 @code {
     // Today's fittings, from midnight to midnight here (GET /fittings?from=&to=).
     private List<FittingOverviewDto> _fittings = [];
@@ -106,7 +99,7 @@ else if (_searched && _results.Count == 0)
     // The customers to show. The search fills it.
     private readonly List<CustomerDto> _results = [];
 
-    // Each customer's orders, shown under the customer and in the order form (GET /orders?customerId=).
+    // Each customer's orders, shown under the customer (GET /orders?customerId=).
     private readonly Dictionary<Guid, List<OrderDto>> _ordersByCustomer = new();
 
     private string _search = "";
@@ -114,9 +107,6 @@ else if (_searched && _results.Count == 0)
     // "No customers found" is only shown after a search, not before the first one.
     private bool _searched;
     private string? _error;
-
-    // The customer the new order is for, chosen with the button in the results.
-    private CustomerDto? _orderCustomer;
 
     // An API that does not answer gives HttpRequestException: the page says so instead of crashing.
     private async Task Search()
@@ -152,24 +142,6 @@ else if (_searched && _results.Count == 0)
         }
         _searched = true;
     }
-
-    // Reads the customer's orders again, so the form can link to the newest one.
-    private async Task ChooseCustomer(CustomerDto customer)
-    {
-        await LoadOrders(customer);
-        _orderCustomer = customer;
-    }
-
-    // Reads the customer's orders again, so the new order shows under the customer.
-    private async Task CloseOrderForm()
-    {
-        var customer = _orderCustomer!;
-        _error = null;
-        _orderCustomer = null;
-        await LoadOrders(customer);
-    }
-
-    private void ShowError(string message) => _error = message;
 
     // GET /orders?customerId=
     private async Task LoadOrders(CustomerDto customer) =>
