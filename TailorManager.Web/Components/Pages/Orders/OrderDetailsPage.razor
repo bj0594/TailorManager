@@ -30,8 +30,19 @@ else
         </table>
     </header>
 
-    <p class="status">Status: @_item.Status</p>
-    <p class="customer">@_customer?.Name, @_customer?.Phone</p>
+    @* The column to the right, fixed while the timeline scrolls (§4, Web pages). *@
+    <aside class="details">
+        <p class="status">Status: @StatusIcons.For(_item.Status) @_item.Status</p>
+        <p class="assigned">Employee: @(_item.AssignedEmployeeName ?? "Nobody yet")</p>
+        <p class="due-date">Due: @(_item.DueDate?.ToString("dd.MM.yyyy") ?? "No due date")</p>
+        <p class="customer">@_customer?.Name, @_customer?.Phone, @_customer?.Email</p>
+        @if (_item.RelatedOrderId is { } earlierId)
+        {
+            <p class="earlier-order">Earlier order: <a href="orders/@earlierId">open</a></p>
+        }
+        <p class="next-fitting">Next fitting: @(NextFitting()?.ScheduledAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm") ?? "None")</p>
+        <p class="payment">@(_item.IsCovered ? "Covered" : "Payable")</p>
+    </aside>
 
     <p class="current-price">Agreed price: @_item.CurrentAgreedPrice</p>
 
@@ -88,6 +99,10 @@ else
         }
         _customer = await Customers.GetCustomerAsync(_item.CustomerId);
     }
+
+    // The first fitting that is not completed.
+    private FittingDto? NextFitting() =>
+        (_item!.Fittings ?? []).Where(f => f.CompletedAt is null).OrderBy(f => f.ScheduledAt).FirstOrDefault();
 
     private Task StartWork() => Run(() => Client.StartWorkAsync(Id));
 
