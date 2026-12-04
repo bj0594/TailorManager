@@ -54,6 +54,25 @@ public class NewOrderWindowTests : PageTestContext
         Assert.False(window.Find("button.next").HasAttribute("disabled"));
     }
 
+    [Fact]
+    public void NewOrderWindow_ReclamationWithoutEarlierOrder_CannotGoOn()
+    {
+        // Arrange: a reclamation for Anna, who has an earlier order
+        _products.Items.Add(TestDtos.ShortenTrousers());
+        var window = Render<NewOrderWindow>();
+        ChooseType(window, "Reclamation");
+        var customer = ChooseCustomer(window);
+        var earlier = TestDtos.NewOrder(customer.Id) with { Status = "Delivered", OrderNumber = Examples.FirstOrderNumber };
+        _orders.Items.Add(earlier);
+        AddProduct(window);
+        Describe(window);
+
+        // Assert: Next only when the earlier order is chosen
+        Assert.True(window.Find("button.next").HasAttribute("disabled"));
+        window.Find("#relatedOrder").Change(earlier.Id.ToString());
+        Assert.False(window.Find("button.next").HasAttribute("disabled"));
+    }
+
     // Step 1: the type, then Next.
     private static void ChooseType(IRenderedComponent<NewOrderWindow> window, string type)
     {
@@ -71,6 +90,20 @@ public class NewOrderWindowTests : PageTestContext
         window.Find("ul.customer-results button.choose").Click();
         Next(window);
         return customer;
+    }
+
+    // Step 3: the first product in the list, then Next.
+    private static void AddProduct(IRenderedComponent<NewOrderWindow> window)
+    {
+        window.Find("button.add-product").Click();
+        Next(window);
+    }
+
+    // Step 4: the work description, then Next.
+    private static void Describe(IRenderedComponent<NewOrderWindow> window)
+    {
+        window.Find("#workDescription").Change(Examples.WorkDescription);
+        Next(window);
     }
 
     // Step 3: a manual line, "Extra lining" for 200 (§4).
