@@ -15,13 +15,25 @@ else if (_item is null)
 }
 else
 {
-    <h1>@_item.WorkDescription</h1>
+    <header class="order-top">
+        <p class="order-number">Order @_item.OrderNumber</p>
+        <h1>@_item.WorkDescription</h1>
+        <p class="outstanding-balance">Outstanding balance: @_item.OutstandingBalance</p>
+        <table class="lines">
+            @foreach (var line in _item.Lines ?? [])
+            {
+                <tr class="line">
+                    <td>@line.Quantity × @line.Description</td>
+                    <td>@line.LineTotal kr</td>
+                </tr>
+            }
+        </table>
+    </header>
 
     <p class="status">Status: @_item.Status</p>
     <p class="customer">@_customer?.Name, @_customer?.Phone</p>
 
     <p class="current-price">Agreed price: @_item.CurrentAgreedPrice</p>
-    <p class="outstanding-balance">Outstanding balance: @_item.OutstandingBalance</p>
 
     <ApprovalList Order="_item" />
     <DecisionRequestList Order="_item" Run="Run" />
