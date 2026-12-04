@@ -1,5 +1,6 @@
 @inject ICustomersClient Customers
 @inject IProductsClient Products
+@inject IOrdersClient Orders
 
 @* A new order, one step at a time, in a window over the page (§3, Create an order).
    Next is only possible when the step is filled in, Previous goes back, and the X closes the window without creating anything. *@
@@ -81,6 +82,29 @@
             </ul>
         }
 
+        @if (_step == 4)
+        {
+            <input id="workDescription" @bind="_workDescription" placeholder="Work description" />
+            <label>
+                Due date (optional)
+                <input id="dueDate" type="date" @bind="_dueDate" />
+            </label>
+        }
+
+        @if (_step == 5)
+        {
+            <label>
+                Earlier order @(_type == "Reclamation" ? "(required for a reclamation)" : "(optional)")
+                <select id="relatedOrder" @bind="_relatedOrderId">
+                    <option value="">No earlier order</option>
+                    @foreach (var earlier in _earlierOrders)
+                    {
+                        <option value="@earlier.Id">@earlier.OrderNumber @earlier.WorkDescription (@earlier.Status)</option>
+                    }
+                </select>
+            </label>
+        }
+
         @if (_error is not null)
         {
             <p class="error">@_error</p>
@@ -128,12 +152,22 @@
     private string _lineDescription = "";
     private decimal? _linePrice;
 
+    // Step 4: the work description, and a due date if the customer has one.
+    private string _workDescription = "";
+    private DateOnly? _dueDate;
+
+    // Step 5: the customer's orders, and the one this order is linked to ("" for none).
+    private List<OrderDto> _earlierOrders = [];
+    private string _relatedOrderId = "";
+
     // True when the step is filled in.
     private bool CanGoOn() => _step switch
     {
         1 => _type != "",
         2 => _customer is not null,
         3 => _lines.Count > 0,
+        4 => !string.IsNullOrWhiteSpace(_workDescription),
+        5 => _type != "Reclamation" || _relatedOrderId != "",
         _ => false
     };
 
@@ -166,6 +200,10 @@
         if (_step == 3)
         {
             _products = await Products.ListProductsAsync(_type);
+        }
+        if (_step == 5)
+        {
+            _earlierOrders = await Orders.ListOrdersAsync(customerId: _customer!.Id);
         }
     }
 
