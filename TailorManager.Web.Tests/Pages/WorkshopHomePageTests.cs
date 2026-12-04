@@ -1,0 +1,36 @@
+using Bunit;
+using Microsoft.AspNetCore.Components;
+using Microsoft.Extensions.DependencyInjection;
+using TailorManager.Web.Api;
+using TailorManager.Web.Components.Pages.Workshop;
+
+namespace TailorManager.Web.Tests;
+
+// Renders WorkshopHomePage with the fake clients from PageTestContext (§5, The Workshop start page).
+public class WorkshopHomePageTests : PageTestContext
+{
+    [Fact]
+    public void WorkshopHomePage_Always_ShowsTheNewestMyAndTheMostUrgentOrders()
+    {
+        // Arrange: Ola's order is due in two days and was made yesterday. The other one is new, without a due date.
+        _orders.MyEmployeeId = Guid.NewGuid();
+        _orders.Items.Add(TestDtos.NewOrder() with
+        {
+            CreatedAt = DateTimeOffset.Now.AddDays(-1),
+            DueDate = DateOnly.FromDateTime(DateTime.Today.AddDays(2)),
+            AssignedEmployeeId = _orders.MyEmployeeId
+        });
+        _orders.Items.Add(TestDtos.NewOrder(workDescription: Examples.OtherWorkDescription));
+
+        // Act
+        var page = Render<WorkshopHomePage>();
+
+        // Assert
+        page.WaitForAssertion(() =>
+        {
+            Assert.Contains(Examples.OtherWorkDescription, page.FindAll(".newest li")[0].TextContent);
+            Assert.Contains(Examples.WorkDescription, Assert.Single(page.FindAll(".mine li")).TextContent);
+            Assert.Contains(Examples.WorkDescription, page.FindAll(".urgent li")[0].TextContent);
+        });
+    }
+}
