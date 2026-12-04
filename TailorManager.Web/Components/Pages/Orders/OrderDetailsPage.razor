@@ -61,6 +61,10 @@ else
     <nav class="actions">
         @if (Tokens.Role == Roles.Workshop)
         {
+            if (!Is("Delivered"))
+            {
+                <button class="take" @onclick="TakeOrder">Take the order</button>
+            }
             if (Is("Submitted"))
             {
                 <button class="start" @onclick="StartWork">Start</button>
@@ -124,6 +128,9 @@ else
     // The first fitting that is not completed.
     private FittingDto? NextFitting() =>
         (_item!.Fittings ?? []).Where(f => f.CompletedAt is null).OrderBy(f => f.ScheduledAt).FirstOrDefault();
+
+    // The order becomes mine (PATCH /orders/{id}/assign). The one who had it gets a notification.
+    private Task TakeOrder() => Run(() => Client.AssignToMeAsync(_item!.Id));
 
     private Task StartWork() => Run(() => Client.StartWorkAsync(Id));
 
