@@ -33,4 +33,37 @@ public partial class OrderDetailsPageTests
         Assert.Contains("Shorten trousers", lines[0].TextContent);
         Assert.Contains("450", lines[0].TextContent);
     }
+
+    [Fact]
+    public void OrderDetailsPage_DetailsColumn_ShowsTheStatusTheEmployeeTheDatesTheCustomerAndPayable()
+    {
+        // Arrange: a reclamation Ola has, due 7 December, with a fitting 3 December at 10:00
+        var earlierId = Guid.NewGuid();
+        var fittingAt = new DateTimeOffset(2026, 12, 3, 10, 0, 0, TimeSpan.Zero);
+        var order = TestDtos.NewOrder() with
+        {
+            Status = "WaitingForFitting",
+            AssignedEmployeeName = "Ola N.",
+            DueDate = new DateOnly(2026, 12, 7),
+            RelatedOrderId = earlierId,
+            Fittings = [new FittingDto(Guid.NewGuid(), fittingAt, null, null)],
+            IsCovered = true
+        };
+
+        // Act
+        var page = RenderOrder(order);
+
+        // Assert
+        var details = page.Find("aside.details");
+        Assert.Contains("WaitingForFitting", details.QuerySelector(".status")!.TextContent);
+        Assert.Contains("Ola N.", details.QuerySelector(".assigned")!.TextContent);
+        Assert.Contains("07.12.2026", details.QuerySelector(".due-date")!.TextContent);
+        var customer = details.QuerySelector(".customer")!.TextContent;
+        Assert.Contains(Examples.CustomerName, customer);
+        Assert.Contains(Examples.CustomerPhone, customer);
+        Assert.Contains(Examples.CustomerEmail, customer);
+        Assert.Equal($"orders/{earlierId}", details.QuerySelector(".earlier-order a")!.GetAttribute("href"));
+        Assert.Contains(fittingAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm"), details.QuerySelector(".next-fitting")!.TextContent);
+        Assert.Contains("Covered", details.QuerySelector(".payment")!.TextContent);
+    }
 }
