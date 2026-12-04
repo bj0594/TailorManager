@@ -96,6 +96,29 @@ public class NewOrderWindowTests : PageTestContext
         Assert.Contains("Payable", window.Find(".summary .payment").TextContent);
     }
 
+    [Fact]
+    public void NewOrderWindow_ReclamationSummary_ShowsCoveredAndZero()
+    {
+        // Arrange: a reclamation of order 1001, with Shorten trousers
+        _products.Items.Add(TestDtos.ShortenTrousers());
+        var window = Render<NewOrderWindow>();
+        ChooseType(window, "Reclamation");
+        var customer = ChooseCustomer(window);
+        var earlier = TestDtos.NewOrder(customer.Id) with { Status = "Delivered" };
+        _orders.Items.Add(earlier);
+        AddProduct(window);
+        Describe(window);
+        window.Find("#relatedOrder").Change(earlier.Id.ToString());
+        Next(window);
+
+        // Act
+        SignForm(window);
+
+        // Assert
+        Assert.Contains("0 kr", window.Find(".summary .total").TextContent);
+        Assert.Contains("Covered", window.Find(".summary .payment").TextContent);
+    }
+
     // Step 1: the type, then Next.
     private static void ChooseType(IRenderedComponent<NewOrderWindow> window, string type)
     {
