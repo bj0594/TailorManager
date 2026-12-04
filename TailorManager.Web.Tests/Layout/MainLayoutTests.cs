@@ -103,6 +103,23 @@ public class MainLayoutTests : PageTestContext
     }
 
     [Fact]
+    public void MainLayout_NewOrder_OpensTheWindowAndTheXClosesIt()
+    {
+        // Arrange
+        _tokens.Token = "token";
+        _tokens.Role = Roles.FrontDesk;
+        var layout = Render<MainLayout>(p => p.Add(l => l.Body, "<p>page</p>"));
+
+        // Act and assert: the window opens over the page
+        layout.Find("button.new-order").Click();
+        Assert.NotNull(layout.Find(".new-order-window"));
+
+        // Act and assert: the X closes it
+        layout.Find(".new-order-window button.close").Click();
+        Assert.Empty(layout.FindAll(".new-order-window"));
+    }
+
+    [Fact]
     public void MainLayout_LoggedOut_LinksNoPages()
     {
         // Act
