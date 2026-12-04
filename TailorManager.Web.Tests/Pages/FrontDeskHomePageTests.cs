@@ -3,14 +3,14 @@ using TailorManager.Web.Components.Pages.FrontDesk;
 
 namespace TailorManager.Web.Tests;
 
-// Renders FrontDeskSearchPage with the fake clients from PageTestContext, so the tests need no API.
-public class FrontDeskSearchPageTests : PageTestContext
+// Renders FrontDeskHomePage with the fake clients from PageTestContext, so the tests need no API.
+public class FrontDeskHomePageTests : PageTestContext
 {
     [Fact]
-    public void FrontDeskSearchPage_AddCustomer_SendsItToTheApi()
+    public void FrontDeskHomePage_AddCustomer_SendsItToTheApi()
     {
         // Arrange
-        var page = Render<FrontDeskSearchPage>();
+        var page = Render<FrontDeskHomePage>();
 
         // Act
         page.Find("#name").Change(Examples.CustomerName);
@@ -24,10 +24,10 @@ public class FrontDeskSearchPageTests : PageTestContext
     }
 
     [Fact]
-    public void FrontDeskSearchPage_AddCustomer_ShowsItInTheResults()
+    public void FrontDeskHomePage_AddCustomer_ShowsItInTheResults()
     {
         // Arrange
-        var page = Render<FrontDeskSearchPage>();
+        var page = Render<FrontDeskHomePage>();
 
         // Act
         page.Find("#name").Change(Examples.CustomerName);
@@ -41,12 +41,12 @@ public class FrontDeskSearchPageTests : PageTestContext
     }
 
     [Fact]
-    public void FrontDeskSearchPage_Search_ShowsOnlyMatching()
+    public void FrontDeskHomePage_Search_ShowsOnlyMatching()
     {
         // Arrange
         _customers.Items.Add(TestDtos.NewCustomer());
         _customers.Items.Add(TestDtos.NewCustomer(Examples.OtherCustomerName));
-        var page = Render<FrontDeskSearchPage>();
+        var page = Render<FrontDeskHomePage>();
 
         // Act
         page.Find("#search").Change(Examples.CustomerName);
@@ -58,14 +58,14 @@ public class FrontDeskSearchPageTests : PageTestContext
     }
 
     [Fact]
-    public void FrontDeskSearchPage_Search_ShowsEachCustomersOrders()
+    public void FrontDeskHomePage_Search_ShowsEachCustomersOrders()
     {
         // Arrange: one order for the customer, and one for someone else
         var customer = TestDtos.NewCustomer();
         _customers.Items.Add(customer);
         _orders.Items.Add(TestDtos.NewOrder(customer.Id));
         _orders.Items.Add(TestDtos.NewOrder(workDescription: Examples.OtherWorkDescription));
-        var page = Render<FrontDeskSearchPage>();
+        var page = Render<FrontDeskHomePage>();
 
         // Act
         page.Find("#search").Change(Examples.CustomerName);
@@ -81,12 +81,12 @@ public class FrontDeskSearchPageTests : PageTestContext
     }
 
     [Fact]
-    public void FrontDeskSearchPage_CreateOrder_SendsItToTheApi()
+    public void FrontDeskHomePage_CreateOrder_SendsItToTheApi()
     {
         // Arrange
         var customer = TestDtos.NewCustomer();
         _customers.Items.Add(customer);
-        var page = Render<FrontDeskSearchPage>();
+        var page = Render<FrontDeskHomePage>();
         page.Find("#search").Change(Examples.CustomerName);
         page.Find("#search-button").Click();
 
@@ -102,11 +102,11 @@ public class FrontDeskSearchPageTests : PageTestContext
     }
 
     [Fact]
-    public void FrontDeskSearchPage_CreateOrder_ShowsItUnderTheCustomer()
+    public void FrontDeskHomePage_CreateOrder_ShowsItUnderTheCustomer()
     {
         // Arrange
         _customers.Items.Add(TestDtos.NewCustomer());
-        var page = Render<FrontDeskSearchPage>();
+        var page = Render<FrontDeskHomePage>();
         page.Find("#search").Change(Examples.CustomerName);
         page.Find("#search-button").Click();
 
@@ -121,14 +121,14 @@ public class FrontDeskSearchPageTests : PageTestContext
     }
 
     [Fact]
-    public void FrontDeskSearchPage_CreateOrderWithEarlierOrder_SendsTheLink()
+    public void FrontDeskHomePage_CreateOrderWithEarlierOrder_SendsTheLink()
     {
         // Arrange: the customer has an earlier order
         var customer = TestDtos.NewCustomer();
         _customers.Items.Add(customer);
         var earlier = TestDtos.NewOrder(customer.Id);
         _orders.Items.Add(earlier);
-        var page = Render<FrontDeskSearchPage>();
+        var page = Render<FrontDeskHomePage>();
         page.Find("#search").Change(Examples.CustomerName);
         page.Find("#search-button").Click();
 
@@ -145,11 +145,11 @@ public class FrontDeskSearchPageTests : PageTestContext
     }
 
     [Fact]
-    public void FrontDeskSearchPage_SearchWithoutMatches_ShowsNoCustomersFound()
+    public void FrontDeskHomePage_SearchWithoutMatches_ShowsNoCustomersFound()
     {
         // Arrange
         _customers.Items.Add(TestDtos.NewCustomer());
-        var page = Render<FrontDeskSearchPage>();
+        var page = Render<FrontDeskHomePage>();
 
         // Act
         page.Find("#search").Change(Examples.OtherCustomerName);
@@ -160,11 +160,11 @@ public class FrontDeskSearchPageTests : PageTestContext
     }
 
     [Fact]
-    public void FrontDeskSearchPage_ApiDoesNotAnswer_ShowsCouldNotLoadCustomers()
+    public void FrontDeskHomePage_ApiDoesNotAnswer_ShowsCouldNotLoadCustomers()
     {
         // Arrange
         _customers.LoadFail = new HttpRequestException("No connection could be made.");
-        var page = Render<FrontDeskSearchPage>();
+        var page = Render<FrontDeskHomePage>();
 
         // Act
         page.Find("#search").Change(Examples.CustomerName);
@@ -175,12 +175,12 @@ public class FrontDeskSearchPageTests : PageTestContext
     }
 
     [Fact]
-    public void FrontDeskSearchPage_CreateOrderRejected_ShowsTheMessage()
+    public void FrontDeskHomePage_CreateOrderRejected_ShowsTheMessage()
     {
         // Arrange
         _customers.Items.Add(TestDtos.NewCustomer());
         _orders.Fail = new HttpRequestException("The earlier order belongs to another customer.");
-        var page = Render<FrontDeskSearchPage>();
+        var page = Render<FrontDeskHomePage>();
         page.Find("#search").Change(Examples.CustomerName);
         page.Find("#search-button").Click();
 
@@ -196,10 +196,10 @@ public class FrontDeskSearchPageTests : PageTestContext
     }
 
     [Fact]
-    public void FrontDeskSearchPage_AddCustomerWithoutPhone_ShowsTheMissingField()
+    public void FrontDeskHomePage_AddCustomerWithoutPhone_ShowsTheMissingField()
     {
         // Arrange
-        var page = Render<FrontDeskSearchPage>();
+        var page = Render<FrontDeskHomePage>();
 
         // Act: everything but the phone number
         page.Find("#name").Change(Examples.CustomerName);
@@ -213,11 +213,11 @@ public class FrontDeskSearchPageTests : PageTestContext
     }
 
     [Fact]
-    public void FrontDeskSearchPage_AddCustomerRejected_ShowsTheMessage()
+    public void FrontDeskHomePage_AddCustomerRejected_ShowsTheMessage()
     {
         // Arrange: the API says no, with its message
         _customers.Fail = new HttpRequestException("The storage is unavailable.");
-        var page = Render<FrontDeskSearchPage>();
+        var page = Render<FrontDeskHomePage>();
 
         // Act
         page.Find("#name").Change(Examples.CustomerName);
@@ -231,12 +231,12 @@ public class FrontDeskSearchPageTests : PageTestContext
     }
 
     [Fact]
-    public void FrontDeskSearchPage_NegativePrice_ShowsTheMessage()
+    public void FrontDeskHomePage_NegativePrice_ShowsTheMessage()
     {
         // Arrange: the API says no, with its message
         _customers.Items.Add(TestDtos.NewCustomer());
         _orders.Fail = new HttpRequestException("The price cannot be negative.");
-        var page = Render<FrontDeskSearchPage>();
+        var page = Render<FrontDeskHomePage>();
         page.Find("#search").Change(Examples.CustomerName);
         page.Find("#search-button").Click();
 
@@ -251,11 +251,11 @@ public class FrontDeskSearchPageTests : PageTestContext
     }
 
     [Fact]
-    public void FrontDeskSearchPage_OrderWithoutWorkDescription_ShowsTheMessage()
+    public void FrontDeskHomePage_OrderWithoutWorkDescription_ShowsTheMessage()
     {
         // Arrange
         _customers.Items.Add(TestDtos.NewCustomer());
-        var page = Render<FrontDeskSearchPage>();
+        var page = Render<FrontDeskHomePage>();
         page.Find("#search").Change(Examples.CustomerName);
         page.Find("#search-button").Click();
 

@@ -2,8 +2,9 @@
 @inject ICustomersClient Client
 @inject IOrdersClient Orders
 
-@* Find a customer with their orders, add a customer, and create an order for one (§5, Find customers).
-   The forms are components: NewCustomerForm in Components/Customers, NewOrderForm in Components/Orders. *@
+@* FrontDesk's start page (§4, Web pages, milestone 2). It was FrontDeskSearchPage: find a customer with their orders,
+   add a customer, and create an order for one. The forms are components: NewCustomerForm in Components/Customers,
+   NewOrderForm in Components/Orders. *@
 <h1>Customers</h1>
 
 <NewCustomerForm OnAdded="AddToResults" OnError="ShowError" />
