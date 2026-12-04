@@ -1,8 +1,8 @@
-@* A list of orders, each with a link to its page. Used by WorkshopOrdersPage and FrontDeskOrdersPage. *@
+@* A list of orders, each with its number and a link to its page. Used by WorkshopOrdersPage and the start pages. *@
 <ul>
     @foreach (var order in Orders)
     {
-        <li><a href="orders/@order.Id">@order.WorkDescription (@order.Status)</a></li>
+        <li><a href="orders/@order.Id">@order.OrderNumber @order.WorkDescription (@order.Status)</a></li>
     }
 </ul>
 
