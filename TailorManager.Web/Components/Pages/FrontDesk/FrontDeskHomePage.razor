@@ -47,6 +47,11 @@ else if (_searched && _results.Count == 0)
     </ul>
 </section>
 
+<section class="newest">
+    <h2>New orders</h2>
+    <OrderList Orders="_newest" />
+</section>
+
 @* The order form comes after the customer form, so "form" in the tests is still the customer form. *@
 @if (_orderCustomer is not null)
 {
@@ -57,10 +62,14 @@ else if (_searched && _results.Count == 0)
     // Today's fittings, from midnight to midnight here (GET /fittings?from=&to=).
     private List<FittingOverviewDto> _fittings = [];
 
+    // The submitted orders, newest first (GET /orders?status=Submitted&sort=newest).
+    private List<OrderDto> _newest = [];
+
     protected override async Task OnInitializedAsync()
     {
         var today = new DateTimeOffset(DateTime.Today);
         _fittings = await Orders.ListFittingsAsync(today, today.AddDays(1));
+        _newest = await Orders.ListOrdersAsync("Submitted", sort: "newest");
     }
 
     // The customers to show. The search fills it, and a new customer is added to it.
