@@ -1,3 +1,6 @@
+@inject ICustomersClient Customers
+@inject IProductsClient Products
+
 @* A new order, one step at a time, in a window over the page (§3, Create an order).
    Next is only possible when the step is filled in, Previous goes back, and the X closes the window without creating anything. *@
 <div class="window-backdrop">
@@ -27,6 +30,35 @@
             </label>
         }
 
+        @if (_step == 2)
+        {
+            if (_customer is not null)
+            {
+                <p class="chosen-customer">@_customer.Name, @_customer.Phone</p>
+            }
+            <input id="customer-search" @bind="_customerSearch" placeholder="Name, phone or email" />
+            <button class="find-customer" @onclick="FindCustomers">Search</button>
+            <ul class="customer-results">
+                @foreach (var customer in _customerResults)
+                {
+                    <li>
+                        @customer.Name, @customer.Phone
+                        <button class="choose" @onclick="() => _customer = customer">Choose</button>
+                    </li>
+                }
+            </ul>
+        }
+
+        @if (_step == 3)
+        {
+            <ul class="products">
+                @foreach (var product in _products)
+                {
+                    <li>@product.Name, @product.Price kr</li>
+                }
+            </ul>
+        }
+
         <footer>
             @if (_step > 1)
             {
@@ -51,16 +83,32 @@
     // Step 1: NewGarment, Repair or Reclamation.
     private string _type = "";
 
+    // Step 2: the customer the order is for.
+    private CustomerDto? _customer;
+    private string _customerSearch = "";
+    private List<CustomerDto> _customerResults = [];
+
+    // Step 3: the products and services for the type (GET /products?orderType=).
+    private List<ProductDto> _products = [];
+
     // True when the step is filled in.
     private bool CanGoOn() => _step switch
     {
         1 => _type != "",
+        2 => _customer is not null,
         _ => false
     };
 
-    private Task Next()
+    // The next step reads what it shows: the products for the type.
+    private async Task Next()
     {
         _step++;
-        return Task.CompletedTask;
+        if (_step == 3)
+        {
+            _products = await Products.ListProductsAsync(_type);
+        }
     }
+
+    private async Task FindCustomers() =>
+        _customerResults = await Customers.FindCustomersAsync(string.IsNullOrWhiteSpace(_customerSearch) ? null : _customerSearch);
 }
