@@ -51,4 +51,23 @@ public class WorkshopHomePageTests : PageTestContext
             Assert.Contains("The customer replied", notification);
         });
     }
+
+    [Fact]
+    public void WorkshopHomePage_Always_ShowsTheQueuesPayableAndCovered()
+    {
+        // Arrange: two payable and one covered order in progress
+        _orders.Summary.Add(new StatusCountDto("InProgress", 2, 1));
+
+        // Act
+        var page = Render<WorkshopHomePage>();
+
+        // Assert
+        page.WaitForAssertion(() =>
+        {
+            var row = page.Find(".queues tr.queue");
+            Assert.Contains("InProgress", row.TextContent);
+            Assert.Equal("2", row.QuerySelector(".payable")!.TextContent);
+            Assert.Equal("1", row.QuerySelector(".covered")!.TextContent);
+        });
+    }
 }
