@@ -153,6 +153,22 @@ public class NewOrderWindowTests : PageTestContext
         });
     }
 
+    [Fact]
+    public void NewOrderWindow_ClickX_ClosesWithoutCreatingAnything()
+    {
+        // Arrange: halfway through
+        var closed = false;
+        var window = Render<NewOrderWindow>(p => p.Add(x => x.OnClose, () => closed = true));
+        ChooseType(window, "Repair");
+
+        // Act
+        window.Find("button.close").Click();
+
+        // Assert
+        Assert.True(closed);
+        Assert.Empty(_orders.Items);
+    }
+
     // Step 1: the type, then Next.
     private static void ChooseType(IRenderedComponent<NewOrderWindow> window, string type)
     {
