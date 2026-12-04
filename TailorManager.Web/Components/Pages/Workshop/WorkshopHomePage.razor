@@ -1,5 +1,6 @@
 @page "/workshop"
 @inject IOrdersClient Orders
+@inject INotificationsClient Notifications
 
 @* Workshop's start page (§4, Web pages, milestone 2): the newest orders, my orders, my notifications,
    the most urgent orders (by due date), and the queues. *@
@@ -15,6 +16,18 @@
     <OrderList Orders="_mine" />
 </section>
 
+<section class="notifications">
+    <h2>My notifications</h2>
+    <ul>
+        @foreach (var notification in _notifications)
+        {
+            <li class="@(notification.ReadAt is null ? "unread" : "read")">
+                Order @notification.OrderNumber: @Describe(notification)
+            </li>
+        }
+    </ul>
+</section>
+
 <section class="urgent">
     <h2>Most urgent</h2>
     <OrderList Orders="_urgent" />
@@ -26,10 +39,21 @@
     private List<OrderDto> _mine = [];
     private List<OrderDto> _urgent = [];
 
+    // GET /notifications: unread first, then newest.
+    private List<NotificationDto> _notifications = [];
+
     protected override async Task OnInitializedAsync()
     {
+        _notifications = await Notifications.ListNotificationsAsync();
         _newest = await Orders.ListOrdersAsync(sort: "newest");
         _mine = await Orders.ListOrdersAsync(assignedToMe: true);
         _urgent = await Orders.ListOrdersAsync(sort: "dueDate");
     }
+
+    private static string Describe(NotificationDto notification) => notification.Type switch
+    {
+        "CustomerReplied" => "The customer replied",
+        "OrderTakenOver" => "Another employee took the order",
+        _ => notification.Type
+    };
 }
