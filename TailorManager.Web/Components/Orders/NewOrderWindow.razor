@@ -1,7 +1,66 @@
-@* A new order, one step at a time (§3, Create an order). *@
-<div class="window new-order-window">
+@* A new order, one step at a time, in a window over the page (§3, Create an order).
+   Next is only possible when the step is filled in, Previous goes back, and the X closes the window without creating anything. *@
+<div class="window-backdrop">
+    <div class="window new-order-window">
+        <header>
+            <h2>New order</h2>
+            <button class="close" @onclick="OnClose" title="Close">✕</button>
+        </header>
+
+        <ol class="steps">
+            @for (var i = 1; i <= StepNames.Length; i++)
+            {
+                <li class="@(i == _step ? "current" : "")">@StepNames[i - 1]</li>
+            }
+        </ol>
+
+        @if (_step == 1)
+        {
+            <label>
+                Type
+                <select id="type" @bind="_type">
+                    <option value="">Choose…</option>
+                    <option value="NewGarment">New garment</option>
+                    <option value="Repair">Repair</option>
+                    <option value="Reclamation">Reclamation</option>
+                </select>
+            </label>
+        }
+
+        <footer>
+            @if (_step > 1)
+            {
+                <button class="previous" @onclick="() => _step--">Previous</button>
+            }
+            @if (_step < StepNames.Length)
+            {
+                <button class="next" disabled="@(!CanGoOn())" @onclick="Next">Next</button>
+            }
+        </footer>
+    </div>
 </div>
 
 @code {
     [Parameter] public EventCallback OnClose { get; set; }
+
+    private static readonly string[] StepNames =
+        ["Type", "Customer", "Products and services", "Description and due date", "Earlier order", "Signed form", "Summary"];
+
+    private int _step = 1;
+
+    // Step 1: NewGarment, Repair or Reclamation.
+    private string _type = "";
+
+    // True when the step is filled in.
+    private bool CanGoOn() => _step switch
+    {
+        1 => _type != "",
+        _ => false
+    };
+
+    private Task Next()
+    {
+        _step++;
+        return Task.CompletedTask;
+    }
 }
