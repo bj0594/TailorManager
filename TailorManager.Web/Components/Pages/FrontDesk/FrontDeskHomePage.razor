@@ -4,11 +4,8 @@
 @inject NavigationManager Navigation
 
 @* FrontDesk's start page (§4, Web pages, milestone 2). It was FrontDeskSearchPage: find a customer with their orders,
-   add a customer, and create an order for one. The forms are components: NewCustomerForm in Components/Customers,
-   NewOrderForm in Components/Orders. *@
+   and create an order for one (NewOrderForm in Components/Orders). A new customer is added in NewCustomerWindow, from the menu. *@
 <h1>Customers</h1>
-
-<NewCustomerForm OnAdded="AddToResults" OnError="ShowError" />
 
 <input id="search" @bind="_search" placeholder="Search by name, phone or email" />
 <button id="search-button" @onclick="Search">Search</button>
@@ -106,7 +103,7 @@ else if (_searched && _results.Count == 0)
         }
     }
 
-    // The customers to show. The search fills it, and a new customer is added to it.
+    // The customers to show. The search fills it.
     private readonly List<CustomerDto> _results = [];
 
     // Each customer's orders, shown under the customer and in the order form (GET /orders?customerId=).
@@ -154,14 +151,6 @@ else if (_searched && _results.Count == 0)
             _error = "Could not load customers";
         }
         _searched = true;
-    }
-
-    // A new customer has no orders yet.
-    private void AddToResults(CustomerDto customer)
-    {
-        _error = null;
-        _results.Add(customer);
-        _ordersByCustomer[customer.Id] = [];
     }
 
     // Reads the customer's orders again, so the form can link to the newest one.

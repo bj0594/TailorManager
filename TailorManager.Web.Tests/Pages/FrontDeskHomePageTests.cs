@@ -10,40 +10,6 @@ namespace TailorManager.Web.Tests;
 public class FrontDeskHomePageTests : PageTestContext
 {
     [Fact]
-    public void FrontDeskHomePage_AddCustomer_SendsItToTheApi()
-    {
-        // Arrange
-        var page = Render<FrontDeskHomePage>();
-
-        // Act
-        page.Find("#name").Change(Examples.CustomerName);
-        page.Find("#email").Change(Examples.CustomerEmail);
-        page.Find("#phone").Change(Examples.CustomerPhone);
-        page.Find("#address").Change(Examples.CustomerAddress);
-        page.Find("form").Submit();
-
-        // Assert
-        page.WaitForAssertion(() => Assert.Single(_customers.Items));
-    }
-
-    [Fact]
-    public void FrontDeskHomePage_AddCustomer_ShowsItInTheResults()
-    {
-        // Arrange
-        var page = Render<FrontDeskHomePage>();
-
-        // Act
-        page.Find("#name").Change(Examples.CustomerName);
-        page.Find("#phone").Change(Examples.CustomerPhone);
-        page.Find("#email").Change(Examples.CustomerEmail);
-        page.Find("#address").Change(Examples.CustomerAddress);
-        page.Find("form").Submit();
-
-        // Assert
-        page.WaitForAssertion(() => Assert.Contains(Examples.CustomerName, page.Find(".results").TextContent));
-    }
-
-    [Fact]
     public void FrontDeskHomePage_Search_ShowsOnlyMatching()
     {
         // Arrange
@@ -196,41 +162,6 @@ public class FrontDeskHomePageTests : PageTestContext
         // Assert
         page.WaitForAssertion(() =>
             Assert.Contains("The earlier order belongs to another customer.", page.Find(".error").TextContent));
-    }
-
-    [Fact]
-    public void FrontDeskHomePage_AddCustomerWithoutPhone_ShowsTheMissingField()
-    {
-        // Arrange
-        var page = Render<FrontDeskHomePage>();
-
-        // Act: everything but the phone number
-        page.Find("#name").Change(Examples.CustomerName);
-        page.Find("#email").Change(Examples.CustomerEmail);
-        page.Find("#address").Change(Examples.CustomerAddress);
-        page.Find("form").Submit();
-
-        // Assert
-        page.WaitForAssertion(() => Assert.Contains("The phone is required.", page.Find(".error").TextContent));
-        Assert.Empty(_customers.Items);
-    }
-
-    [Fact]
-    public void FrontDeskHomePage_AddCustomerRejected_ShowsTheMessage()
-    {
-        // Arrange: the API says no, with its message
-        _customers.Fail = new HttpRequestException("The storage is unavailable.");
-        var page = Render<FrontDeskHomePage>();
-
-        // Act
-        page.Find("#name").Change(Examples.CustomerName);
-        page.Find("#phone").Change(Examples.CustomerPhone);
-        page.Find("#email").Change(Examples.CustomerEmail);
-        page.Find("#address").Change(Examples.CustomerAddress);
-        page.Find("form").Submit();
-
-        // Assert
-        page.WaitForAssertion(() => Assert.Contains("The storage is unavailable.", page.Find(".error").TextContent));
     }
 
     [Fact]
