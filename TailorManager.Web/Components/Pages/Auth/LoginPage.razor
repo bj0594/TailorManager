@@ -28,7 +28,7 @@
         _failed = !await Auth.LoginAsync(_username, _password);
         if (!_failed)
         {
-            Navigation.NavigateTo(Tokens.Role == Roles.Workshop ? "/workshop/orders" : "/front-desk");
+            Navigation.NavigateTo(Tokens.Role == Roles.Workshop ? "/workshop" : "/front-desk");
         }
     }
 }
