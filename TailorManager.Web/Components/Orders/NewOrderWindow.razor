@@ -276,14 +276,23 @@
             ? new NewOrderLineInput(null, l.Description, l.Quantity, l.UnitPrice)
             : new NewOrderLineInput(l.ProductId, null, l.Quantity, null)).ToList();
         Guid? relatedOrderId = _relatedOrderId == "" ? null : Guid.Parse(_relatedOrderId);
-        var order = await Orders.CreateOrderAsync(_customer!.Id, _type, _workDescription, lines, relatedOrderId, _dueDate);
-        await Orders.RecordInitialApprovalAsync(order.Id, "SignedForm", _signedForm);
-        if (_inspectionFee is > 0)
+        _error = null;
+        try
         {
-            await Orders.RecordInspectionFeeAgreementAsync(order.Id, _inspectionFee.Value, _inspectionFeeReference);
+            var order = await Orders.CreateOrderAsync(_customer!.Id, _type, _workDescription, lines, relatedOrderId, _dueDate);
+            await Orders.RecordInitialApprovalAsync(order.Id, "SignedForm", _signedForm);
+            if (_inspectionFee is > 0)
+            {
+                await Orders.RecordInspectionFeeAgreementAsync(order.Id, _inspectionFee.Value, _inspectionFeeReference);
+            }
+            Navigation.NavigateTo($"orders/{order.Id}");
+            await OnClose.InvokeAsync();
         }
-        Navigation.NavigateTo($"orders/{order.Id}");
-        await OnClose.InvokeAsync();
+        catch (HttpRequestException e)
+        {
+            // The API's message (400, 404 or 409), like "The earlier order belongs to another customer.". The window stays open.
+            _error = e.Message;
+        }
     }
 
     private void CustomerAdded(CustomerDto customer)
