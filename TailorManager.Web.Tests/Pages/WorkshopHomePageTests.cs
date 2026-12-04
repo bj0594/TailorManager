@@ -33,4 +33,22 @@ public class WorkshopHomePageTests : PageTestContext
             Assert.Contains(Examples.WorkDescription, page.FindAll(".urgent li")[0].TextContent);
         });
     }
+
+    [Fact]
+    public void WorkshopHomePage_Always_ShowsMyNotifications()
+    {
+        // Arrange: the customer replied on order 1001
+        _notifications.Items.Add(TestDtos.NewNotification(Guid.NewGuid()));
+
+        // Act
+        var page = Render<WorkshopHomePage>();
+
+        // Assert
+        page.WaitForAssertion(() =>
+        {
+            var notification = Assert.Single(page.FindAll(".notifications li")).TextContent;
+            Assert.Contains("1001", notification);
+            Assert.Contains("The customer replied", notification);
+        });
+    }
 }
