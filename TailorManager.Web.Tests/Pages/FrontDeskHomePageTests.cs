@@ -1,4 +1,6 @@
 using Bunit;
+using Microsoft.AspNetCore.Components;
+using Microsoft.Extensions.DependencyInjection;
 using TailorManager.Web.Components.Pages.FrontDesk;
 using TailorManager.Web.Api;
 
@@ -349,5 +351,22 @@ public class FrontDeskHomePageTests : PageTestContext
 
         // Assert
         page.WaitForAssertion(() => Assert.Contains("Could not load orders", page.Find(".lists-error").TextContent));
+    }
+
+    [Fact]
+    public void FrontDeskHomePage_SearchOrderNumber_OpensTheOrder()
+    {
+        // Arrange
+        var order = TestDtos.NewOrder() with { OrderNumber = Examples.FirstOrderNumber };
+        _orders.Items.Add(order);
+        var page = Render<FrontDeskHomePage>();
+
+        // Act
+        page.Find("#search").Change(Examples.FirstOrderNumber.ToString());
+        page.Find("#search-button").Click();
+
+        // Assert
+        var navigation = Services.GetRequiredService<NavigationManager>();
+        page.WaitForAssertion(() => Assert.EndsWith($"/orders/{order.Id}", navigation.Uri));
     }
 }
