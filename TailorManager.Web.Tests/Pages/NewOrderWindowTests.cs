@@ -193,6 +193,31 @@ public class NewOrderWindowTests : PageTestContext
         });
     }
 
+    [Fact]
+    public void NewOrderWindow_ApiSaysNo_ShowsTheMessageOnTheStep()
+    {
+        // Arrange: the API answers 409 with its message
+        _products.Items.Add(TestDtos.ShortenTrousers());
+        var window = Render<NewOrderWindow>();
+        ChooseType(window, "Repair");
+        ChooseCustomer(window);
+        AddProduct(window);
+        Describe(window);
+        Next(window);
+        SignForm(window);
+        _orders.Fail = new HttpRequestException("The earlier order belongs to another customer.");
+
+        // Act
+        window.Find("button.create").Click();
+
+        // Assert: the message, and the window stays on the summary
+        window.WaitForAssertion(() =>
+        {
+            Assert.Contains("The earlier order belongs to another customer.", window.Find(".error").TextContent);
+            Assert.NotNull(window.Find(".summary"));
+        });
+    }
+
     // Step 1: the type, then Next.
     private static void ChooseType(IRenderedComponent<NewOrderWindow> window, string type)
     {
