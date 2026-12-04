@@ -36,7 +36,7 @@ public class LoginPageTests : PageTestContext
 
         // Assert
         var navigation = Services.GetRequiredService<NavigationManager>();
-        page.WaitForAssertion(() => Assert.EndsWith("/workshop/orders", navigation.Uri));
+        page.WaitForAssertion(() => Assert.EndsWith("/workshop", navigation.Uri));
     }
 
     [Fact]
