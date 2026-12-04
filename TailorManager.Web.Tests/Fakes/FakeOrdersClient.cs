@@ -28,13 +28,29 @@ public class FakeOrdersClient : IOrdersClient
     public List<(Guid Id, string Method, string? DocumentReference)> InitialApprovals { get; } = [];
     public List<(Guid Id, decimal Amount, string DocumentReference)> InspectionFeeAgreements { get; } = [];
 
-    public Task<List<OrderDto>> ListOrdersAsync(string? status = null, Guid? customerId = null, string? sort = null) =>
-        LoadFail is not null
-            ? Task.FromException<List<OrderDto>>(LoadFail)
-            : Task.FromResult(Items
-                .Where(o => status is null || o.Status == status)
-                .Where(o => customerId is null || o.CustomerId == customerId)
-                .ToList());
+    // The logged-in employee, for assignedToMe. The tests that list "my orders" set it.
+    public Guid MyEmployeeId { get; set; }
+
+    // The filters and the sort like the API: newest first, or by due date without the delivered ones.
+    public Task<List<OrderDto>> ListOrdersAsync(string? status = null, Guid? customerId = null, string? sort = null, DateTimeOffset? readyBefore = null, bool assignedToMe = false)
+    {
+        if (LoadFail is not null)
+        {
+            return Task.FromException<List<OrderDto>>(LoadFail);
+        }
+        var orders = Items
+            .Where(o => status is null || o.Status == status)
+            .Where(o => customerId is null || o.CustomerId == customerId)
+            .Where(o => readyBefore is null || o.ReadyForPickupAt < readyBefore)
+            .Where(o => !assignedToMe || o.AssignedEmployeeId == MyEmployeeId);
+        orders = sort switch
+        {
+            "newest" => orders.OrderByDescending(o => o.CreatedAt),
+            "dueDate" => orders.Where(o => o.Status != "Delivered").OrderBy(o => o.DueDate == null).ThenBy(o => o.DueDate),
+            _ => orders
+        };
+        return Task.FromResult(orders.ToList());
+    }
 
     // An unknown id gets 404, like GetFromJsonAsync throws when the API says Not Found.
     public Task<OrderDto> GetOrderAsync(Guid id) =>

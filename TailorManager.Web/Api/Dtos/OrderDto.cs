@@ -5,4 +5,5 @@ namespace TailorManager.Web.Api;
 public record OrderDto(Guid Id, Guid CustomerId, string Type, string WorkDescription, decimal InitialAgreedPrice, decimal CurrentAgreedPrice, decimal OutstandingBalance, string Status, DateTimeOffset CreatedAt, Guid? RelatedOrderId,
     List<OrderHistoryDto>? History = null, List<CustomerDecisionRequestDto>? CustomerDecisionRequests = null, List<FittingDto>? Fittings = null,
     List<CommunicationDto>? Communications = null, List<CustomerApprovalDto>? CustomerApprovals = null,
-    int OrderNumber = 0);
+    int OrderNumber = 0, DateTimeOffset? ReadyForPickupAt = null, List<OrderLineDto>? Lines = null, bool IsCovered = false,
+    DateOnly? DueDate = null, Guid? AssignedEmployeeId = null, string? AssignedEmployeeName = null);

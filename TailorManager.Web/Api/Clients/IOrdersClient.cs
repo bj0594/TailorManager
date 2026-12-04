@@ -4,7 +4,8 @@ namespace TailorManager.Web.Api;
 // The actions have the names in §5, and throw HttpRequestException with the API's message when the API says no.
 public interface IOrdersClient
 {
-    Task<List<OrderDto>> ListOrdersAsync(string? status = null, Guid? customerId = null, string? sort = null);
+    // readyBefore: ready for pickup before the time. assignedToMe: only the logged-in employee's orders (assignedTo=me).
+    Task<List<OrderDto>> ListOrdersAsync(string? status = null, Guid? customerId = null, string? sort = null, DateTimeOffset? readyBefore = null, bool assignedToMe = false);
     Task<OrderDto> GetOrderAsync(Guid id);
     Task<OrderDto> CreateOrderAsync(Guid customerId, string type, string workDescription, IReadOnlyList<NewOrderLineInput> lines, Guid? relatedOrderId = null, DateOnly? dueDate = null);
     Task StartWorkAsync(Guid id);

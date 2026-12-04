@@ -439,4 +439,19 @@ public class OrdersClientTests
         Assert.Equal("SMS", body.GetProperty("channel").GetString());
         Assert.Equal(Examples.MessageContent, body.GetProperty("content").GetString());
     }
+
+    [Fact]
+    public async Task ListOrdersAsync_ReadyBeforeAndAssignedToMe_SendsThemInTheQuery()
+    {
+        // Arrange
+        var readyBefore = new DateTimeOffset(2026, 11, 16, 0, 0, 0, TimeSpan.FromHours(1));
+        _handler.Respond("/orders", "[]");
+
+        // Act
+        await _client.ListOrdersAsync(status: "ReadyForPickup", readyBefore: readyBefore, assignedToMe: true);
+
+        // Assert
+        var request = _handler.AssertSent(HttpMethod.Get, "/orders");
+        Assert.Equal($"?status=ReadyForPickup&readyBefore={Uri.EscapeDataString(readyBefore.ToString("O"))}&assignedTo=me", request.RequestUri!.Query);
+    }
 }
