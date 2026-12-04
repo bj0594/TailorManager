@@ -33,6 +33,21 @@
     <OrderList Orders="_urgent" />
 </section>
 
+<section class="queues">
+    <h2>Queues</h2>
+    <table>
+        <tr><th>Status</th><th>Payable</th><th>Covered</th></tr>
+        @foreach (var queue in _queues)
+        {
+            <tr class="queue">
+                <td><a href="workshop/orders/@queue.Status">@StatusIcons.For(queue.Status) @queue.Status</a></td>
+                <td class="payable">@queue.Payable</td>
+                <td class="covered">@queue.Covered</td>
+            </tr>
+        }
+    </table>
+</section>
+
 @code {
     // GET /orders?sort=newest, GET /orders?assignedTo=me and GET /orders?sort=dueDate.
     private List<OrderDto> _newest = [];
@@ -42,12 +57,16 @@
     // GET /notifications: unread first, then newest.
     private List<NotificationDto> _notifications = [];
 
+    // GET /orders/summary: per status but Delivered, the payable and the covered orders.
+    private List<StatusCountDto> _queues = [];
+
     protected override async Task OnInitializedAsync()
     {
         _notifications = await Notifications.ListNotificationsAsync();
         _newest = await Orders.ListOrdersAsync(sort: "newest");
         _mine = await Orders.ListOrdersAsync(assignedToMe: true);
         _urgent = await Orders.ListOrdersAsync(sort: "dueDate");
+        _queues = await Orders.GetQueueSummaryAsync();
     }
 
     private static string Describe(NotificationDto notification) => notification.Type switch
