@@ -73,6 +73,7 @@ public partial class OrderDetailsPageTests : PageTestContext
     [InlineData(Roles.Workshop, Roles.FrontDesk, "InProgress", "form.fitting")]
     [InlineData(Roles.Workshop, Roles.FrontDesk, "WaitingForFitting", "button.completefitting")]
     [InlineData(Roles.Workshop, Roles.FrontDesk, "InProgress", "form.communication")]
+    [InlineData(Roles.Workshop, Roles.FrontDesk, "InProgress", "button.take")]
     [InlineData(Roles.FrontDesk, Roles.Workshop, "ReadyForPickup", "form.payment")]
     [InlineData(Roles.FrontDesk, Roles.Workshop, "ReadyForPickup", "button.deliver")]
     [InlineData(Roles.FrontDesk, Roles.Workshop, "Submitted", "form.initialapproval")]

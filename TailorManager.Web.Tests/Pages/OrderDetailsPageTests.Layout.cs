@@ -85,4 +85,23 @@ public partial class OrderDetailsPageTests
         Assert.Empty(submitted.FindAll("form.payment"));
         Assert.Empty(submitted.FindAll("button.deliver"));
     }
+
+    [Fact]
+    public void OrderDetailsPage_TakeOrder_AssignsItToMe()
+    {
+        // Arrange: Kari's order, or nobody's
+        _tokens.Role = Roles.Workshop;
+        var order = TestDtos.NewOrder() with { Status = "InProgress" };
+        var page = RenderOrder(order);
+
+        // Act
+        page.Find("nav.actions button.take").Click();
+
+        // Assert
+        page.WaitForAssertion(() =>
+        {
+            Assert.Contains(order.Id, _orders.AssignedIds);
+            Assert.Contains("Ola N.", page.Find(".assigned").TextContent);
+        });
+    }
 }
