@@ -337,4 +337,17 @@ public class FrontDeskHomePageTests : PageTestContext
         // Assert
         page.WaitForAssertion(() => Assert.Contains(Examples.WorkDescription, Assert.Single(page.FindAll(".ready-long li")).TextContent));
     }
+
+    [Fact]
+    public void FrontDeskHomePage_OrdersDoNotLoad_ShowsCouldNotLoadOrders()
+    {
+        // Arrange: the API does not answer
+        _orders.LoadFail = new HttpRequestException("No connection");
+
+        // Act
+        var page = Render<FrontDeskHomePage>();
+
+        // Assert
+        page.WaitForAssertion(() => Assert.Contains("Could not load orders", page.Find(".lists-error").TextContent));
+    }
 }
