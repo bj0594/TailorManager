@@ -20,4 +20,41 @@ public class NewOrderWindowTests : PageTestContext
         window.Find("#type").Change("Repair");
         Assert.False(window.Find("button.next").HasAttribute("disabled"));
     }
+
+    [Fact]
+    public void NewOrderWindow_ProductStep_ShowsOnlyTheProductsForTheType()
+    {
+        // Arrange: a service for repairs, and a product only for new garments
+        _products.Items.Add(TestDtos.ShortenTrousers());
+        _products.Items.Add(TestDtos.BunadApron());
+        var window = Render<NewOrderWindow>();
+
+        // Act
+        ChooseType(window, "Repair");
+        ChooseCustomer(window);
+
+        // Assert
+        Assert.Contains("Shorten trousers", Assert.Single(window.FindAll("ul.products li")).TextContent);
+    }
+
+    // Step 1: the type, then Next.
+    private static void ChooseType(IRenderedComponent<NewOrderWindow> window, string type)
+    {
+        window.Find("#type").Change(type);
+        Next(window);
+    }
+
+    // Step 2: finds Anna Hansen, chooses her, then Next. Returns her.
+    private CustomerDto ChooseCustomer(IRenderedComponent<NewOrderWindow> window)
+    {
+        var customer = TestDtos.NewCustomer();
+        _customers.Items.Add(customer);
+        window.Find("#customer-search").Change(Examples.CustomerName);
+        window.Find("button.find-customer").Click();
+        window.Find("ul.customer-results button.choose").Click();
+        Next(window);
+        return customer;
+    }
+
+    private static void Next(IRenderedComponent<NewOrderWindow> window) => window.Find("button.next").Click();
 }
