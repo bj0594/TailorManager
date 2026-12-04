@@ -1,8 +1,15 @@
 @inject IOrdersClient Client
 
-<form class="note" @onsubmit="AddWorkNote">
-    <input @bind="_note" />
-    <button type="submit">Add</button>
+@* The row above the timeline (§4, Web pages): a note for the workshop, or an SMS or an email to the customer.
+   A note is only for the workshop. A message is queued, and the API sends it. *@
+<form class="note" @onsubmit="Send">
+    <select class="kind" @bind="_kind">
+        <option value="Note">Note</option>
+        <option value="SMS">SMS</option>
+        <option value="Email">Email</option>
+    </select>
+    <input @bind="_text" placeholder="@(_kind == "Note" ? "Note for the workshop" : "Message to the customer")" />
+    <button type="submit">@(_kind == "Note" ? "Add" : "Send")</button>
 </form>
 
 @code {
@@ -14,19 +21,23 @@
     // Shows a message on the page without calling the API.
     [Parameter, EditorRequired] public Action<string> ShowError { get; set; } = default!;
 
-    private string _note = "";
+    private string _kind = "Note";
+    private string _text = "";
 
-    // An empty note gets the API's validation answer, not a message, so the form checks it first.
-    private async Task AddWorkNote()
+    // An empty text gets the API's validation answer, not a message, so the form checks it first.
+    private async Task Send()
     {
-        if (string.IsNullOrWhiteSpace(_note))
+        if (string.IsNullOrWhiteSpace(_text))
         {
-            ShowError("The note is required.");
+            ShowError(_kind == "Note" ? "The note is required." : "The message is required.");
             return;
         }
-        if (await Run(() => Client.AddWorkNoteAsync(Order.Id, _note)))
+        var sent = _kind == "Note"
+            ? await Run(() => Client.AddWorkNoteAsync(Order.Id, _text))
+            : await Run(() => Client.SendMessageAsync(Order.Id, _kind, _text));
+        if (sent)
         {
-            _note = "";
+            _text = "";
         }
     }
 }
