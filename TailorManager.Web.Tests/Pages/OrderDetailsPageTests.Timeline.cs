@@ -101,4 +101,22 @@ public partial class OrderDetailsPageTests
         Assert.Equal("📨", invoice.QuerySelector(".icon")!.TextContent);
         Assert.Contains("1001-1", invoice.TextContent);
     }
+
+    [Fact]
+    public void OrderDetailsPage_FrontDeskRowAboveTheTimeline_SendsAnSmsAndHasNoNotes()
+    {
+        // Arrange: Kari at the counter (notes are for the workshop)
+        _tokens.Role = Roles.FrontDesk;
+        var order = TestDtos.NewOrder();
+        var page = RenderOrder(order);
+
+        // Act
+        Assert.DoesNotContain(page.FindAll("form.note select.kind option"), o => o.GetAttribute("value") == "Note");
+        page.Find("form.note select.kind").Change("SMS");
+        page.Find("form.note input").Change(Examples.MessageContent);
+        page.Find("form.note").Submit();
+
+        // Assert
+        page.WaitForAssertion(() => Assert.Contains((order.Id, "SMS", Examples.MessageContent), _orders.SentMessages));
+    }
 }
