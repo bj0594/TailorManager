@@ -28,4 +28,20 @@ public partial class OrderServiceTests
         Assert.Equal(Examples.AgreedPrice, approval.ApprovedAmount);
         Assert.Single(found.History, h => h.Type == ActivityType.InitialApprovalRecorded && h.RelatedEntityId == approval.Id);
     }
+
+    [Fact]
+    public void RecordSignature_WithInspectionFee_IsTheFeeAgreementToo()
+    {
+        // Arrange
+        var order = _app.AddOrder();
+
+        // Act
+        var signature = _service.RecordSignature(order.Id, Examples.CustomerName, Examples.SignaturePng, Examples.InspectionFeeAmount, _app.Employee);
+
+        // Assert: the fee is in the signed text, and the agreement points to the same signature
+        Assert.Contains("Undersøkelsesgebyr: 150 kr", signature.SignedText);
+        var fee = Assert.Single(_service.GetOrder(order.Id).CustomerApprovals, a => a.Scope == ApprovalScope.InspectionFee);
+        Assert.Equal(Examples.InspectionFeeAmount, fee.ApprovedAmount);
+        Assert.Equal(signature.Id.ToString(), fee.DocumentReference);
+    }
 }
