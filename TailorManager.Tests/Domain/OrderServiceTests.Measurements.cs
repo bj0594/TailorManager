@@ -23,4 +23,20 @@ public partial class OrderServiceTests
         Assert.Equal("Brystvidde: 92 cm", entry.Note);
         Assert.Equal(measurement.Id, entry.RelatedEntityId);
     }
+
+    [Fact]
+    public void RecordMeasurement_SameName_ReplacesTheValue()
+    {
+        // Arrange
+        var order = _app.AddOrder();
+        _service.RecordMeasurement(order.Id, Examples.MeasurementName, Examples.MeasurementValue, _app.Employee);
+
+        // Act: measured again at the fitting, with another way of writing the name
+        var result = _service.RecordMeasurement(order.Id, "brystvidde ", Examples.NewMeasurementValue, _app.Employee);
+
+        // Assert: one measurement, with the latest value, and both in the history
+        var measurement = Assert.Single(result.Measurements);
+        Assert.Equal(Examples.NewMeasurementValue, measurement.ValueCm);
+        Assert.Equal(2, result.History.Count(h => h.Type == ActivityType.MeasurementRecorded));
+    }
 }
