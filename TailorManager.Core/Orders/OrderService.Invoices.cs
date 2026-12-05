@@ -39,6 +39,18 @@ public partial class OrderService
         return Save(order);
     }
 
-    public Order RegisterInvoicePayment(Guid id, Guid invoiceId, string transactionReference, User employee) =>
-        throw new NotImplementedException();
+    // The invoice's payment, in any status but Delivered (§6). The status does not change: the order is delivered
+    // at the counter, when the rest is paid (OrderService.Payments.cs).
+    public Order RegisterInvoicePayment(Guid id, Guid invoiceId, string transactionReference, User employee)
+    {
+        var order = GetOrder(id);
+        RequireText(transactionReference, "The transaction reference is required.");
+        var invoice = order.Invoices.First(i => i.Id == invoiceId);
+        var now = _clock.GetUtcNow();
+        invoice.Status = InvoiceStatus.Paid;
+        invoice.PaidAt = now;
+        order.Payments.Add(new Payment { Id = Guid.NewGuid(), Amount = invoice.Amount, TransactionReference = transactionReference, InvoiceId = invoice.Id, PaidAt = now });
+        AddHistory(order, employee, ActivityType.PaymentReceived, invoice.InvoiceNumber, invoice.Id);
+        return Save(order);
+    }
 }
