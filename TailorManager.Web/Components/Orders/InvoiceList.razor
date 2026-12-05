@@ -1,0 +1,17 @@
+@* The invoices on the order (milestone 3): the number, what it is for, the amount, the due date and whether it is paid. *@
+@if ((Order.Invoices ?? []).Count > 0)
+{
+    <h2>Invoices</h2>
+    <ul class="invoices">
+        @foreach (var invoice in Order.Invoices!)
+        {
+            <li>
+                @invoice.InvoiceNumber, @invoice.Description, @invoice.Amount kr, due @invoice.DueDate.ToString("dd.MM.yyyy"), @invoice.Status
+            </li>
+        }
+    </ul>
+}
+
+@code {
+    [Parameter, EditorRequired] public OrderDto Order { get; set; } = default!;
+}

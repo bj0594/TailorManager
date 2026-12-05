@@ -1,0 +1,38 @@
+@inject IOrdersClient Client
+
+@* An invoice for part of the price, sent to the customer by email (§5, Send an invoice for part of the price).
+   The due date starts 14 days ahead. The API says no to more than is left to invoice, and the page shows its message. *@
+<form class="invoice" @onsubmit="Send">
+    <input class="description" @bind="_description" placeholder="What the invoice is for" />
+    <input class="amount" type="number" @bind="_amount" placeholder="Amount" />
+    <input class="due-date" type="date" @bind="_dueDate" />
+    <button type="submit">Send invoice</button>
+</form>
+
+@code {
+    [Parameter, EditorRequired] public OrderDto Order { get; set; } = default!;
+
+    // The page's Run: sends the action, reads the order again, and shows the API's message when it says no.
+    [Parameter, EditorRequired] public Func<Func<Task>, Task<bool>> Run { get; set; } = default!;
+
+    // Shows a message on the page without calling the API.
+    [Parameter, EditorRequired] public Action<string> ShowError { get; set; } = default!;
+
+    private string _description = "";
+    private decimal? _amount;
+    private DateOnly _dueDate = DateOnly.FromDateTime(DateTime.Today).AddDays(14);
+
+    private async Task Send()
+    {
+        if (string.IsNullOrWhiteSpace(_description) || _amount is null)
+        {
+            ShowError("Write what the invoice is for, and the amount.");
+            return;
+        }
+        if (await Run(() => Client.SendInvoiceAsync(Order.Id, _description, _amount.Value, _dueDate)))
+        {
+            _description = "";
+            _amount = null;
+        }
+    }
+}

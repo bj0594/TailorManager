@@ -53,6 +53,10 @@ else
                 }
                 <InitialApprovalForm Order="_item" Run="Run" />
                 <InspectionFeeForm Order="_item" Run="Run" />
+                if (!Is("Delivered"))
+                {
+                    <InvoiceForm Order="_item" Run="Run" ShowError="ShowError" />
+                }
             }
         </nav>
 
@@ -84,6 +88,7 @@ else
                 <WorkNoteForm Order="_item" Run="Run" ShowError="ShowError" />
             }
             <Timeline Order="_item" Run="Run" />
+            <InvoiceList Order="_item" />
             <SignatureList Order="_item" />
             <ApprovalList Order="_item" />
             <CommunicationList Order="_item" />
