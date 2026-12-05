@@ -40,4 +40,18 @@ public partial class OrderServiceTests
         Assert.Equal("The message is required.", exception.Message);
         Assert.Empty(_service.GetOrder(order.Id).Communications);
     }
+
+    [Fact]
+    public void SendMessage_EmailToCustomerWithoutEmail_ThrowsAndQueuesNothing()
+    {
+        // Arrange
+        var customer = _app.Customers.AddCustomer(Examples.CustomerName, Examples.CustomerPhone, "", "");
+        var order = _app.AddOrder(customer.Id);
+
+        // Act + Assert
+        var error = Assert.Throws<ArgumentException>(() =>
+            _service.SendMessage(order.Id, CommunicationChannel.Email, Examples.MessageContent, _app.Employee));
+        Assert.Equal("The customer has no email address.", error.Message);
+        Assert.Empty(_service.GetOrder(order.Id).Communications);
+    }
 }
