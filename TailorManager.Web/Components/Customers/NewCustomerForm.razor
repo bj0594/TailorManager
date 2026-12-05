@@ -4,8 +4,8 @@
 <form @onsubmit="Add">
     <input id="name" @bind="_name" placeholder="Name" />
     <input id="phone" @bind="_phone" placeholder="Phone" />
-    <input id="email" @bind="_email" placeholder="Email" />
-    <input id="address" @bind="_address" placeholder="Address" />
+    <input id="email" @bind="_email" placeholder="Email (optional)" />
+    <input id="address" @bind="_address" placeholder="Address (optional)" />
     <button type="submit">Add</button>
 </form>
 
@@ -20,10 +20,11 @@
     private string _email = "";
     private string _address = "";
 
-    // Checks the four fields before the API does, and names the first one that is empty, like Core does.
+    // Checks the name and the phone before the API does, and names the first one that is empty, like Core does.
+    // The email and the address are optional (milestone 3).
     private async Task Add()
     {
-        var missing = new[] { ("name", _name), ("phone", _phone), ("email", _email), ("address", _address) }
+        var missing = new[] { ("name", _name), ("phone", _phone) }
             .FirstOrDefault(f => string.IsNullOrWhiteSpace(f.Item2)).Item1;
         if (missing is not null)
         {
