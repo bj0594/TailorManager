@@ -4,7 +4,10 @@
    A note is only for the workshop. A message is queued, and the API sends it. *@
 <form class="note" @onsubmit="Send">
     <select class="kind" @bind="_kind">
-        <option value="Note">Note</option>
+        @if (NotesAllowed)
+        {
+            <option value="Note">Note</option>
+        }
         <option value="SMS">SMS</option>
         <option value="Email">Email</option>
     </select>
@@ -21,7 +24,12 @@
     // Shows a message on the page without calling the API.
     [Parameter, EditorRequired] public Action<string> ShowError { get; set; } = default!;
 
+    // Workshop writes notes. FrontDesk only sends messages (milestone 3), so the row starts with SMS.
+    [Parameter] public bool NotesAllowed { get; set; } = true;
+
     private string _kind = "Note";
+
+    protected override void OnInitialized() => _kind = NotesAllowed ? "Note" : "SMS";
     private string _text = "";
 
     // An empty text gets the API's validation answer, not a message, so the form checks it first.

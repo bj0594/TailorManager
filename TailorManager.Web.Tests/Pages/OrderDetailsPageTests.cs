@@ -65,7 +65,6 @@ public partial class OrderDetailsPageTests : PageTestContext
     // Milestone 2: the menu only shows what the status allows, so each row has a status where the action is allowed.
     [Theory]
     [InlineData(Roles.Workshop, Roles.FrontDesk, "Submitted", "button.start")]
-    [InlineData(Roles.Workshop, Roles.FrontDesk, "InProgress", "form.note")]
     [InlineData(Roles.Workshop, Roles.FrontDesk, "InProgress", "button.readyforpickup")]
     [InlineData(Roles.Workshop, Roles.FrontDesk, "InProgress", "form.decisionrequest")]
     [InlineData(Roles.Workshop, Roles.FrontDesk, "WaitingForCustomer", "button.approve")]

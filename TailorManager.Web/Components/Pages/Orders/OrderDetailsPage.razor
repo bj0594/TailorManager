@@ -83,10 +83,8 @@ else
 
             <p class="current-price">Agreed price: @_item.CurrentAgreedPrice</p>
 
-            @if (Tokens.Role == Roles.Workshop)
-            {
-                <WorkNoteForm Order="_item" Run="Run" ShowError="ShowError" />
-            }
+            @* Both parts send SMS and email to the customer (milestone 3). Notes are only for the workshop. *@
+            <WorkNoteForm Order="_item" Run="Run" ShowError="ShowError" NotesAllowed="Tokens.Role == Roles.Workshop" />
             <Timeline Order="_item" Run="Run" />
             <InvoiceList Order="_item" Run="Run" />
             <SignatureList Order="_item" />
