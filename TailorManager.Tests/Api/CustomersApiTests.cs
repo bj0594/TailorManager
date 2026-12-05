@@ -145,4 +145,21 @@ public class CustomersApiTests : ApiTestBase
         // Assert
         Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
     }
+
+    [Fact]
+    public async Task PutCustomers_ValidInput_ReturnsOk()
+    {
+        // Arrange
+        var client = await _factory.LogInAsFrontDeskAsync();
+        var customer = await client.CreateCustomerAsync();
+
+        // Act: Anna has a new phone number
+        var response = await client.PutAsJsonAsync($"/customers/{customer.Id}",
+            new { name = Examples.CustomerName, phone = Examples.CorrectedPhone, email = Examples.CustomerEmail, address = Examples.CustomerAddress });
+
+        // Assert
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var body = await response.Content.ReadFromJsonAsync<CustomerResponse>();
+        Assert.Equal(Examples.CorrectedPhone, body!.Phone);
+    }
 }
