@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using TailorManager.Api.Auth;
 using TailorManager.Core;
 using TailorManager.Core.Repository;
 
@@ -51,7 +52,7 @@ public class CustomersController : ControllerBase
     [Authorize(Roles = Roles.FrontDesk)]
     [HttpPost("{customerId}/anonymize")]
     public IActionResult Anonymize(Guid customerId) =>
-        Ok(_orders.AnonymizeCustomer(customerId, _userRepository.GetByUsername(User.Identity!.Name!)!));
+        Ok(_orders.AnonymizeCustomer(customerId, _userRepository.CurrentEmployee(User)));
 
     // Both parts open the customer, like on the order page.
     [HttpGet("{customerId}")]

@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using TailorManager.Api.Auth;
 using TailorManager.Core;
 using TailorManager.Core.Repository;
 
@@ -28,6 +29,5 @@ public class NotificationsController : ControllerBase
     [HttpPatch("{notificationId}/read")]
     public IActionResult MarkRead(Guid notificationId) => Ok(_service.MarkRead(notificationId, CurrentEmployee()));
 
-    // The logged-in employee, from the username in the token.
-    private User CurrentEmployee() => _userRepository.GetByUsername(User.Identity!.Name!)!;
+    private User CurrentEmployee() => _userRepository.CurrentEmployee(User);
 }

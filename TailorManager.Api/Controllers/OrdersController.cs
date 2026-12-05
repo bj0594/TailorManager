@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using TailorManager.Api.Auth;
 using TailorManager.Core;
 using TailorManager.Core.Repository;
 
@@ -155,6 +156,5 @@ public class OrdersController : ControllerBase
     public IActionResult RecordMeasurement(Guid orderId, RecordMeasurementRequest request) =>
         Ok(_service.RecordMeasurement(orderId, request.Name, request.ValueCm, CurrentEmployee()));
 
-    // The logged-in employee, from the username in the token. Every action that writes the history sends it to the service.
-    private User CurrentEmployee() => _userRepository.GetByUsername(User.Identity!.Name!)!;
+    private User CurrentEmployee() => _userRepository.CurrentEmployee(User);
 }
