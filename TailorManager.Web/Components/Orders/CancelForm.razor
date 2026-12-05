@@ -1,0 +1,24 @@
+@* The customer cancels (milestone 3). The reason is required, and is the note on the status change in the timeline. *@
+<form class="cancel" @onsubmit="Cancel">
+    <input class="reason" @bind="_reason" placeholder="Why the customer cancels" />
+    <button type="submit">Cancel the order</button>
+</form>
+
+@code {
+    [Parameter, EditorRequired] public OrderDto Order { get; set; } = default!;
+
+    // The page's Run: sends the action, reads the order again, and shows the API's message when it says no.
+    [Parameter, EditorRequired] public Func<Func<Task>, Task<bool>> Run { get; set; } = default!;
+
+    [Inject] private IOrdersClient Client { get; set; } = default!;
+
+    private string _reason = "";
+
+    private async Task Cancel()
+    {
+        if (await Run(() => Client.CancelOrderAsync(Order.Id, _reason)))
+        {
+            _reason = "";
+        }
+    }
+}

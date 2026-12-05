@@ -11,6 +11,7 @@ public static class StatusIcons
         "WaitingForFitting" => "📏",
         "ReadyForPickup" => "🛍️",
         "Delivered" => "✅",
+        "Cancelled" => "❌",
         _ => "•"
     };
 }

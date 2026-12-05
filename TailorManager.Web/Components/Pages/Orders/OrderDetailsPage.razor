@@ -21,7 +21,7 @@ else
         <nav class="actions">
             @if (Tokens.Role == Roles.Workshop)
             {
-                if (!Is("Delivered"))
+                if (!IsClosed())
                 {
                     <button class="take" @onclick="TakeOrder">Take the order</button>
                 }
@@ -53,9 +53,10 @@ else
                 }
                 <InitialApprovalForm Order="_item" Run="Run" />
                 <InspectionFeeForm Order="_item" Run="Run" />
-                if (!Is("Delivered"))
+                if (!IsClosed())
                 {
                     <InvoiceForm Order="_item" Run="Run" ShowError="ShowError" />
+                    <CancelForm Order="_item" Run="Run" />
                 }
             }
         </nav>
@@ -115,7 +116,7 @@ else
                         <li>@measurement.Name: @measurement.ValueCm cm</li>
                     }
                 </ul>
-                @if (!Is("Delivered"))
+                @if (!IsClosed())
                 {
                     <MeasurementForm Order="_item" Run="Run" ShowError="ShowError" />
                 }
@@ -156,6 +157,9 @@ else
 
     // True when the order has one of the statuses (the status rules in §4 decide which actions the menu shows).
     private bool Is(params string[] statuses) => statuses.Contains(_item!.Status);
+
+    // A delivered or cancelled order is closed: the page shows no actions that would change it (milestone 3).
+    private bool IsClosed() => Is("Delivered", "Cancelled");
 
     // The first fitting that is not completed.
     private FittingDto? NextFitting() =>
