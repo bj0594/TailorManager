@@ -112,7 +112,9 @@ public class OrdersClient : IOrdersClient
     public Task RecordMeasurementAsync(Guid id, string name, decimal valueCm) =>
         _http.PostAsJsonAsync($"orders/{id}/measurements", new { name, valueCm }).EnsureSuccessAsync();
 
-    public Task SignAsync(Guid id, string signerName, string imagePngBase64, decimal? inspectionFee) => throw new NotImplementedException();
+    // The signature from the tablet, the last step in the new order window (milestone 3).
+    public Task SignAsync(Guid id, string signerName, string imagePngBase64, decimal? inspectionFee) =>
+        _http.PostAsJsonAsync($"orders/{id}/signatures", new { signerName, imagePngBase64, inspectionFee }).EnsureSuccessAsync();
 
     public Task<string> GetSignatureImageAsync(Guid id, Guid signatureId) => throw new NotImplementedException();
 }
