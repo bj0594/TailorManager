@@ -75,4 +75,30 @@ public partial class OrderDetailsPageTests
             Assert.Contains("Queued", page.Find(".timeline li.CommunicationRecorded").TextContent);
         });
     }
+
+    [Fact]
+    public void OrderDetailsPage_Timeline_MilestoneThreeLinesHaveTheirIconsAndDetails()
+    {
+        // Arrange: a measurement and an invoice, each with its line in the history (milestone 3)
+        var now = DateTimeOffset.Now;
+        var order = TestDtos.NewOrder() with
+        {
+            History =
+            [
+                new("MeasurementRecorded", now.AddMinutes(-1), "Kari N.", "Brystvidde: 92 cm"),
+                new("InvoiceSent", now, "Kari N.", "1001-1")
+            ]
+        };
+
+        // Act
+        var page = RenderOrder(order);
+
+        // Assert
+        var measurement = page.Find(".timeline li.MeasurementRecorded");
+        Assert.Equal("📐", measurement.QuerySelector(".icon")!.TextContent);
+        Assert.Contains("Brystvidde: 92 cm", measurement.TextContent);
+        var invoice = page.Find(".timeline li.InvoiceSent");
+        Assert.Equal("📨", invoice.QuerySelector(".icon")!.TextContent);
+        Assert.Contains("1001-1", invoice.TextContent);
+    }
 }
