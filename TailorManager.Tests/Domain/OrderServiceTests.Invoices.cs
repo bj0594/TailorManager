@@ -30,6 +30,18 @@ public partial class OrderServiceTests
         Assert.Equal(Examples.AgreedPrice - Examples.InvoiceAmount, result.AmountNotInvoiced);
     }
 
+    [Fact]
+    public void SendInvoice_MoreThanIsLeftToInvoice_ThrowsAndChangesNothing()
+    {
+        // Arrange: 450 kr, and an invoice for 300 is sent, so 150 is left to invoice
+        var order = _app.AddOrder();
+        SendInvoice(order);
+
+        // Act + Assert
+        var error = Assert.Throws<ArgumentException>(() => SendInvoice(order, 200m));
+        Assert.Equal("The amount is more than what is left to invoice.", error.Message);
+        Assert.Single(_service.GetOrder(order.Id).Invoices);
+    }
     // Today's date on the test clock, for the due dates.
     private DateOnly Today() => DateOnly.FromDateTime(_app.Clock.GetUtcNow().UtcDateTime);
 
