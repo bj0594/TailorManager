@@ -75,6 +75,13 @@ if (app.Configuration.GetValue<bool>("Database:MigrateOnStartup"))
     scope.ServiceProvider.GetRequiredService<TailorManagerDbContext>().Database.Migrate();
 }
 
+// Example employees, customers and orders for a demo (Demo__SeedData in Docker Compose). Only in an empty database.
+if (app.Configuration.GetValue<bool>("Demo:SeedData"))
+{
+    using var scope = app.Services.CreateScope();
+    DemoData.Seed(scope.ServiceProvider, app.Configuration["Invoice:AccountNumber"]);
+}
+
 // The API document and Scalar, with the Authorize button, only in Development.
 if (app.Environment.IsDevelopment())
 {
