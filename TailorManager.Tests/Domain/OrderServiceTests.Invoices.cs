@@ -106,6 +106,21 @@ public partial class OrderServiceTests
         Assert.Throws<InvoiceNotFoundException>(() =>
             _service.RegisterInvoicePayment(order.Id, Guid.NewGuid(), Examples.InvoiceTransactionReference, _app.Employee));
     }
+
+    [Fact]
+    public void RegisterInvoicePayment_TransactionAlreadyRegistered_ThrowsDuplicatePaymentException()
+    {
+        // Arrange: the transaction is already registered, for another order's invoice
+        var paid = _app.AddOrderInProgress();
+        _service.RegisterInvoicePayment(paid.Id, SendInvoice(paid).Id, Examples.InvoiceTransactionReference, _app.Employee);
+        var order = _app.AddOrderInProgress();
+        var invoice = SendInvoice(order);
+
+        // Act + Assert
+        Assert.Throws<DuplicatePaymentException>(() =>
+            _service.RegisterInvoicePayment(order.Id, invoice.Id, Examples.InvoiceTransactionReference, _app.Employee));
+        Assert.Equal(InvoiceStatus.Sent, _service.GetOrder(order.Id).Invoices.Single().Status);
+    }
     // Today's date on the test clock, for the due dates.
     private DateOnly Today() => DateOnly.FromDateTime(_app.Clock.GetUtcNow().UtcDateTime);
 
