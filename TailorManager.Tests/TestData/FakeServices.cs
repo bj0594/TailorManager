@@ -56,6 +56,15 @@ public class FakeServices
         return response.Id;
     }
 
+    // An order that is Delivered: made, started, marked and paid in full, by Employee. The transaction is new every time.
+    public Order AddDeliveredOrder(Guid? customerId = null)
+    {
+        var order = AddOrder(customerId);
+        Orders.StartOrder(order.Id, Employee);
+        Orders.MarkReadyForPickup(order.Id, Employee);
+        return Orders.RegisterPayment(order.Id, order.OutstandingBalance, $"TX-{Guid.NewGuid()}", Employee);
+    }
+
     // An order that is ReadyForPickup: made, started and marked by Employee.
     public Order AddOrderReadyForPickup(decimal agreedPrice = Examples.AgreedPrice) =>
         Orders.MarkReadyForPickup(AddOrderInProgress(agreedPrice).Id, Employee);

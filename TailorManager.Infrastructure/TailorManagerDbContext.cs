@@ -38,6 +38,11 @@ public class TailorManagerDbContext : DbContext
         modelBuilder.Entity<Notification>().Property(n => n.Id).ValueGeneratedNever();
         modelBuilder.Entity<Notification>().HasIndex(n => n.EmployeeId);
 
+        // Milestone 3: the measurements are deleted with the order, and when they are taken out of the list
+        // (the anonymization in OrderService.Privacy.cs), so none is left without its order.
+        modelBuilder.Entity<Order>().HasMany(o => o.Measurements).WithOne().IsRequired().OnDelete(DeleteBehavior.Cascade);
+        modelBuilder.Entity<Measurement>().Property(m => m.Id).ValueGeneratedNever();
+
         // The delivery status and the replies look up the provider's message id (milestone 2).
         modelBuilder.Entity<CommunicationEntry>().HasIndex(c => c.ProviderMessageId);
 

@@ -18,5 +18,6 @@ public enum ActivityType
     PaymentReceived,
     OrderAssigned,
     LineAdded,
-    CommunicationFailed
+    CommunicationFailed,
+    MeasurementRecorded
 }

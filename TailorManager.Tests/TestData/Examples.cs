@@ -57,4 +57,7 @@ public static class Examples
 
     // Milestone 3 (§4): a corrected phone number, a measurement, a signature, and a partial invoice with its payment.
     public const string CorrectedPhone = "99887766";
+    public const string MeasurementName = "Brystvidde";
+    public const decimal MeasurementValue = 92m;
+    public const decimal NewMeasurementValue = 94m;
 }

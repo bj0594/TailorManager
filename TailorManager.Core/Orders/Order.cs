@@ -35,6 +35,9 @@ public class Order
     public List<CommunicationEntry> Communications { get; set; } = [];
     public List<PriceAdjustment> ApprovedPriceAdjustments { get; set; } = [];
 
+    // Milestone 3: the customer's measurements.
+    public List<Measurement> Measurements { get; set; } = [];
+
     // Calculated (§4): the agreed price with the approved adjustments. Not stored.
     // The lines added during the work (with a DecisionRequestId) count too (milestone 2).
     public decimal CurrentAgreedPrice =>

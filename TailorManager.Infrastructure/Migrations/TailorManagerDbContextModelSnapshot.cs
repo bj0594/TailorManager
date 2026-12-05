@@ -194,6 +194,34 @@ namespace TailorManager.Infrastructure.Migrations
                     b.ToTable("FittingAppointment");
                 });
 
+            modelBuilder.Entity("TailorManager.Core.Measurement", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("OrderId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("TakenAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("TakenByName")
+                        .HasColumnType("text");
+
+                    b.Property<decimal>("ValueCm")
+                        .HasColumnType("numeric");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OrderId");
+
+                    b.ToTable("Measurement");
+                });
+
             modelBuilder.Entity("TailorManager.Core.Notification", b =>
                 {
                     b.Property<Guid>("Id")
@@ -549,6 +577,15 @@ namespace TailorManager.Infrastructure.Migrations
                         .HasForeignKey("OrderId");
                 });
 
+            modelBuilder.Entity("TailorManager.Core.Measurement", b =>
+                {
+                    b.HasOne("TailorManager.Core.Order", null)
+                        .WithMany("Measurements")
+                        .HasForeignKey("OrderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("TailorManager.Core.OrderHistoryEntry", b =>
                 {
                     b.HasOne("TailorManager.Core.Order", null)
@@ -592,6 +629,8 @@ namespace TailorManager.Infrastructure.Migrations
                     b.Navigation("History");
 
                     b.Navigation("Lines");
+
+                    b.Navigation("Measurements");
 
                     b.Navigation("Payments");
                 });
