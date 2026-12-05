@@ -4,7 +4,7 @@
 ### The API and its dependencies are healthy
 GET {{host}}/health
 
-### Register a FrontDesk employee (409 the second time: the username is taken)
+### Register the first employee (no token: only the very first one can; 409 the second time: the username is taken)
 POST {{host}}/auth/register
 Content-Type: application/json
 
@@ -30,8 +30,9 @@ Authorization: Bearer {{login.response.body.$.token}}
 ### Who am I without a token: 401
 GET {{host}}/auth/me
 
-### Register a Workshop employee
+### Kari registers a Workshop employee (registration needs a logged-in employee, milestone 3)
 POST {{host}}/auth/register
+Authorization: Bearer {{login.response.body.$.token}}
 Content-Type: application/json
 
 { "username": "ola", "password": "Secret-123", "firstName": "Ola", "lastName": "Nordmann", "role": "Workshop" }
@@ -146,6 +147,7 @@ PATCH {{host}}/orders/{{order.response.body.$.id}}/ready-for-pickup
 Authorization: Bearer {{workshopLogin.response.body.$.token}}
 
 ### FrontDesk: the customer pays the balance, and the order is delivered
+# With the deposit invoice below paid first, the balance is 300 less.
 POST {{host}}/orders/{{order.response.body.$.id}}/payments
 Authorization: Bearer {{login.response.body.$.token}}
 Content-Type: application/json
@@ -154,4 +156,56 @@ Content-Type: application/json
 
 ### FrontDesk: deliver an order with nothing left to pay (409 for this one: the payment above delivered it)
 PATCH {{host}}/orders/{{order.response.body.$.id}}/delivered
+Authorization: Bearer {{login.response.body.$.token}}
+
+# Milestone 3: the signature, the measurements, a deposit invoice, and the customer's rights (Personvern.md).
+# Send them before the payment above, while the order is not delivered.
+
+### FrontDesk: Anna signs the order confirmation (the smallest PNG; the website sends the drawing from the tablet)
+# @name signature
+POST {{host}}/orders/{{order.response.body.$.id}}/signatures
+Authorization: Bearer {{login.response.body.$.token}}
+Content-Type: application/json
+
+{ "signerName": "Anna Hansen", "imagePngBase64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==", "inspectionFee": 150 }
+
+### The signature as a picture
+GET {{host}}/orders/{{order.response.body.$.id}}/signatures/{{signature.response.body.$.id}}
+Authorization: Bearer {{workshopLogin.response.body.$.token}}
+
+### Workshop: a measurement at the fitting
+POST {{host}}/orders/{{order.response.body.$.id}}/measurements
+Authorization: Bearer {{workshopLogin.response.body.$.token}}
+Content-Type: application/json
+
+{ "name": "Brystvidde", "valueCm": 92 }
+
+### FrontDesk: a deposit invoice by email
+# @name invoice
+POST {{host}}/orders/{{order.response.body.$.id}}/invoices
+Authorization: Bearer {{login.response.body.$.token}}
+Content-Type: application/json
+
+{ "description": "Forskudd stoff", "amount": 300, "dueDate": "{{$datetime 'YYYY-MM-DD' 14 d}}" }
+
+### FrontDesk: the invoice is paid
+POST {{host}}/orders/{{order.response.body.$.id}}/invoices/{{invoice.response.body.$.invoices[0].id}}/payments
+Authorization: Bearer {{login.response.body.$.token}}
+Content-Type: application/json
+
+{ "transactionReference": "TX-2001" }
+
+### FrontDesk: correct Anna's phone number
+PUT {{host}}/customers/{{customer.response.body.$.id}}
+Authorization: Bearer {{login.response.body.$.token}}
+Content-Type: application/json
+
+{ "name": "Anna Hansen", "phone": "99887766", "email": "anna@example.com", "address": "Storgata 1, 0155 Oslo" }
+
+### FrontDesk: everything stored about Anna
+GET {{host}}/customers/{{customer.response.body.$.id}}/export
+Authorization: Bearer {{login.response.body.$.token}}
+
+### FrontDesk: anonymize Anna (409 until every order is delivered)
+POST {{host}}/customers/{{customer.response.body.$.id}}/anonymize
 Authorization: Bearer {{login.response.body.$.token}}
