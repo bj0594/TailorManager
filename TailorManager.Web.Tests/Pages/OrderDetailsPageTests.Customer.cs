@@ -27,4 +27,20 @@ public partial class OrderDetailsPageTests
             Assert.Contains(Examples.CorrectedPhone, page.Find(".customer").TextContent);
         });
     }
+
+    [Fact]
+    public void OrderDetailsPage_WithMeasurements_ShowsThemWithTheCustomer()
+    {
+        // Arrange
+        var order = TestDtos.NewOrder() with
+        {
+            Measurements = [new MeasurementDto(Guid.NewGuid(), Examples.MeasurementName, Examples.MeasurementValue, DateTimeOffset.Now, "Kari N.")]
+        };
+
+        // Act
+        var page = RenderOrder(order);
+
+        // Assert: in the column to the right, with the contact details
+        Assert.Contains("Brystvidde: 92 cm", page.Find("aside.details .measurements li").TextContent);
+    }
 }
