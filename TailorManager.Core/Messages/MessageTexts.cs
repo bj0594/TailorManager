@@ -50,7 +50,13 @@ public static class MessageTexts
     }
 
     // The invoice email (milestone 3): what it is for, the amount, the due date, and the account to pay to.
-    public static string Invoice(Customer customer, Order order, Invoice invoice, string accountNumber) => throw new NotImplementedException();
+    // The invoice number is the payment's message (KID is Later), so the shop can match the payment to the invoice.
+    public static string Invoice(Customer customer, Order order, Invoice invoice, string accountNumber) =>
+        string.Join("\n",
+            $"Hei {customer.Name}! Her er faktura {invoice.InvoiceNumber} for ordre {order.OrderNumber}.",
+            $"{invoice.Description}: {Kroner(invoice.Amount)} kr",
+            $"Å betale: {Kroner(invoice.Amount)} kr innen {invoice.DueDate.ToString("dd.MM.yyyy", System.Globalization.CultureInfo.InvariantCulture)} til konto {accountNumber}.",
+            $"Skriv {invoice.InvoiceNumber} som melding med betalingen.");
 
     // The subject of the invoice email.
     public static string InvoiceSubject(Invoice invoice) => $"Faktura {invoice.InvoiceNumber}";
