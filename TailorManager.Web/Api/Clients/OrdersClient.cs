@@ -116,5 +116,8 @@ public class OrdersClient : IOrdersClient
     public Task SignAsync(Guid id, string signerName, string imagePngBase64, decimal? inspectionFee) =>
         _http.PostAsJsonAsync($"orders/{id}/signatures", new { signerName, imagePngBase64, inspectionFee }).EnsureSuccessAsync();
 
-    public Task<string> GetSignatureImageAsync(Guid id, Guid signatureId) => throw new NotImplementedException();
+    // The picture is sent as base64, so the page can show it in an <img> without a request of its own
+    // (an <img> address would not carry the token).
+    public async Task<string> GetSignatureImageAsync(Guid id, Guid signatureId) =>
+        Convert.ToBase64String(await _http.GetByteArrayAsync($"orders/{id}/signatures/{signatureId}"));
 }
