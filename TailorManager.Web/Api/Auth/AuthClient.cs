@@ -32,8 +32,11 @@ public class AuthClient : IAuthClient
         return true;
     }
 
+    // A logged-in employee registers the new one, so the token goes with it (§6, milestone 3).
+    // Without a token, only the very first employee can register.
     public async Task<string?> RegisterAsync(string username, string password, string firstName, string lastName, string role)
     {
+        _http.UseToken(_tokens);
         var response = await _http.PostAsJsonAsync("auth/register", new { username, password, firstName, lastName, role });
         if (response.IsSuccessStatusCode)
         {
