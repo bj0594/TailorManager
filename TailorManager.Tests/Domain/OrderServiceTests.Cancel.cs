@@ -57,4 +57,15 @@ public partial class OrderServiceTests
         // Assert: the queues are the work that is left
         Assert.DoesNotContain(summary, s => s.Status == OrderStatus.Cancelled);
     }
+
+    [Fact]
+    public void AssignToMe_Cancelled_ThrowsInvalidOrderStatusException()
+    {
+        // Arrange
+        var order = _service.CancelOrder(_app.AddOrder().Id, Examples.CancelReason, _app.Employee);
+
+        // Act + Assert
+        var error = Assert.Throws<InvalidOrderStatusException>(() => _service.AssignToMe(order.Id, _app.Employee));
+        Assert.Equal("The order is cancelled.", error.Message);
+    }
 }
