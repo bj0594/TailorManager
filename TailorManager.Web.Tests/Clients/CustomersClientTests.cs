@@ -85,4 +85,20 @@ public class CustomersClientTests
         // Assert
         Assert.Contains("?searchTerm=Anna%20Hansen", _handler.Requests[0].RequestUri!.Query);
     }
+
+    [Fact]
+    public async Task UpdateCustomerAsync_Always_PutsTheFields()
+    {
+        // Arrange
+        var id = Guid.NewGuid();
+        _handler.Respond($"/customers/{id}", TestDtos.ToJson(TestDtos.NewCustomer() with { Id = id, Phone = Examples.CorrectedPhone }));
+
+        // Act
+        var result = await _client.UpdateCustomerAsync(id, Examples.CustomerName, Examples.CorrectedPhone, Examples.CustomerEmail, Examples.CustomerAddress);
+
+        // Assert
+        _handler.AssertSent(HttpMethod.Put, $"/customers/{id}");
+        Assert.Equal(Examples.CorrectedPhone, JsonDocument.Parse(_handler.Bodies.Single()!).RootElement.GetProperty("phone").GetString());
+        Assert.Equal(Examples.CorrectedPhone, result.Phone);
+    }
 }
