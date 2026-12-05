@@ -23,4 +23,19 @@ public partial class OrdersApiTests
         Assert.Contains("signedText", json);
         Assert.DoesNotContain("image", json, StringComparison.OrdinalIgnoreCase);
     }
+
+    [Fact]
+    public async Task PostOrdersSignatures_Workshop_ReturnsForbidden()
+    {
+        // Arrange
+        var frontDesk = await _factory.LogInAsFrontDeskAsync();
+        var workshop = await _factory.LogInAsWorkshopAsync();
+        var order = await frontDesk.CreateOrderAsync();
+
+        // Act
+        var response = await workshop.SignAsync(order.Id);
+
+        // Assert
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+    }
 }
