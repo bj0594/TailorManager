@@ -10,11 +10,11 @@ public class CustomerService
 
     public CustomerService(ICustomerRepository repository) => _repository = repository;
 
-    // A customer needs all four details (§6).
+    // A customer needs a name and a phone number. The email and the address are optional (§6, milestone 3).
     public Customer AddCustomer(string name, string phone, string email, string address)
     {
-        RequireDetails(name, phone, email, address);
-        var customer = new Customer { Id = Guid.NewGuid(), Name = name, Phone = phone, Email = email, Address = address };
+        RequireDetails(name, phone);
+        var customer = new Customer { Id = Guid.NewGuid(), Name = name, Phone = phone, Email = email ?? "", Address = address ?? "" };
         _repository.Add(customer);
         return customer;
     }
@@ -28,7 +28,7 @@ public class CustomerService
     public Customer UpdateCustomer(Guid id, string name, string phone, string email, string address)
     {
         var customer = GetCustomer(id);
-        RequireDetails(name, phone, email, address);
+        RequireDetails(name, phone);
         customer.Name = name;
         customer.Phone = phone;
         customer.Email = email;
@@ -40,13 +40,12 @@ public class CustomerService
     public Customer GetCustomer(Guid id) =>
         _repository.GetById(id) ?? throw new CustomerNotFoundException(id);
 
-    // The same rules for a new and a corrected customer: all four details (§6).
-    private static void RequireDetails(string name, string phone, string email, string address)
+    // The same rules for a new and a corrected customer: a name, and a phone number for the SMS (§6).
+    // The email and the address are optional (milestone 3): the shop only stores what it needs (GDPR).
+    private static void RequireDetails(string name, string phone)
     {
         Require(name, "name");
         Require(phone, "phone");
-        Require(email, "email");
-        Require(address, "address");
     }
 
     // The message names the field, so the website can show which one is missing.

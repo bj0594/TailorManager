@@ -58,8 +58,6 @@ public class CustomerServiceTests
     [Theory]
     [InlineData("name")]
     [InlineData("phone")]
-    [InlineData("email")]
-    [InlineData("address")]
     public void AddCustomer_MissingField_ThrowsArgumentException(string field)
     {
         // Arrange: the example customer, with one field empty
@@ -112,8 +110,6 @@ public class CustomerServiceTests
     [Theory]
     [InlineData("name")]
     [InlineData("phone")]
-    [InlineData("email")]
-    [InlineData("address")]
     public void UpdateCustomer_MissingField_ThrowsAndChangesNothing(string field)
     {
         // Arrange
