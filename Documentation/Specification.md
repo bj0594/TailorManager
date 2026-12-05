@@ -98,16 +98,34 @@ Rules (milestone 2):
 - The same reply is only recorded once (the provider's message id).
 - The automated messages are sent by both SMS and email, in Norwegian, with the customer's name and the order number.
 
+Milestone 3 (MUST):
+
+- (FrontDesk) The customer signs the order confirmation on a tablet as the last step when the order is created. The signature, and the text the customer signed, are stored in the order, and become the initial approval (and the inspection fee agreement when there is a fee)
+- (Both) Record the customer's measurements on the order, shown with the customer's contact details
+- (FrontDesk) Send an invoice for part of the price to the customer by email, and register its payment
+- (FrontDesk) Correct a customer's details
+- (FrontDesk) Export everything stored about a customer, and anonymize a customer whose orders are all delivered (GDPR)
+- Only a logged-in employee can register a new employee, except the very first one
+- The log never has the customer's phone number, email address or message text
+
+Rules (milestone 3):
+
+- A measurement has a name and a value in centimetres, more than 0 and less than 300. A new value for a name the order already has replaces the old one. A delivered order cannot get new measurements.
+- An invoice has a description, an amount more than 0, and a due date that has not passed. The amount cannot be more than what is left to invoice: the outstanding balance minus the invoices that are not paid. The invoice number is the order number and the invoice's number on the order, like 1001-1.
+- An invoice is paid with a transaction reference, like a payment at the counter, and the payment points to the invoice. The full payment at pickup takes what is left, and marks the open invoices paid.
+- The signature must be a PNG picture, and the signer's name is required. The text the customer signed is made by Core from the order, with the privacy notice.
+- A customer can only be anonymized when every order is delivered. The amounts, the invoices and the payments are kept (the bookkeeping rules), the name, the contact details, the measurements, the signatures and the message texts are removed.
+
 Later / bonus (NOT NOW):
 
 - Charging the inspection fee (only when the customer agreed in writing at intake, no valid reclamation grounds are established, and no other work is performed)
-- Partial payments and deposits
+- Deposits paid at the counter without an invoice, and invoices with several lines
 - Order cancellation and cancellation fees
 - Customer-facing order tracking
 - Stock and material management, and an admin page for the product list
 - Message templates and macros
 - Accounting integration
-- Payment terminal integration
+- Payment terminal integration (the payment already has the transaction reference and the time a terminal reports)
 - Advanced reporting and business analytics
 - A status for garments on their way to the workshop
 
@@ -222,6 +240,16 @@ flowchart LR
     earlier --> signed["6 Signed form and inspection fee"]
     signed --> summary["7 Summary<br/>lines, total, covered or payable"]
     summary -- "Create" --> calls["POST /orders, then<br/>POST /approvals and /inspection-fee-agreements"]
+```
+
+Milestone 3: the signed form becomes a signature on the tablet, as the last step. The order is only created when the customer has signed, so an order is never left without the customer's agreement.
+
+```mermaid
+flowchart LR
+    earlier["5 Earlier order"] --> fee["6 Inspection fee<br/>(optional)"]
+    fee --> summary["7 Summary"]
+    summary --> sign["8 Signature<br/>the confirmation, the name, and the signature on the tablet"]
+    sign -- "Sign and create" --> calls["POST /orders, then<br/>POST /orders/{id}/signatures"]
 ```
 
 ### Messages to and from the customer (milestone 2)
@@ -372,7 +400,7 @@ erDiagram
 
 Users is its own table. The history stores the employee's id and display name, so Order has no foreign key to User either.
 Products and Notifications are tables of their own (milestone 2). An order line copies the product's name and price, so a later change to the product does not change the order. The ProductId is kept to show where the line came from. The order's number, due date and assigned employee are columns on Orders.
-The history, the payments, the decision requests, the approvals, the price adjustments, the fittings and the communications are tables of their own, with OrderId as the foreign key. They are read with the order (`Include` in `EfOrderRepository`).
+The history, the payments, the decision requests, the approvals, the price adjustments, the fittings and the communications are tables of their own, with OrderId as the foreign key. Milestone 3 adds Measurements, Signatures (the picture as bytes) and Invoices the same way, and InvoiceId and PaidAt on Payments. They are read with the order (`Include` in `EfOrderRepository`).
 
 ### Order status
 
@@ -538,6 +566,14 @@ Examples (milestone 2):
 - Message: SMS, "Hei! Vi har et spørsmål om ordren din."
 - Reply by SMS: from "+47 987 65 432", "Ja, det er greit", provider id "SM-1001"
 - Reply by email: from "anna@example.com" to the reply address of the message, "Ja, det er greit", provider id "MG-1001"
+
+Examples (milestone 3):
+
+- Measurement: "Brystvidde", 92 cm, and later 94 cm
+- Signature: signed by "Anna Hansen", a PNG picture (the smallest PNG, 1 × 1 pixel, in the tests)
+- Invoice: "Forskudd stoff", 300m, due 14 days after it is sent, number 1001-1, to the account number "1234.56.78903"
+- Invoice payment: "TX-2001"
+- Corrected customer: phone "11223344"
 
 The product list (fixed data in the database, the same in the fake):
 
@@ -810,10 +846,10 @@ Mockups (milestone 2), drawn in Excalidraw. `Documentation/mockups/tailormanager
 
 | Page | Mockup |
 |---|---|
-| FrontDeskHomePage | ![FrontDesk start page](mockups/frontdesk-home.svg) |
-| WorkshopHomePage | ![Workshop start page](mockups/workshop-home.svg) |
-| NewOrderWindow | ![New order window](mockups/new-order-window.svg) |
-| OrderDetailsPage | ![Order page](mockups/order-page.svg) |
+| FrontDeskHomePage | ![FrontDesk start page](mockups/frontdesk-home.png) |
+| WorkshopHomePage | ![Workshop start page](mockups/workshop-home.png) |
+| NewOrderWindow | ![New order window](mockups/new-order-window.png) |
+| OrderDetailsPage | ![Order page](mockups/order-page.png) |
 
 Stored in: PostgreSQL with EF Core (tables: Customers, Orders, Users, Products and Notifications, and the lists on an order in tables of their own). The products are fixed data (HasData in TailorManagerDbContext), and the order numbers come from a sequence that starts at 1001.
 
@@ -1675,6 +1711,79 @@ Manual checks (milestone 2):
 - [ ] The queued messages are sent by the BackgroundService within a minute, without anyone calling the API
 - [ ] The pages look like the mockups in `Documentation/mockups` (§4, Web pages): the menu with icons on the left, the fixed column to the right on the order page, and the timeline that scrolls to the start of the order
 
+### (FrontDesk) The customer signs the order confirmation
+
+- [ ] Core: the order confirmation has the lines, the price, the due date and the privacy notice
+- [ ] Core: the confirmation has the inspection fee when there is one
+- [ ] Core: the signature is stored with the signed text, and becomes the initial approval
+- [ ] Core: with an inspection fee, the signature is the fee agreement too
+- [ ] Core: a signature without a name, or that is not a PNG, fails
+- [ ] API: POST /orders/{orderId}/signatures → 201 Created, without the picture
+- [ ] API: POST /orders/{orderId}/signatures as Workshop → 403 Forbidden
+- [ ] API: GET /orders/{orderId}/signatures/{signatureId} → the PNG
+- [ ] EF: the signature is saved with its picture
+- [ ] Web client: SignAsync posts to /orders/{orderId}/signatures, and GetSignatureImageAsync reads the picture
+- [ ] Web: the last step in the new order window is the signature, and Sign and create creates the order and sends the signature
+- [ ] Web: Sign and create without a signature shows "The customer must sign."
+- [ ] Web: the order page shows the signature
+
+### (Both) Record the customer's measurements
+
+- [ ] Core: a new measurement is added, with a history entry
+- [ ] Core: a new value for the same name replaces the old one
+- [ ] Core: a measurement without a name, or outside 0–300 cm, fails
+- [ ] Core: a delivered order cannot get new measurements
+- [ ] API: POST /orders/{orderId}/measurements → 200 OK, for both parts
+- [ ] EF: the measurements are saved
+- [ ] Web client: RecordMeasurementAsync posts to /orders/{orderId}/measurements
+- [ ] Web: the order page shows the measurements with the customer, and records a new one
+
+### (FrontDesk) Send an invoice for part of the price
+
+- [ ] Core: the invoice is added, with its number, and queued to the customer's email
+- [ ] Core: an invoice for more than is left to invoice fails
+- [ ] Core: an invoice without a description, with an amount of 0 or less, or with a due date that has passed, fails
+- [ ] Core: an invoice payment is added and the invoice is paid
+- [ ] Core: an invoice that is paid, or unknown, cannot be paid
+- [ ] Core: an invoice payment with a transaction that is already registered fails
+- [ ] Core: the full payment at pickup takes what is left after the invoices, and marks the open invoices paid
+- [ ] Core: every payment stores when it was paid
+- [ ] API: POST /orders/{orderId}/invoices → 200 OK; as Workshop → 403 Forbidden
+- [ ] API: POST /orders/{orderId}/invoices/{invoiceId}/payments → 200 OK
+- [ ] EF: the invoices and the invoice payments are saved
+- [ ] EF: the same transaction reference cannot be saved twice (a unique index)
+- [ ] Web client: SendInvoiceAsync and RegisterInvoicePaymentAsync post to the invoice endpoints
+- [ ] Web: the order page sends an invoice, lists the invoices, and registers an invoice payment
+
+### (FrontDesk) Correct a customer's details
+
+- [ ] Core: the customer's details are changed, with the same rules as a new customer
+- [ ] API: PUT /customers/{customerId} → 200 OK
+- [ ] EF: the changed details are saved
+- [ ] Web client: UpdateCustomerAsync puts to /customers/{customerId}
+- [ ] Web: the order page lets FrontDesk correct the customer's details
+
+### (FrontDesk) Export and anonymize a customer (GDPR)
+
+- [ ] Core: the export has the customer and every order of theirs
+- [ ] Core: anonymizing removes the name, the contact details, the measurements, the signatures and the message texts, and keeps the amounts
+- [ ] Core: a customer with an order that is not delivered cannot be anonymized
+- [ ] API: GET /customers/{customerId}/export → 200 OK
+- [ ] API: POST /customers/{customerId}/anonymize → 200 OK
+
+### Only employees can register employees
+
+- [ ] API: POST /auth/register without a token, when there are users → 401 Unauthorized
+- [ ] API: POST /auth/register without a token, for the very first user → 201 Created
+- [ ] API: POST /auth/register with a token → 201 Created
+- [ ] EF: HasAny is true when there is a user
+- [ ] Web client: RegisterAsync sends the token when logged in
+
+### The log has no personal data
+
+- [ ] API: LoggingSmsSender logs neither the phone number nor the text
+- [ ] API: LoggingEmailSender logs neither the email address nor the text
+
 ## 6 Questions, assumptions and decisions
 
 Decisions:
@@ -1756,6 +1865,11 @@ Assumptions:
 - Assumption: a fitting needs a date and time, and an employee records when it is completed.
 - Assumption: communication and written approvals belong to an order and are kept in its history.
 - Assumption: each employee has a stable internal id in addition to the name shown in the history.
+- Decision (milestone 3): the customer signs on a tablet at the counter, in the browser with a canvas. The order is created when the customer has signed, and the signature replaces the paper form in the window (the paper form can still be recorded on the order page).
+- Decision (milestone 3): the measurements belong to the order, not the customer, because the size can change from one garment to the next. The latest value for a name counts.
+- Decision (milestone 3): a partial invoice has one description and one amount, and is sent by email through the same queue as the other messages. The account number is a setting (Invoice:AccountNumber). The invoices do not change the agreed price: they split what is left to pay.
+- Decision (milestone 3): personal data is handled as described in Personvern.md: the export is the right of access, the correction the right to rectification, and the anonymization the right to erasure, limited by the bookkeeping rules.
+- Decision (milestone 3): registration is closed. The first employee registers without a token, and every later one is registered by a logged-in employee (Auth:OpenRegistration=true opens it, for the tests).
 
 Limitations:
 
