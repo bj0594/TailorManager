@@ -108,5 +108,7 @@ public class OrdersClient : IOrdersClient
     public Task MarkDeliveredAsync(Guid id) =>
         _http.PatchAsync($"orders/{id}/delivered", null).EnsureSuccessAsync();
 
-    public Task RecordMeasurementAsync(Guid id, string name, decimal valueCm) => throw new NotImplementedException();
+    // A measurement on the order (milestone 3). Both parts can record it.
+    public Task RecordMeasurementAsync(Guid id, string name, decimal valueCm) =>
+        _http.PostAsJsonAsync($"orders/{id}/measurements", new { name, valueCm }).EnsureSuccessAsync();
 }
