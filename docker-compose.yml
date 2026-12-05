@@ -36,6 +36,9 @@ services:
       ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Development}
       ConnectionStrings__Default: Host=db;Port=5432;Database=tailor;Username=employee;Password=${POSTGRES_PASSWORD:-password}
       Database__MigrateOnStartup: "true"
+      # Demo employees, customers and orders, only in an empty database (README, Demo). DEMO_DATA=false turns it off.
+      Demo__SeedData: ${DEMO_DATA:-true}
+      Invoice__AccountNumber: ${INVOICE_ACCOUNT_NUMBER:-}
     ports:
       - "8080:8080"
     depends_on:
