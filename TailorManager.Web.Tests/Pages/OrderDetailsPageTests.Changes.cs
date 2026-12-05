@@ -27,4 +27,24 @@ public partial class OrderDetailsPageTests
             Assert.Empty(page.FindAll("form.invoice"));
         });
     }
+
+    [Fact]
+    public void OrderDetailsPage_ChangeDueDate_SendsItAndShowsIt()
+    {
+        // Arrange: Ola sees that the fabric is late
+        _tokens.Role = Roles.Workshop;
+        var order = TestDtos.NewOrder() with { Status = "InProgress" };
+        var page = RenderOrder(order);
+
+        // Act
+        page.Find("form.due-date-change input").Change("2026-12-11");
+        page.Find("form.due-date-change").Submit();
+
+        // Assert
+        page.WaitForAssertion(() =>
+        {
+            Assert.Contains((order.Id, (DateOnly?)new DateOnly(2026, 12, 11)), _orders.DueDateChanges);
+            Assert.Contains("11.12.2026", page.Find(".due-date").TextContent);
+        });
+    }
 }
