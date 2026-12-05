@@ -33,4 +33,15 @@ public partial class OrderServiceTests
         Assert.Throws<InvalidOrderStatusException>(() => _service.CancelOrder(cancelled.Id, Examples.CancelReason, _app.Employee));
         Assert.Equal(OrderStatus.Delivered, _service.GetOrder(delivered.Id).Status);
     }
+
+    [Fact]
+    public void CancelOrder_WithoutReason_ThrowsAndChangesNothing()
+    {
+        // Arrange
+        var order = _app.AddOrder();
+
+        // Act + Assert
+        Assert.Throws<ArgumentException>(() => _service.CancelOrder(order.Id, " ", _app.Employee));
+        Assert.Equal(OrderStatus.Submitted, _service.GetOrder(order.Id).Status);
+    }
 }
