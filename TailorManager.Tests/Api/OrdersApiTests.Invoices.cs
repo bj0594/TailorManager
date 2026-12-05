@@ -38,4 +38,22 @@ public partial class OrdersApiTests
         // Assert
         Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
     }
+
+    [Fact]
+    public async Task PostOrdersInvoicePayments_SentInvoice_ReturnsOkWithThePayment()
+    {
+        // Arrange
+        var frontDesk = await _factory.LogInAsFrontDeskAsync();
+        var order = await frontDesk.CreateOrderAsync();
+        var invoice = (await (await frontDesk.SendInvoiceAsync(order.Id)).ReadOrderAsync()).Invoices!.Single();
+
+        // Act
+        var response = await frontDesk.RegisterInvoicePaymentAsync(order.Id, invoice.Id);
+
+        // Assert
+        var body = await response.ReadOrderAsync();
+        Assert.Equal("Paid", body.Invoices!.Single().Status);
+        Assert.Equal(invoice.Id, Assert.Single(body.Payments).InvoiceId);
+        Assert.Equal(Examples.AgreedPrice - Examples.InvoiceAmount, body.OutstandingBalance);
+    }
 }
