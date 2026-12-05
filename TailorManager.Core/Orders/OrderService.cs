@@ -14,6 +14,7 @@ namespace TailorManager.Core;
 //   OrderService.Measurements.cs    the customer's measurements (milestone 3)
 //   OrderService.Signatures.cs      the signed order confirmation (milestone 3)
 //   OrderService.Invoices.cs        partial invoices by email, and their payments (milestone 3)
+//   OrderService.Privacy.cs         the export and the anonymization of a customer (milestone 3)
 public partial class OrderService
 {
     private readonly IOrderRepository _repository;
