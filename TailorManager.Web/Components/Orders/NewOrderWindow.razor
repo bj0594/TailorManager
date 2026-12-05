@@ -14,12 +14,17 @@
             <button class="close" @onclick="OnClose" title="Close">✕</button>
         </header>
 
+        @* Like the mockup (Documentation/mockups/new-order-window.png): the steps down the left, with ✓ for the ones
+           that are done and → for the current one (app.css), and the step's fields to the right. *@
+        <div class="window-body">
         <ol class="steps">
             @for (var i = 1; i <= StepNames.Length; i++)
             {
-                <li class="@(i == _step ? "current" : "")">@StepNames[i - 1]</li>
+                <li class="@StepClass(i)">@StepNames[i - 1]</li>
             }
         </ol>
+
+        <div class="step-content">
 
         @if (_step == 1)
         {
@@ -171,6 +176,9 @@
             <p class="error">@_error</p>
         }
 
+        </div>
+        </div>
+
         <footer>
             @if (_step > 1)
             {
@@ -195,6 +203,9 @@
         ["Type", "Customer", "Products and services", "Description and due date", "Earlier order", "Inspection fee", "Summary", "Signature"];
 
     private int _step = 1;
+
+    // "done" before the current step, "current" for it, and nothing after.
+    private string StepClass(int step) => step < _step ? "done" : step == _step ? "current" : "";
 
     // The message on the step: from the window's own checks, or from the API.
     private string? _error;
