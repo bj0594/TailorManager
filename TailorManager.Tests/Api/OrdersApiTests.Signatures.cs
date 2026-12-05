@@ -38,4 +38,22 @@ public partial class OrdersApiTests
         // Assert
         Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
     }
+
+    [Fact]
+    public async Task GetOrdersSignature_Signed_ReturnsThePng()
+    {
+        // Arrange: Anna signs at the counter, and Ola opens the signature in the workshop
+        var frontDesk = await _factory.LogInAsFrontDeskAsync();
+        var workshop = await _factory.LogInAsWorkshopAsync();
+        var order = await frontDesk.CreateOrderAsync();
+        var signature = await (await frontDesk.SignAsync(order.Id)).Content.ReadFromJsonAsync<SignatureResponse>();
+
+        // Act
+        var response = await workshop.GetAsync($"/orders/{order.Id}/signatures/{signature!.Id}");
+
+        // Assert
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal("image/png", response.Content.Headers.ContentType?.MediaType);
+        Assert.Equal(Convert.FromBase64String(Examples.SignaturePng), await response.Content.ReadAsByteArrayAsync());
+    }
 }
