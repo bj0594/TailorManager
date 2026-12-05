@@ -11,6 +11,7 @@ namespace TailorManager.Tests;
 // Every test class creates its own, so each test starts with empty repositories.
 // The provider settings are cleared, so a test never sends a real SMS or email, even with user secrets on the machine,
 // and the BackgroundService does not send the queued messages (the tests call MessageService themselves).
+// The registration is open, so AuthHelper can register Kari and Ola without a token (WithClosedRegistration closes it).
 // The webhooks get the made-up keys in ProviderSettings, so the tests can sign what they post (ApiTestData.Webhooks.cs).
 public class TestApiFactory : WebApplicationFactory<Program>
 {
@@ -23,7 +24,8 @@ public class TestApiFactory : WebApplicationFactory<Program>
             ["Mailgun:ApiKey"] = "",
             ["Mailgun:SigningKey"] = ProviderSettings.Mailgun.SigningKey,
             ["Webhooks:PublicBaseUrl"] = "",
-            ["Messaging:DispatchIntervalSeconds"] = "0"
+            ["Messaging:DispatchIntervalSeconds"] = "0",
+            ["Auth:OpenRegistration"] = "true"
         }));
         builder.ConfigureTestServices(services =>
         {
