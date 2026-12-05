@@ -83,4 +83,17 @@ public partial class OrderServiceTests
         Assert.Equal(dueDate, result.DueDate);
         Assert.Equal("11.12.2026", Assert.Single(result.History, h => h.Type == ActivityType.DueDateChanged).Note);
     }
+
+    [Fact]
+    public void ChangeDueDate_PassedOrClosed_ThrowsAndChangesNothing()
+    {
+        // Arrange: the test clock is 2 November 2026
+        var order = _app.AddOrder();
+        var delivered = _app.AddDeliveredOrder();
+
+        // Act + Assert
+        Assert.Throws<ArgumentException>(() => _service.ChangeDueDate(order.Id, new DateOnly(2026, 11, 1), _app.Employee));
+        Assert.Throws<InvalidOrderStatusException>(() => _service.ChangeDueDate(delivered.Id, new DateOnly(2026, 12, 11), _app.Employee));
+        Assert.Null(_service.GetOrder(order.Id).DueDate);
+    }
 }
