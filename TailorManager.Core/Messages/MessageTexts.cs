@@ -40,6 +40,10 @@ public static class MessageTexts
         lines.AddRange(order.Lines.Select(line => $"{line.Quantity} × {line.Description}: {Kroner(line.LineTotal)} kr"));
         lines.Add(order.IsCovered ? "Reklamasjon: dekkes av butikken (0 kr)." : $"Avtalt pris: {Kroner(order.CurrentAgreedPrice)} kr");
         lines.Add(order.DueDate is { } due ? $"Ferdig: {due.ToString("dd.MM.yyyy", System.Globalization.CultureInfo.InvariantCulture)}" : "Ferdig: ingen dato avtalt");
+        if (inspectionFee is > 0)
+        {
+            lines.Add($"Undersøkelsesgebyr: {Kroner(inspectionFee.Value)} kr, hvis arbeidet ikke blir utført.");
+        }
         lines.Add("Endringer i arbeidet eller prisen avtales skriftlig før de gjøres.");
         lines.Add(PrivacyNotice);
         return string.Join("\n", lines);
