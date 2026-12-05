@@ -2,7 +2,8 @@ using TailorManager.Core.Repository;
 
 namespace TailorManager.Core;
 
-// The rules for customers (§4): add, find and get.
+// The rules for customers (§4): add, find, get and correct. The export and the anonymization need the orders too,
+// so they are in OrderService.Privacy.cs.
 public class CustomerService
 {
     private readonly ICustomerRepository _repository;
@@ -12,10 +13,7 @@ public class CustomerService
     // A customer needs all four details (§6).
     public Customer AddCustomer(string name, string phone, string email, string address)
     {
-        Require(name, "name");
-        Require(phone, "phone");
-        Require(email, "email");
-        Require(address, "address");
+        RequireDetails(name, phone, email, address);
         var customer = new Customer { Id = Guid.NewGuid(), Name = name, Phone = phone, Email = email, Address = address };
         _repository.Add(customer);
         return customer;
@@ -30,10 +28,7 @@ public class CustomerService
     public Customer UpdateCustomer(Guid id, string name, string phone, string email, string address)
     {
         var customer = GetCustomer(id);
-        Require(name, "name");
-        Require(phone, "phone");
-        Require(email, "email");
-        Require(address, "address");
+        RequireDetails(name, phone, email, address);
         customer.Name = name;
         customer.Phone = phone;
         customer.Email = email;
@@ -44,6 +39,15 @@ public class CustomerService
 
     public Customer GetCustomer(Guid id) =>
         _repository.GetById(id) ?? throw new CustomerNotFoundException(id);
+
+    // The same rules for a new and a corrected customer: all four details (§6).
+    private static void RequireDetails(string name, string phone, string email, string address)
+    {
+        Require(name, "name");
+        Require(phone, "phone");
+        Require(email, "email");
+        Require(address, "address");
+    }
 
     // The message names the field, so the website can show which one is missing.
     private static void Require(string value, string field)
