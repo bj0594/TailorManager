@@ -620,6 +620,25 @@ public abstract class OrderRepositoryContractTests
         var stored = Assert.Single(Reopen(repository).GetById(order.Id)!.Measurements);
         Assert.Equal(Examples.MeasurementValue, stored.ValueCm);
     }
+
+    [Fact]
+    public void Update_NewSignature_IsStoredWithThePicture()
+    {
+        // Arrange
+        var repository = CreateRepository();
+        var order = TestData.NewOrder();
+        repository.Add(order);
+        var picture = Convert.FromBase64String(Examples.SignaturePng);
+
+        // Act
+        order.Signatures.Add(new OrderSignature { Id = Guid.NewGuid(), SignerName = Examples.CustomerName, SignedAt = DateTimeOffset.UtcNow, SignedText = "Ordrebekreftelse", Image = picture });
+        repository.Update(order);
+
+        // Assert
+        var stored = Assert.Single(Reopen(repository).GetById(order.Id)!.Signatures);
+        Assert.Equal(picture, stored.Image);
+        Assert.Equal(Examples.CustomerName, stored.SignerName);
+    }
 }
 
 // The contract tests against FakeOrderRepository, the list in memory the other tests use.
