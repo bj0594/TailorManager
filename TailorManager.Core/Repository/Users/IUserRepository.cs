@@ -8,4 +8,7 @@ public interface IUserRepository
 
     // The users with the role, like every Workshop employee for a reply nobody has the order for.
     List<User> GetByRole(string role);
+
+    // True when there is at least one user. The very first employee registers without a token (§6, milestone 3).
+    bool HasAny();
 }

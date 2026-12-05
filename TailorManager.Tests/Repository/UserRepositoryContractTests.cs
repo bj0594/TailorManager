@@ -67,6 +67,20 @@ public abstract class UserRepositoryContractTests
         Assert.Contains(workshop.Id, ids);
         Assert.DoesNotContain(frontDesk.Id, ids);
     }
+
+    [Fact]
+    public void HasAny_OneUser_ReturnsTrue()
+    {
+        // Arrange. The database is shared by the tests in the class, so the test only checks the answer with a user.
+        var repository = CreateRepository();
+        repository.Add(TestData.NewEmployee());
+
+        // Act
+        var any = repository.HasAny();
+
+        // Assert
+        Assert.True(any);
+    }
 }
 
 // The contract tests against FakeUserRepository, the list in memory the other tests use.

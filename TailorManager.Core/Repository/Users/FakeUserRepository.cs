@@ -8,4 +8,5 @@ public class FakeUserRepository : IUserRepository
     public void Add(User user) => _users.Add(user);
     public User? GetByUsername(string username) => _users.FirstOrDefault(u => u.Username == username);
     public List<User> GetByRole(string role) => _users.Where(u => u.Role == role).ToList();
+    public bool HasAny() => throw new NotImplementedException();
 }
