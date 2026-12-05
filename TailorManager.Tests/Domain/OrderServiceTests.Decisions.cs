@@ -204,4 +204,21 @@ public partial class OrderServiceTests
         // Assert
         Assert.Equal(ApprovalMethod.SMS, Assert.Single(changed.CustomerApprovals).Method);
     }
+
+    [Fact]
+    public void RecordCustomerDecision_AnswerInPerson_ApprovesInPerson()
+    {
+        // Arrange: Anna says yes at the fitting, and Ola writes down what she said
+        var order = _app.AddOrderInProgress();
+        var request = _service.RequestCustomerDecision(order.Id, Examples.ProposedWorkChange, Examples.ProposedPriceAdjustment, null, _app.Employee)
+            .CustomerDecisionRequests.Single();
+        var answer = TestData.NewCommunication(CommunicationChannel.InPerson);
+        _service.RecordCommunication(order.Id, answer, _app.Employee);
+
+        // Act
+        var changed = _service.RecordCustomerDecision(order.Id, request.Id, answer.Id, true, _app.Employee);
+
+        // Assert
+        Assert.Equal(ApprovalMethod.InPerson, Assert.Single(changed.CustomerApprovals).Method);
+    }
 }

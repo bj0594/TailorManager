@@ -4,5 +4,8 @@ namespace TailorManager.Core;
 public enum CommunicationChannel
 {
     Email,
-    SMS
+    SMS,
+
+    // Milestone 3: what the customer said at the counter or a fitting, recorded by the employee. Never sent.
+    InPerson
 }

@@ -5,5 +5,8 @@ public enum ApprovalMethod
 {
     SignedForm,
     Email,
-    SMS
+    SMS,
+
+    // Milestone 3: the customer answered at the counter or a fitting (an InPerson communication).
+    InPerson
 }
