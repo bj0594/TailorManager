@@ -114,4 +114,21 @@ public partial class OrderServiceTests
         Assert.Empty(found.Payments);
         Assert.Equal(OrderStatus.ReadyForPickup, found.Status);
     }
+
+    [Fact]
+    public void RegisterPayment_AfterAPaidInvoice_TakesWhatIsLeft()
+    {
+        // Arrange: 300 of 450 is paid by invoice, so 150 is left at pickup
+        var order = _app.AddOrderInProgress();
+        var invoice = _service.SendInvoice(order.Id, Examples.InvoiceDescription, Examples.InvoiceAmount, new DateOnly(2026, 12, 31), Examples.InvoiceAccountNumber, _app.Employee).Invoices.Single();
+        _service.RegisterInvoicePayment(order.Id, invoice.Id, Examples.InvoiceTransactionReference, _app.Employee);
+        _service.MarkReadyForPickup(order.Id, _app.Employee);
+
+        // Act
+        var result = _service.RegisterPayment(order.Id, Examples.AgreedPrice - Examples.InvoiceAmount, Examples.TransactionReference, _app.Employee);
+
+        // Assert
+        Assert.Equal(0m, result.OutstandingBalance);
+        Assert.Equal(OrderStatus.Delivered, result.Status);
+    }
 }
