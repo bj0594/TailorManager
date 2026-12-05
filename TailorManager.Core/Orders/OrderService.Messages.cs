@@ -9,6 +9,10 @@ public partial class OrderService
     {
         var order = GetOrder(id);
         RequireText(content, "The message is required.");
+        if (channel == CommunicationChannel.InPerson)
+        {
+            throw new ArgumentException("Send an SMS or an email. What the customer says in the shop is recorded as a communication.");
+        }
         Queue(order, channel, CommunicationSource.Manual, content, employee);
         return Save(order);
     }
