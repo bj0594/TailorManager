@@ -230,7 +230,15 @@ public partial class OrderService
         return Save(order);
     }
 
-    public Order ChangeDueDate(Guid id, DateOnly? dueDate, User employee) => throw new NotImplementedException();
+    // A new due date, or none (milestone 3). Both parts can change it, and the history shows the new one.
+    public Order ChangeDueDate(Guid id, DateOnly? dueDate, User employee)
+    {
+        var order = GetOrder(id);
+        order.DueDate = dueDate;
+        var note = dueDate?.ToString("dd.MM.yyyy", System.Globalization.CultureInfo.InvariantCulture) ?? "No due date";
+        AddHistory(order, employee, ActivityType.DueDateChanged, note);
+        return Save(order);
+    }
 
     // The customer is told the order is ready: a notification request in the history, and an SMS and an email
     // with what is left to pay (§4). MessageService sends them.
