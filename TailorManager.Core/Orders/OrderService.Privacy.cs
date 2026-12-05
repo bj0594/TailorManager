@@ -19,7 +19,7 @@ public partial class OrderService
     {
         var customer = _customerRepository.GetById(customerId) ?? throw new CustomerNotFoundException(customerId);
         var orders = _repository.GetAll(new OrderFilter(CustomerId: customerId));
-        if (orders.Any(o => o.Status != OrderStatus.Delivered))
+        if (orders.Any(o => o.Status is not (OrderStatus.Delivered or OrderStatus.Cancelled)))
         {
             throw new InvalidOperationException("The customer has orders that are not delivered.");
         }
