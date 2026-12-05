@@ -12,6 +12,7 @@ namespace TailorManager.Core;
 //   OrderService.Approvals.cs       the initial approval and the inspection fee agreement
 //   OrderService.Payments.cs        payment and delivery
 //   OrderService.Measurements.cs    the customer's measurements (milestone 3)
+//   OrderService.Signatures.cs      the signed order confirmation (milestone 3)
 public partial class OrderService
 {
     private readonly IOrderRepository _repository;

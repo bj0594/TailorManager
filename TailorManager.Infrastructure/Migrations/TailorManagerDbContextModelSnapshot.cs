@@ -375,6 +375,36 @@ namespace TailorManager.Infrastructure.Migrations
                     b.ToTable("OrderLine");
                 });
 
+            modelBuilder.Entity("TailorManager.Core.OrderSignature", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<byte[]>("Image")
+                        .IsRequired()
+                        .HasColumnType("bytea");
+
+                    b.Property<Guid>("OrderId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("SignedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("SignedText")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("SignerName")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OrderId");
+
+                    b.ToTable("OrderSignature");
+                });
+
             modelBuilder.Entity("TailorManager.Core.Payment", b =>
                 {
                     b.Property<Guid>("Id")
@@ -600,6 +630,15 @@ namespace TailorManager.Infrastructure.Migrations
                         .HasForeignKey("OrderId");
                 });
 
+            modelBuilder.Entity("TailorManager.Core.OrderSignature", b =>
+                {
+                    b.HasOne("TailorManager.Core.Order", null)
+                        .WithMany("Signatures")
+                        .HasForeignKey("OrderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("TailorManager.Core.Payment", b =>
                 {
                     b.HasOne("TailorManager.Core.Order", null)
@@ -633,6 +672,8 @@ namespace TailorManager.Infrastructure.Migrations
                     b.Navigation("Measurements");
 
                     b.Navigation("Payments");
+
+                    b.Navigation("Signatures");
                 });
 #pragma warning restore 612, 618
         }
