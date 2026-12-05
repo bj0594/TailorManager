@@ -49,6 +49,12 @@ public static class MessageTexts
         return string.Join("\n", lines);
     }
 
+    // The invoice email (milestone 3): what it is for, the amount, the due date, and the account to pay to.
+    public static string Invoice(Customer customer, Order order, Invoice invoice, string accountNumber) => throw new NotImplementedException();
+
+    // The subject of the invoice email.
+    public static string InvoiceSubject(Invoice invoice) => $"Faktura {invoice.InvoiceNumber}";
+
     // What the customer is told about personal data when signing (Documentation/Personvern.md).
     public const string PrivacyNotice =
         "Personvern: Vi lagrer navn, kontaktopplysninger, mål og signatur for å utføre og dokumentere ordren, og sender deg SMS og e-post om den. " +

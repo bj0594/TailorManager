@@ -42,4 +42,30 @@ public class MessageTextsTests
         // Assert
         Assert.Contains("Undersøkelsesgebyr: 150 kr", text);
     }
+
+    [Fact]
+    public void Invoice_Always_HasTheNumberTheAmountTheDueDateAndTheAccount()
+    {
+        // Arrange
+        var customer = _app.AddCustomer();
+        var order = _app.AddOrder(customer.Id);
+        var invoice = new Invoice
+        {
+            Id = Guid.NewGuid(),
+            InvoiceNumber = "1001-1",
+            Description = Examples.InvoiceDescription,
+            Amount = Examples.InvoiceAmount,
+            DueDate = new DateOnly(2026, 12, 18)
+        };
+
+        // Act
+        var text = MessageTexts.Invoice(customer, order, invoice, Examples.InvoiceAccountNumber);
+
+        // Assert
+        Assert.Contains(Examples.CustomerName, text);
+        Assert.Contains("faktura 1001-1 for ordre 1001", text);
+        Assert.Contains($"{Examples.InvoiceDescription}: 300 kr", text);
+        Assert.Contains("innen 18.12.2026", text);
+        Assert.Contains(Examples.InvoiceAccountNumber, text);
+    }
 }

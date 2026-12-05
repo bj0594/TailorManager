@@ -61,6 +61,11 @@ public static class Examples
     public const decimal MeasurementValue = 92m;
     public const decimal NewMeasurementValue = 94m;
 
+    public const string InvoiceDescription = "Forskudd stoff";
+    public const decimal InvoiceAmount = 300m;
+    public const string InvoiceAccountNumber = "1234.56.78903";
+    public const string InvoiceTransactionReference = "TX-2001";
+
     // The smallest PNG there is (1 × 1 pixel), as base64 like the tablet sends it. Every PNG starts with "iVBORw0KGgo".
     public const string SignaturePng = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==";
 }

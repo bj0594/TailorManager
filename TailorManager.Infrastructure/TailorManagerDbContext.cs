@@ -45,6 +45,9 @@ public class TailorManagerDbContext : DbContext
         modelBuilder.Entity<Order>().HasMany(o => o.Signatures).WithOne().IsRequired().OnDelete(DeleteBehavior.Cascade);
         modelBuilder.Entity<OrderSignature>().Property(s => s.Id).ValueGeneratedNever();
 
+        // The invoices are kept like the payments (the bookkeeping rules), also when the customer is anonymized.
+        modelBuilder.Entity<Invoice>().Property(i => i.Id).ValueGeneratedNever();
+
         // The delivery status and the replies look up the provider's message id (milestone 2).
         modelBuilder.Entity<CommunicationEntry>().HasIndex(c => c.ProviderMessageId);
 

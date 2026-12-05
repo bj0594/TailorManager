@@ -38,6 +38,7 @@ public class Order
     // Milestone 3: the customer's measurements, and the signed order confirmation.
     public List<Measurement> Measurements { get; set; } = [];
     public List<OrderSignature> Signatures { get; set; } = [];
+    public List<Invoice> Invoices { get; set; } = [];
 
     // Calculated (§4): the agreed price with the approved adjustments. Not stored.
     // The lines added during the work (with a DecisionRequestId) count too (milestone 2).
@@ -51,4 +52,7 @@ public class Order
 
     // Calculated (§4): the current agreed price minus what is paid. Not stored.
     public decimal OutstandingBalance => CurrentAgreedPrice - Payments.Sum(payment => payment.Amount);
+
+    // Calculated (milestone 3): what is left to pay minus the invoices that are not paid yet. A new invoice can be at most this.
+    public decimal AmountNotInvoiced => OutstandingBalance - Invoices.Where(invoice => invoice.Status == InvoiceStatus.Sent).Sum(invoice => invoice.Amount);
 }

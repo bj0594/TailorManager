@@ -194,6 +194,44 @@ namespace TailorManager.Infrastructure.Migrations
                     b.ToTable("FittingAppointment");
                 });
 
+            modelBuilder.Entity("TailorManager.Core.Invoice", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<decimal>("Amount")
+                        .HasColumnType("numeric");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateOnly>("DueDate")
+                        .HasColumnType("date");
+
+                    b.Property<string>("InvoiceNumber")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTimeOffset>("IssuedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("OrderId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset?>("PaidAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OrderId");
+
+                    b.ToTable("Invoice");
+                });
+
             modelBuilder.Entity("TailorManager.Core.Measurement", b =>
                 {
                     b.Property<Guid>("Id")
@@ -607,6 +645,13 @@ namespace TailorManager.Infrastructure.Migrations
                         .HasForeignKey("OrderId");
                 });
 
+            modelBuilder.Entity("TailorManager.Core.Invoice", b =>
+                {
+                    b.HasOne("TailorManager.Core.Order", null)
+                        .WithMany("Invoices")
+                        .HasForeignKey("OrderId");
+                });
+
             modelBuilder.Entity("TailorManager.Core.Measurement", b =>
                 {
                     b.HasOne("TailorManager.Core.Order", null)
@@ -666,6 +711,8 @@ namespace TailorManager.Infrastructure.Migrations
                     b.Navigation("Fittings");
 
                     b.Navigation("History");
+
+                    b.Navigation("Invoices");
 
                     b.Navigation("Lines");
 
