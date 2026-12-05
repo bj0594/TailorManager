@@ -8,5 +8,8 @@ public enum OrderStatus
     WaitingForCustomer,
     WaitingForFitting,
     ReadyForPickup,
-    Delivered
+    Delivered,
+
+    // Milestone 3: the customer cancelled. Like Delivered, the order is closed.
+    Cancelled
 }
