@@ -18,4 +18,20 @@ public partial class OrdersApiTests
         // Assert
         Assert.Equal("Cancelled", (await response.ReadOrderAsync()).Status);
     }
+
+    [Fact]
+    public async Task PatchOrdersDueDate_Workshop_ReturnsOkWithTheDate()
+    {
+        // Arrange: Ola sees that the fabric is late
+        var frontDesk = await _factory.LogInAsFrontDeskAsync();
+        var workshop = await _factory.LogInAsWorkshopAsync();
+        var order = await frontDesk.CreateOrderInProgressAsync(workshop);
+        var dueDate = DateOnly.FromDateTime(DateTime.UtcNow).AddDays(21);
+
+        // Act
+        var response = await workshop.ChangeDueDateAsync(order.Id, dueDate);
+
+        // Assert
+        Assert.Equal(dueDate, (await response.ReadOrderAsync()).DueDate);
+    }
 }
