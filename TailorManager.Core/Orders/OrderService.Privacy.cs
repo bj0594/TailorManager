@@ -32,24 +32,31 @@ public partial class OrderService
 
         foreach (var order in orders)
         {
-            order.Measurements.Clear();
-            order.Signatures.Clear();
-            foreach (var message in order.Communications)
-            {
-                message.Content = "";
-                message.Address = null;
-                if (message.Outcome == CommunicationOutcome.Queued)
-                {
-                    message.Outcome = CommunicationOutcome.Failed;
-                }
-            }
-            foreach (var entry in order.History.Where(h => h.Type == ActivityType.MeasurementRecorded))
-            {
-                entry.Note = null;
-            }
+            Anonymize(order);
             AddHistory(order, employee, ActivityType.CustomerAnonymized);
             Save(order);
         }
         return customer;
+    }
+
+    // What on the order points to the customer. The work description, the lines, the amounts and the rest of the history stay.
+    private static void Anonymize(Order order)
+    {
+        order.Measurements.Clear();
+        order.Signatures.Clear();
+        foreach (var message in order.Communications)
+        {
+            message.Content = "";
+            message.Address = null;
+            if (message.Outcome == CommunicationOutcome.Queued)
+            {
+                message.Outcome = CommunicationOutcome.Failed;
+            }
+        }
+        // The measurement lines in the history have the value in the note ("Brystvidde: 92 cm").
+        foreach (var entry in order.History.Where(h => h.Type == ActivityType.MeasurementRecorded))
+        {
+            entry.Note = null;
+        }
     }
 }
