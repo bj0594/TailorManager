@@ -108,4 +108,24 @@ public class CustomerServiceTests
         Assert.Equal(Examples.CorrectedPhone, found.Phone);
         Assert.Equal(Examples.CustomerName, found.Name);
     }
+
+    [Theory]
+    [InlineData("name")]
+    [InlineData("phone")]
+    [InlineData("email")]
+    [InlineData("address")]
+    public void UpdateCustomer_MissingField_ThrowsAndChangesNothing(string field)
+    {
+        // Arrange
+        var customer = _app.AddCustomer();
+
+        // Act + Assert: the same rules as a new customer
+        var error = Assert.Throws<ArgumentException>(() => _service.UpdateCustomer(customer.Id,
+            field == "name" ? "" : Examples.CustomerName,
+            field == "phone" ? "" : Examples.CorrectedPhone,
+            field == "email" ? "" : Examples.CustomerEmail,
+            field == "address" ? "" : Examples.CustomerAddress));
+        Assert.Equal($"The {field} is required.", error.Message);
+        Assert.Equal(Examples.CustomerPhone, _service.GetCustomer(customer.Id).Phone);
+    }
 }
