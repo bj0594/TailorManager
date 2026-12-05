@@ -9,6 +9,7 @@ public partial class OrderService
     public Order SendInvoice(Guid id, string description, decimal amount, DateOnly dueDate, string accountNumber, User employee)
     {
         var order = GetOrder(id);
+        RequireText(CustomerOf(order).Email, "The customer has no email address.");
         RequireText(description, "The invoice needs a description.");
         if (amount <= 0)
         {
