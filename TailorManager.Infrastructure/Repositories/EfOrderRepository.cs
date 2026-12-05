@@ -39,7 +39,7 @@ public class EfOrderRepository : IOrderRepository
         }
         if (filter.Sort == OrderSort.DueDate)
         {
-            query = query.Where(o => o.Status != OrderStatus.Delivered);
+            query = query.Where(o => o.Status != OrderStatus.Delivered && o.Status != OrderStatus.Cancelled);
         }
         query = filter.Sort switch
         {
