@@ -176,4 +176,18 @@ public class FrontDeskHomePageTests : PageTestContext
         var navigation = Services.GetRequiredService<NavigationManager>();
         page.WaitForAssertion(() => Assert.EndsWith($"/orders/{order.Id}", navigation.Uri));
     }
+
+    [Fact]
+    public void FrontDeskHomePage_Layout_SearchAndFittingsLeftAndTheListsRightInCards()
+    {
+        // Act
+        var page = Render<FrontDeskHomePage>();
+
+        // Assert: like the mockup (frontdesk-home.png): the search and today's fittings to the left, three cards to the right
+        Assert.NotNull(page.Find(".home-main .search-card #search"));
+        Assert.NotNull(page.Find(".home-main .todays-fittings.card"));
+        Assert.NotNull(page.Find(".home-side .newest.card"));
+        Assert.NotNull(page.Find(".home-side .ready.card"));
+        Assert.NotNull(page.Find(".home-side .ready-long.card"));
+    }
 }
