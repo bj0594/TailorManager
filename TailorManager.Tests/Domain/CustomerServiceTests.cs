@@ -128,4 +128,14 @@ public class CustomerServiceTests
         Assert.Equal($"The {field} is required.", error.Message);
         Assert.Equal(Examples.CustomerPhone, _service.GetCustomer(customer.Id).Phone);
     }
+
+    [Fact]
+    public void AddCustomer_WithoutEmailAndAddress_AddsTheCustomer()
+    {
+        // Act: a customer who only gives a name and a phone number (less personal data, GDPR)
+        var customer = _service.AddCustomer(Examples.CustomerName, Examples.CustomerPhone, "", "");
+
+        // Assert
+        Assert.Equal("", _service.GetCustomer(customer.Id).Email);
+    }
 }
