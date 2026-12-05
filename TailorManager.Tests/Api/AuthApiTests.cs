@@ -151,4 +151,17 @@ public class AuthApiTests : ApiTestBase
         // Assert
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
+
+    [Fact]
+    public async Task PostAuthRegister_ClosedFirstUser_ReturnsCreated()
+    {
+        // Arrange: a new shop, with no employees yet
+        using var closed = _factory.WithClosedRegistration();
+
+        // Act: the first employee registers without a token
+        var response = await closed.CreateClient().PostAsJsonAsync("/auth/register", ApiTestData.RegisterRequest("owner"));
+
+        // Assert
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+    }
 }
