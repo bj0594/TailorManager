@@ -2,9 +2,11 @@
 @inject IProductsClient Products
 @inject IOrdersClient Orders
 @inject NavigationManager Navigation
+@inject IJSRuntime JS
 
 @* A new order, one step at a time, in a window over the page (§3, Create an order).
-   Next is only possible when the step is filled in, Previous goes back, and the X closes the window without creating anything. *@
+   Next is only possible when the step is filled in, Previous goes back, and the X closes the window without creating anything.
+   The last step is the customer's signature on the tablet (milestone 3): the order is created when the customer has signed. *@
 <div class="window-backdrop">
     <div class="window new-order-window">
         <header>
@@ -119,20 +121,13 @@
         @if (_step == 6)
         {
             <label>
-                Signed form (reference)
-                <input id="signedForm" @bind="_signedForm" placeholder="FORM-1001" />
-            </label>
-            <label>
-                Inspection fee (optional)
+                Inspection fee (optional, if the work is not done)
                 <input id="inspectionFee" type="number" @bind="_inspectionFee" />
-            </label>
-            <label>
-                Inspection fee agreement (reference)
-                <input id="inspectionFeeReference" @bind="_inspectionFeeReference" />
             </label>
         }
 
-        @if (_step == 7)
+        @* The summary, and again on the signature step, so the customer sees what they sign. *@
+        @if (_step >= 7)
         {
             <table class="summary">
                 @foreach (var line in _lines)
@@ -149,7 +144,26 @@
                 <tr class="payment">
                     <td colspan="2">@(_type == "Reclamation" ? "Covered" : "Payable")</td>
                 </tr>
+                @if (_inspectionFee is > 0)
+                {
+                    <tr class="inspection-fee">
+                        <td>Inspection fee, if the work is not done</td>
+                        <td>@_inspectionFee kr</td>
+                    </tr>
+                }
             </table>
+        }
+
+        @* The customer signs with a finger or a pen. The signed confirmation, with the privacy notice, is stored in the order. *@
+        @if (_step == 8)
+        {
+            <p class="confirmation">By signing, the customer agrees to the order above. The signed order confirmation, with how the shop keeps the customer's details, is stored in the order.</p>
+            <label>
+                Signed by
+                <input id="signerName" @bind="_signerName" />
+            </label>
+            <canvas id="signature-pad" class="signature-pad" width="600" height="200"></canvas>
+            <button class="clear-signature" @onclick="ClearSignature">Clear</button>
         }
 
         @if (_error is not null)
@@ -160,7 +174,7 @@
         <footer>
             @if (_step > 1)
             {
-                <button class="previous" @onclick="() => _step--">Previous</button>
+                <button class="previous" @onclick="Previous">Previous</button>
             }
             @if (_step < StepNames.Length)
             {
@@ -168,7 +182,7 @@
             }
             else
             {
-                <button class="create" @onclick="Create">Create</button>
+                <button class="sign" @onclick="SignAndCreate">Sign and create</button>
             }
         </footer>
     </div>
@@ -178,7 +192,7 @@
     [Parameter] public EventCallback OnClose { get; set; }
 
     private static readonly string[] StepNames =
-        ["Type", "Customer", "Products and services", "Description and due date", "Earlier order", "Signed form", "Summary"];
+        ["Type", "Customer", "Products and services", "Description and due date", "Earlier order", "Inspection fee", "Summary", "Signature"];
 
     private int _step = 1;
 
@@ -212,10 +226,15 @@
     private List<OrderDto> _earlierOrders = [];
     private string _relatedOrderId = "";
 
-    // Step 6: the signed form, and the inspection fee if one is agreed (then its reference too).
-    private string _signedForm = "";
+    // Step 6: the inspection fee, if the customer agrees to one.
     private decimal? _inspectionFee;
-    private string _inspectionFeeReference = "";
+
+    // Step 8: who signs (the customer's name to begin with), and whether the signature pad is set up.
+    private string _signerName = "";
+    private bool _padReady;
+
+    // The order, once it is created: if the signature fails, trying again does not create the order twice.
+    private OrderDto? _created;
 
     // A reclamation is always covered, so its lines are 0 (§6).
     private decimal LineTotal(Line line) => _type == "Reclamation" ? 0 : line.Quantity * line.UnitPrice;
@@ -228,7 +247,8 @@
         3 => _lines.Count > 0,
         4 => !string.IsNullOrWhiteSpace(_workDescription),
         5 => _type != "Reclamation" || _relatedOrderId != "",
-        6 => !string.IsNullOrWhiteSpace(_signedForm) && (_inspectionFee is null or 0 || !string.IsNullOrWhiteSpace(_inspectionFeeReference)),
+        6 => _inspectionFee is null or >= 0,
+        7 => true,
         _ => false
     };
 
@@ -266,26 +286,46 @@
         {
             _earlierOrders = await Orders.ListOrdersAsync(customerId: _customer!.Id);
         }
+        if (_step == 8 && _signerName == "")
+        {
+            _signerName = _customer!.Name;
+        }
     }
 
-    // The order, then the signed form and the inspection fee (POST /orders, /approvals and /inspection-fee-agreements),
-    // and then the order's page.
-    private async Task Create()
+    // Back one step. The signature pad is drawn again when the signature step is shown again.
+    private void Previous()
     {
+        _step--;
+        _padReady = false;
+    }
+
+    // The signature pad is set up after the canvas is on the page (wwwroot/signature.js).
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_step == 8 && !_padReady)
+        {
+            _padReady = true;
+            await JS.InvokeVoidAsync("signaturePad.init", "signature-pad");
+        }
+    }
+
+    private async Task ClearSignature() => await JS.InvokeVoidAsync("signaturePad.clear", "signature-pad");
+
+    // The order, then the signature (POST /orders and /orders/{id}/signatures), and then the order's page.
+    // The signature is the initial approval, and the inspection fee agreement when there is a fee.
+    private async Task SignAndCreate()
+    {
+        _error = null;
+        var image = await JS.InvokeAsync<string>("signaturePad.toPngBase64", "signature-pad");
         var lines = _lines.Select(l => l.ProductId is null
             ? new NewOrderLineInput(null, l.Description, l.Quantity, l.UnitPrice)
             : new NewOrderLineInput(l.ProductId, null, l.Quantity, null)).ToList();
         Guid? relatedOrderId = _relatedOrderId == "" ? null : Guid.Parse(_relatedOrderId);
-        _error = null;
         try
         {
-            var order = await Orders.CreateOrderAsync(_customer!.Id, _type, _workDescription, lines, relatedOrderId, _dueDate);
-            await Orders.RecordInitialApprovalAsync(order.Id, "SignedForm", _signedForm);
-            if (_inspectionFee is > 0)
-            {
-                await Orders.RecordInspectionFeeAgreementAsync(order.Id, _inspectionFee.Value, _inspectionFeeReference);
-            }
-            Navigation.NavigateTo($"orders/{order.Id}");
+            _created ??= await Orders.CreateOrderAsync(_customer!.Id, _type, _workDescription, lines, relatedOrderId, _dueDate);
+            await Orders.SignAsync(_created.Id, _signerName, image, _inspectionFee);
+            Navigation.NavigateTo($"orders/{_created.Id}");
             await OnClose.InvokeAsync();
         }
         catch (HttpRequestException e)

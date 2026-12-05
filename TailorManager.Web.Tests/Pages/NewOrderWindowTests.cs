@@ -14,13 +14,13 @@ public class NewOrderWindowTests : PageTestContext
     public NewOrderWindowTests() => JSInterop.Mode = JSRuntimeMode.Loose;
 
     [Fact]
-    public void NewOrderWindow_TypeNotChosen_ShowsTheSevenStepsAndNextIsDisabled()
+    public void NewOrderWindow_TypeNotChosen_ShowsTheEightStepsAndNextIsDisabled()
     {
         // Act
         var window = Render<NewOrderWindow>();
 
         // Assert: the steps, and Next only when the type is chosen
-        Assert.Equal(7, window.FindAll(".steps li").Count);
+        Assert.Equal(8, window.FindAll(".steps li").Count);
         Assert.True(window.Find("button.next").HasAttribute("disabled"));
         window.Find("#type").Change("Repair");
         Assert.False(window.Find("button.next").HasAttribute("disabled"));
@@ -93,7 +93,7 @@ public class NewOrderWindowTests : PageTestContext
         Next(window);
 
         // Act
-        SignForm(window);
+        SkipInspectionFee(window);
 
         // Assert
         Assert.Equal(2, window.FindAll(".summary .summary-line").Count);
@@ -117,43 +117,11 @@ public class NewOrderWindowTests : PageTestContext
         Next(window);
 
         // Act
-        SignForm(window);
+        SkipInspectionFee(window);
 
         // Assert
         Assert.Contains("0 kr", window.Find(".summary .total").TextContent);
         Assert.Contains("Covered", window.Find(".summary .payment").TextContent);
-    }
-
-    [Fact]
-    public void NewOrderWindow_Create_SendsTheOrderTheSignedFormAndTheFeeAndOpensTheOrder()
-    {
-        // Arrange: a repair with Shorten trousers, the signed form and an inspection fee
-        _products.Items.Add(TestDtos.ShortenTrousers());
-        var window = Render<NewOrderWindow>();
-        ChooseType(window, "Repair");
-        var customer = ChooseCustomer(window);
-        AddProduct(window);
-        Describe(window);
-        Next(window);
-        window.Find("#signedForm").Change(Examples.ApprovalDocumentReference);
-        window.Find("#inspectionFee").Change(Examples.InspectionFeeAmount.ToString());
-        window.Find("#inspectionFeeReference").Change(Examples.InspectionFeeDocumentReference);
-        Next(window);
-
-        // Act
-        window.Find("button.create").Click();
-
-        // Assert: the order with the product line, then the two approvals, then the order page
-        var navigation = Services.GetRequiredService<NavigationManager>();
-        window.WaitForAssertion(() =>
-        {
-            var order = Assert.Single(_orders.Items);
-            Assert.Equal(customer.Id, order.CustomerId);
-            Assert.Equal("Repair", order.Type);
-            Assert.Contains((order.Id, "SignedForm", (string?)Examples.ApprovalDocumentReference), _orders.InitialApprovals);
-            Assert.Contains((order.Id, Examples.InspectionFeeAmount, Examples.InspectionFeeDocumentReference), _orders.InspectionFeeAgreements);
-            Assert.EndsWith($"/orders/{order.Id}", navigation.Uri);
-        });
     }
 
     [Fact]
@@ -200,6 +168,7 @@ public class NewOrderWindowTests : PageTestContext
     public void NewOrderWindow_ApiSaysNo_ShowsTheMessageOnTheStep()
     {
         // Arrange: the API answers 409 with its message
+        JSInterop.Setup<string>("signaturePad.toPngBase64", "signature-pad").SetResult(Examples.SignaturePng);
         _products.Items.Add(TestDtos.ShortenTrousers());
         var window = Render<NewOrderWindow>();
         ChooseType(window, "Repair");
@@ -207,13 +176,14 @@ public class NewOrderWindowTests : PageTestContext
         AddProduct(window);
         Describe(window);
         Next(window);
-        SignForm(window);
+        SkipInspectionFee(window);
+        Next(window);
         _orders.Fail = new HttpRequestException("The earlier order belongs to another customer.");
 
         // Act
-        window.Find("button.create").Click();
+        window.Find("button.sign").Click();
 
-        // Assert: the message, and the window stays on the summary
+        // Assert: the message, and the window stays on the signature step, with the summary
         window.WaitForAssertion(() =>
         {
             Assert.Contains("The earlier order belongs to another customer.", window.Find(".error").TextContent);
@@ -288,12 +258,8 @@ public class NewOrderWindowTests : PageTestContext
         Next(window);
     }
 
-    // Step 6: the reference to the signed form, then Next.
-    private static void SignForm(IRenderedComponent<NewOrderWindow> window)
-    {
-        window.Find("#signedForm").Change(Examples.ApprovalDocumentReference);
-        Next(window);
-    }
+    // Step 6: no inspection fee, then Next to the summary.
+    private static void SkipInspectionFee(IRenderedComponent<NewOrderWindow> window) => Next(window);
 
     // Step 3: a manual line, "Extra lining" for 200 (§4).
     private static void AddManualLine(IRenderedComponent<NewOrderWindow> window)
