@@ -639,6 +639,30 @@ public abstract class OrderRepositoryContractTests
         Assert.Equal(picture, stored.Image);
         Assert.Equal(Examples.CustomerName, stored.SignerName);
     }
+
+    [Fact]
+    public void Update_NewInvoiceAndItsPayment_AreStored()
+    {
+        // Arrange. The reference is new every time, because the database is shared by the tests in the class.
+        var repository = CreateRepository();
+        var order = TestData.NewOrder();
+        repository.Add(order);
+        var invoice = new Invoice
+        {
+            Id = Guid.NewGuid(), InvoiceNumber = "1001-1", Description = Examples.InvoiceDescription, Amount = Examples.InvoiceAmount,
+            IssuedAt = DateTimeOffset.UtcNow, DueDate = new DateOnly(2026, 12, 18), Status = InvoiceStatus.Paid, PaidAt = DateTimeOffset.UtcNow
+        };
+
+        // Act
+        order.Invoices.Add(invoice);
+        order.Payments.Add(new Payment { Id = Guid.NewGuid(), Amount = Examples.InvoiceAmount, TransactionReference = $"TX-{Guid.NewGuid()}", InvoiceId = invoice.Id, PaidAt = DateTimeOffset.UtcNow });
+        repository.Update(order);
+
+        // Assert
+        var stored = Reopen(repository).GetById(order.Id)!;
+        Assert.Equal(InvoiceStatus.Paid, Assert.Single(stored.Invoices).Status);
+        Assert.Equal(invoice.Id, Assert.Single(stored.Payments).InvoiceId);
+    }
 }
 
 // The contract tests against FakeOrderRepository, the list in memory the other tests use.
