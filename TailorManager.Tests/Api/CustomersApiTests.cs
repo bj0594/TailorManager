@@ -213,4 +213,19 @@ public class CustomersApiTests : ApiTestBase
         Assert.Equal("Anonymized customer", customer!.Name);
         Assert.Equal("", customer.Email);
     }
+
+    [Fact]
+    public async Task PostCustomersAnonymize_OrderNotDelivered_ReturnsConflict()
+    {
+        // Arrange: the order is still at the counter
+        var client = await _factory.LogInAsFrontDeskAsync();
+        var order = await client.CreateOrderAsync();
+
+        // Act
+        var response = await client.PostAsync($"/customers/{order.CustomerId}/anonymize", null);
+
+        // Assert
+        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+        Assert.Equal("The customer has orders that are not delivered.", (await response.Content.ReadAsStringAsync()).Trim('"'));
+    }
 }
