@@ -64,4 +64,25 @@ public partial class OrderDetailsPageTests
             Assert.Contains("Brystvidde: 92 cm", page.Find(".measurements li").TextContent);
         });
     }
+
+    [Fact]
+    public void OrderDetailsPage_ExportCustomer_SavesTheJsonAsAFile()
+    {
+        // Arrange: Anna asks for what the shop has stored about her
+        _tokens.Role = Roles.FrontDesk;
+        JSInterop.SetupVoid("saveTextFile", _ => true);
+        var order = TestDtos.NewOrder();
+        var page = RenderOrder(order);
+
+        // Act
+        page.Find("button.export-customer").Click();
+
+        // Assert: the browser saves the JSON as a file
+        page.WaitForAssertion(() =>
+        {
+            var save = JSInterop.VerifyInvoke("saveTextFile");
+            Assert.Equal($"customer-{order.CustomerId}.json", save.Arguments[0]);
+            Assert.Contains(Examples.CustomerName, (string)save.Arguments[1]!);
+        });
+    }
 }
