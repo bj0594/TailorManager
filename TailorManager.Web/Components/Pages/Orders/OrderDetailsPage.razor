@@ -62,27 +62,40 @@ else
         </nav>
 
         <div class="order-main">
-            <header class="order-top">
+            @* Like the mockup (Documentation/mockups/order-page.png): the number and the description at the top,
+               and the products and services as a table. *@
+            <header class="order-top card">
                 <p class="order-number">Order @_item.OrderNumber</p>
                 <h1>@_item.WorkDescription</h1>
-                <p class="outstanding-balance">Outstanding balance: @_item.OutstandingBalance</p>
-                <table class="lines">
-                    @foreach (var line in _item.Lines ?? [])
-                    {
-                        <tr class="line">
-                            <td>@line.Quantity × @line.Description</td>
-                            <td>@line.LineTotal kr</td>
-                        </tr>
-                    }
-                </table>
             </header>
+
+            <section class="products card">
+                <h2>Products and services</h2>
+                <table class="lines">
+                    <thead>
+                        <tr><th>Product or service</th><th>Quantity</th><th>Price</th><th>Total</th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var line in _item.Lines ?? [])
+                        {
+                            <tr class="line">
+                                <td>@line.Description</td>
+                                <td>@line.Quantity</td>
+                                <td>@line.UnitPrice kr</td>
+                                <td>@line.LineTotal kr</td>
+                            </tr>
+                        }
+                    </tbody>
+                    <tfoot>
+                        <tr><td colspan="3">Order total</td><td>@((_item.Lines ?? []).Sum(l => l.LineTotal)) kr</td></tr>
+                    </tfoot>
+                </table>
+            </section>
 
             @if (_error is not null)
             {
                 <p class="error">@_error</p>
             }
-
-            <p class="current-price">Agreed price: @_item.CurrentAgreedPrice</p>
 
             @* Both parts send SMS and email to the customer (milestone 3). Notes are only for the workshop. *@
             <WorkNoteForm Order="_item" Run="Run" ShowError="ShowError" NotesAllowed="Tokens.Role == Roles.Workshop" />
@@ -95,43 +108,56 @@ else
 
         @* The column to the right, fixed while the timeline scrolls (§4, Web pages). *@
         <aside class="details">
-            <p class="status">Status: @StatusIcons.For(_item.Status) @_item.Status</p>
-            <p class="assigned">Employee: @(_item.AssignedEmployeeName ?? "Nobody yet")</p>
-            <p class="due-date">Due: @(_item.DueDate?.ToString("dd.MM.yyyy") ?? "No due date")</p>
-            @if (!IsClosed())
-            {
-                <DueDateForm Order="_item" Run="Run" />
-            }
-            <p class="customer">@_customer?.Name, @_customer?.Phone, @_customer?.Email</p>
-            @if (Tokens.Role == Roles.FrontDesk && _customer is not null)
-            {
-                <CustomerEditForm Customer="_customer" OnSaved="CustomerSaved" OnError="ShowError" />
-                <CustomerPrivacy Customer="_customer" OnAnonymized="CustomerSaved" OnError="ShowError" />
-            }
-            @* The customer's measurements, with the contact details (milestone 3). *@
-            <section class="measurements">
-                <h3>Measurements</h3>
-                @if ((_item.Measurements ?? []).Count == 0)
-                {
-                    <p class="empty">No measurements yet</p>
-                }
-                <ul>
-                    @foreach (var measurement in _item.Measurements ?? [])
-                    {
-                        <li>@measurement.Name: @measurement.ValueCm cm</li>
-                    }
-                </ul>
+            @* The outstanding payment in its own card, like the mockup, with the agreed price and whether it is payable. *@
+            <section class="balance card">
+                <h2>Outstanding payment</h2>
+                <p class="outstanding-balance">Outstanding balance: @_item.OutstandingBalance kr</p>
+                <p class="current-price">Agreed price: @_item.CurrentAgreedPrice kr</p>
+                <p class="payment">@(_item.IsCovered ? "Covered" : "Payable")</p>
+            </section>
+
+            <section class="order-info card">
+                <p class="status">Status: @StatusIcons.For(_item.Status) @_item.Status</p>
+                <p class="assigned">Employee: @(_item.AssignedEmployeeName ?? "Nobody yet")</p>
+                <p class="due-date">Due: @(_item.DueDate?.ToString("dd.MM.yyyy") ?? "No due date")</p>
                 @if (!IsClosed())
                 {
-                    <MeasurementForm Order="_item" Run="Run" ShowError="ShowError" />
+                    <DueDateForm Order="_item" Run="Run" />
                 }
+                @if (_item.RelatedOrderId is { } earlierId)
+                {
+                    <p class="earlier-order">Earlier order: <a href="orders/@earlierId">open</a></p>
+                }
+                <p class="next-fitting">Next fitting: @(NextFitting()?.ScheduledAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm") ?? "None")</p>
             </section>
-            @if (_item.RelatedOrderId is { } earlierId)
-            {
-                <p class="earlier-order">Earlier order: <a href="orders/@earlierId">open</a></p>
-            }
-            <p class="next-fitting">Next fitting: @(NextFitting()?.ScheduledAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm") ?? "None")</p>
-            <p class="payment">@(_item.IsCovered ? "Covered" : "Payable")</p>
+
+            @* The customer, and the customer's measurements in the same card (milestone 3). *@
+            <section class="customer-card card">
+                <h2>Customer</h2>
+                <p class="customer">@_customer?.Name, @_customer?.Phone, @_customer?.Email</p>
+                @if (Tokens.Role == Roles.FrontDesk && _customer is not null)
+                {
+                    <CustomerEditForm Customer="_customer" OnSaved="CustomerSaved" OnError="ShowError" />
+                    <CustomerPrivacy Customer="_customer" OnAnonymized="CustomerSaved" OnError="ShowError" />
+                }
+                <section class="measurements">
+                    <h3>Measurements</h3>
+                    @if ((_item.Measurements ?? []).Count == 0)
+                    {
+                        <p class="empty">No measurements yet</p>
+                    }
+                    <ul>
+                        @foreach (var measurement in _item.Measurements ?? [])
+                        {
+                            <li>@measurement.Name: @measurement.ValueCm cm</li>
+                        }
+                    </ul>
+                    @if (!IsClosed())
+                    {
+                        <MeasurementForm Order="_item" Run="Run" ShowError="ShowError" />
+                    }
+                </section>
+            </section>
         </aside>
     </div>
 }
