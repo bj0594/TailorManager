@@ -18,32 +18,11 @@ public partial class OrderService
         };
         order.Signatures.Add(signature);
 
-        var approval = new CustomerApproval
+        // The signature is the signed form: for the order, and for the inspection fee when there is one.
+        AddInitialApproval(order, ApprovalMethod.SignedForm, signature.Id.ToString(), employee);
+        if (inspectionFee is { } fee and > 0)
         {
-            Id = Guid.NewGuid(),
-            Scope = ApprovalScope.InitialOrder,
-            Method = ApprovalMethod.SignedForm,
-            ApprovedAt = signature.SignedAt,
-            DocumentReference = signature.Id.ToString(),
-            ApprovedAmount = order.CurrentAgreedPrice,
-            ApprovedTerms = order.WorkDescription
-        };
-        order.CustomerApprovals.Add(approval);
-        AddHistory(order, employee, ActivityType.InitialApprovalRecorded, relatedEntityId: approval.Id);
-
-        if (inspectionFee is > 0)
-        {
-            var fee = new CustomerApproval
-            {
-                Id = Guid.NewGuid(),
-                Scope = ApprovalScope.InspectionFee,
-                Method = ApprovalMethod.SignedForm,
-                ApprovedAt = signature.SignedAt,
-                DocumentReference = signature.Id.ToString(),
-                ApprovedAmount = inspectionFee
-            };
-            order.CustomerApprovals.Add(fee);
-            AddHistory(order, employee, ActivityType.InspectionFeeAgreementRecorded, relatedEntityId: fee.Id);
+            AddInspectionFeeAgreement(order, fee, signature.Id.ToString(), employee);
         }
         Save(order);
         return signature;
