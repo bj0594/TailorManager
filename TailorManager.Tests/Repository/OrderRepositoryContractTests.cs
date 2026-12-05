@@ -603,6 +603,23 @@ public abstract class OrderRepositoryContractTests
         // Assert
         Assert.Equal(order.Id, found?.Id);
     }
+
+    [Fact]
+    public void Update_NewMeasurement_IsStored()
+    {
+        // Arrange
+        var repository = CreateRepository();
+        var order = TestData.NewOrder();
+        repository.Add(order);
+
+        // Act
+        order.Measurements.Add(new Measurement { Id = Guid.NewGuid(), Name = Examples.MeasurementName, ValueCm = Examples.MeasurementValue, TakenAt = DateTimeOffset.UtcNow });
+        repository.Update(order);
+
+        // Assert
+        var stored = Assert.Single(Reopen(repository).GetById(order.Id)!.Measurements);
+        Assert.Equal(Examples.MeasurementValue, stored.ValueCm);
+    }
 }
 
 // The contract tests against FakeOrderRepository, the list in memory the other tests use.
