@@ -125,5 +125,6 @@ public class OrdersClient : IOrdersClient
     public Task SendInvoiceAsync(Guid id, string description, decimal amount, DateOnly dueDate) =>
         _http.PostAsJsonAsync($"orders/{id}/invoices", new { description, amount, dueDate }).EnsureSuccessAsync();
 
-    public Task RegisterInvoicePaymentAsync(Guid id, Guid invoiceId, string transactionReference) => throw new NotImplementedException();
+    public Task RegisterInvoicePaymentAsync(Guid id, Guid invoiceId, string transactionReference) =>
+        _http.PostAsJsonAsync($"orders/{id}/invoices/{invoiceId}/payments", new { transactionReference }).EnsureSuccessAsync();
 }
