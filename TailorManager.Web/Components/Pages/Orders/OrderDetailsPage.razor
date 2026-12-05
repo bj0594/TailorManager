@@ -98,6 +98,10 @@ else
             <p class="status">Status: @StatusIcons.For(_item.Status) @_item.Status</p>
             <p class="assigned">Employee: @(_item.AssignedEmployeeName ?? "Nobody yet")</p>
             <p class="due-date">Due: @(_item.DueDate?.ToString("dd.MM.yyyy") ?? "No due date")</p>
+            @if (!IsClosed())
+            {
+                <DueDateForm Order="_item" Run="Run" />
+            }
             <p class="customer">@_customer?.Name, @_customer?.Phone, @_customer?.Email</p>
             @if (Tokens.Role == Roles.FrontDesk && _customer is not null)
             {

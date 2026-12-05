@@ -1,0 +1,20 @@
+@inject IOrdersClient Client
+
+@* A new due date for the order (milestone 3), for both parts. An empty date means no due date. *@
+<form class="due-date-change" @onsubmit="Save">
+    <input type="date" @bind="_dueDate" />
+    <button type="submit">Change</button>
+</form>
+
+@code {
+    [Parameter, EditorRequired] public OrderDto Order { get; set; } = default!;
+
+    // The page's Run: sends the action, reads the order again, and shows the API's message when it says no.
+    [Parameter, EditorRequired] public Func<Func<Task>, Task<bool>> Run { get; set; } = default!;
+
+    private DateOnly? _dueDate;
+
+    protected override void OnInitialized() => _dueDate = Order.DueDate;
+
+    private Task Save() => Run(() => Client.ChangeDueDateAsync(Order.Id, _dueDate));
+}
