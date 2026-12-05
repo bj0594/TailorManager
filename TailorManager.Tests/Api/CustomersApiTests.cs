@@ -162,4 +162,19 @@ public class CustomersApiTests : ApiTestBase
         var body = await response.Content.ReadFromJsonAsync<CustomerResponse>();
         Assert.Equal(Examples.CorrectedPhone, body!.Phone);
     }
+
+    [Fact]
+    public async Task PutCustomers_NotFrontDesk_ReturnsForbidden()
+    {
+        // Arrange: Kari makes the customer, and Ola tries to change it
+        var frontDesk = await _factory.LogInAsFrontDeskAsync();
+        var customer = await frontDesk.CreateCustomerAsync();
+        var workshop = await _factory.LogInAsWorkshopAsync();
+
+        // Act
+        var response = await workshop.PutAsJsonAsync($"/customers/{customer.Id}", ApiTestData.NewCustomerRequest());
+
+        // Assert
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+    }
 }
