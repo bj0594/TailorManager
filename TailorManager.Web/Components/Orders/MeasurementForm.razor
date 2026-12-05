@@ -1,0 +1,47 @@
+@inject IOrdersClient Client
+
+@* A measurement on the order, in centimetres (§5, Record the customer's measurements). The usual names for a bunad are
+   suggested, and any other name can be written. A name the order has already gets the new value. *@
+<form class="measurement" @onsubmit="Record">
+    <input id="measurement-name" list="measurement-names" @bind="_name" placeholder="Measurement" />
+    <datalist id="measurement-names">
+        @foreach (var suggestion in Suggestions)
+        {
+            <option value="@suggestion"></option>
+        }
+    </datalist>
+    <input id="measurement-value" type="number" step="0.5" @bind="_valueCm" placeholder="cm" />
+    <button type="submit">Save measurement</button>
+</form>
+
+@code {
+    [Parameter, EditorRequired] public OrderDto Order { get; set; } = default!;
+
+    // The page's Run: sends the action, reads the order again, and shows the API's message when it says no.
+    [Parameter, EditorRequired] public Func<Func<Task>, Task<bool>> Run { get; set; } = default!;
+
+    // Shows a message on the page without calling the API.
+    [Parameter, EditorRequired] public Action<string> ShowError { get; set; } = default!;
+
+    // The measurements a bunad is usually sewn from. The shop can add its own names by writing them.
+    private static readonly string[] Suggestions =
+        ["Brystvidde", "Livvidde", "Hoftevidde", "Halsvidde", "Skulderbredde", "Ryggbredde", "Ermelengde", "Livlengde", "Skjørtelengde"];
+
+    private string _name = "";
+    private decimal? _valueCm;
+
+    // An empty field gets the API's validation answer, not a message, so the form checks it first.
+    private async Task Record()
+    {
+        if (string.IsNullOrWhiteSpace(_name) || _valueCm is null)
+        {
+            ShowError("Write the measurement's name and its value in cm.");
+            return;
+        }
+        if (await Run(() => Client.RecordMeasurementAsync(Order.Id, _name, _valueCm.Value)))
+        {
+            _name = "";
+            _valueCm = null;
+        }
+    }
+}

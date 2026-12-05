@@ -111,6 +111,10 @@ else
                         <li>@measurement.Name: @measurement.ValueCm cm</li>
                     }
                 </ul>
+                @if (!Is("Delivered"))
+                {
+                    <MeasurementForm Order="_item" Run="Run" ShowError="ShowError" />
+                }
             </section>
             @if (_item.RelatedOrderId is { } earlierId)
             {
