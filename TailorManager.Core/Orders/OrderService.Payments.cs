@@ -1,9 +1,11 @@
 namespace TailorManager.Core;
 
-// Payment and delivery at the front desk (§2).
+// Payment and delivery at the front desk (§2). The invoices for part of the price are in OrderService.Invoices.cs.
+// A payment terminal (Later, §6) would call RegisterPayment with the amount and the transaction reference it reports,
+// and the time it was paid: the reference stops the same payment from being registered twice.
 public partial class OrderService
 {
-    // A full payment delivers the order.
+    // A full payment delivers the order. With invoices, the full payment is what is left after the paid ones.
     public Order RegisterPayment(Guid id, decimal amount, string transactionReference, User employee)
     {
         var order = GetOrder(id);
