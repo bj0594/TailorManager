@@ -1,6 +1,7 @@
 @inject ICustomersClient Client
 
-@* A new customer, with the four fields in §4. The page shows the error, and the new customer in the results. *@
+@* A new customer, with the fields in §4: the name and the phone are required, the email and the address optional (milestone 3).
+   The page shows the error, and the new customer in the results. *@
 <form @onsubmit="Add">
     <input id="name" @bind="_name" placeholder="Name" />
     <input id="phone" @bind="_phone" placeholder="Phone" />

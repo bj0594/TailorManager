@@ -1,6 +1,7 @@
 namespace TailorManager.Core;
 
-// A customer of the shop (§4). All four details are required (CustomerService.AddCustomer).
+// A customer of the shop (§4). The name and the phone are required, the email and the address are "" when the
+// customer does not give them (CustomerService.AddCustomer, milestone 3).
 public class Customer
 {
     public Guid Id { get; set; }
