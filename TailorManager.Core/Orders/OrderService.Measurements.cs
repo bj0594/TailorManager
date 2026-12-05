@@ -3,18 +3,20 @@ namespace TailorManager.Core;
 // The customer's measurements on the order (milestone 3). Both parts record them: at the counter and at a fitting.
 public partial class OrderService
 {
+    // A name the order has already (without case and spaces) gets the new value: the latest measurement counts (§6).
     public Order RecordMeasurement(Guid id, string name, decimal valueCm, User employee)
     {
         var order = GetOrder(id);
-        var measurement = new Measurement
+        var trimmed = name.Trim();
+        var measurement = order.Measurements.FirstOrDefault(m => string.Equals(m.Name, trimmed, StringComparison.OrdinalIgnoreCase));
+        if (measurement is null)
         {
-            Id = Guid.NewGuid(),
-            Name = name.Trim(),
-            ValueCm = valueCm,
-            TakenAt = _clock.GetUtcNow(),
-            TakenByName = employee.DisplayName
-        };
-        order.Measurements.Add(measurement);
+            measurement = new Measurement { Id = Guid.NewGuid(), Name = trimmed };
+            order.Measurements.Add(measurement);
+        }
+        measurement.ValueCm = valueCm;
+        measurement.TakenAt = _clock.GetUtcNow();
+        measurement.TakenByName = employee.DisplayName;
         AddHistory(order, employee, ActivityType.MeasurementRecorded, $"{measurement.Name}: {Centimetres(valueCm)} cm", measurement.Id);
         return Save(order);
     }
