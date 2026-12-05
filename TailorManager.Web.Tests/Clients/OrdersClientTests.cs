@@ -554,4 +554,19 @@ public class OrdersClientTests
         _handler.AssertSent(HttpMethod.Post, $"/orders/{id}/cancel");
         Assert.Equal(Examples.CancelReason, JsonDocument.Parse(_handler.Bodies.Single()!).RootElement.GetProperty("reason").GetString());
     }
+
+    [Fact]
+    public async Task ChangeDueDateAsync_Always_PatchesTheDate()
+    {
+        // Arrange
+        var id = Guid.NewGuid();
+        _handler.Respond($"/orders/{id}/due-date", "{}");
+
+        // Act
+        await _client.ChangeDueDateAsync(id, new DateOnly(2026, 12, 11));
+
+        // Assert
+        _handler.AssertSent(HttpMethod.Patch, $"/orders/{id}/due-date");
+        Assert.Equal("2026-12-11", JsonDocument.Parse(_handler.Bodies.Single()!).RootElement.GetProperty("dueDate").GetString());
+    }
 }
