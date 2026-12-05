@@ -104,4 +104,29 @@ public partial class OrderDetailsPageTests
             Assert.Contains("Ola N.", page.Find(".assigned").TextContent);
         });
     }
+
+    [Fact]
+    public void OrderDetailsPage_Layout_CardsLikeTheMockup()
+    {
+        // Arrange: order 1001 with one line
+        var order = TestDtos.NewOrder() with
+        {
+            OrderNumber = Examples.FirstOrderNumber,
+            Lines = [new OrderLineDto(Guid.NewGuid(), Guid.NewGuid(), "Shorten trousers", 1, 450m, 450m)]
+        };
+
+        // Act
+        var page = RenderOrder(order);
+
+        // Assert: like the mockup (order-page.png): the number and the description in a card at the top, the products and
+        // services as a table with headings and the order total, the outstanding payment in its own card to the right,
+        // then a card with the order's details, and a card with the customer and the measurements
+        Assert.NotNull(page.Find(".order-top.card .order-number"));
+        Assert.Equal(4, page.FindAll(".products.card table.lines thead th").Count);
+        Assert.Contains("450", page.Find(".products.card table.lines tfoot").TextContent);
+        Assert.NotNull(page.Find("aside.details .balance.card .outstanding-balance"));
+        Assert.NotNull(page.Find("aside.details .order-info.card .status"));
+        Assert.NotNull(page.Find("aside.details .customer-card.card .customer"));
+        Assert.NotNull(page.Find("aside.details .customer-card.card .measurements"));
+    }
 }
