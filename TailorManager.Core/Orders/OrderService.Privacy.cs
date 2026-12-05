@@ -11,4 +11,6 @@ public partial class OrderService
         var orders = _repository.GetAll(new OrderFilter(CustomerId: customerId));
         return new CustomerExport(customer, orders, _clock.GetUtcNow());
     }
+
+    public Customer AnonymizeCustomer(Guid customerId, User employee) => throw new NotImplementedException();
 }

@@ -21,4 +21,41 @@ public partial class OrderServiceTests
         Assert.Equal(order.Id, Assert.Single(export.Orders).Id);
         Assert.Equal(_app.Clock.GetUtcNow(), export.ExportedAt);
     }
+
+    [Fact]
+    public void AnonymizeCustomer_AllDelivered_RemovesThePersonalDataAndKeepsTheAmounts()
+    {
+        // Arrange: Anna's delivered order, with a measurement, a signature and messages
+        var customer = _app.AddCustomer();
+        var order = _app.AddOrder(customer.Id);
+        _service.RecordMeasurement(order.Id, Examples.MeasurementName, Examples.MeasurementValue, _app.Employee);
+        _service.RecordSignature(order.Id, Examples.CustomerName, Examples.SignaturePng, null, _app.Employee);
+        _service.SendMessage(order.Id, CommunicationChannel.SMS, Examples.MessageContent, _app.Employee);
+        _service.StartOrder(order.Id, _app.Employee);
+        _service.MarkReadyForPickup(order.Id, _app.Employee);
+        _service.RegisterPayment(order.Id, Examples.PaymentAmount, Examples.TransactionReference, _app.Employee);
+
+        // Act
+        _service.AnonymizeCustomer(customer.Id, _app.Employee);
+
+        // Assert: nothing that points to Anna, and the amounts are still there
+        var anonymous = _app.Customers.GetCustomer(customer.Id);
+        Assert.Equal("Anonymized customer", anonymous.Name);
+        Assert.Equal("", anonymous.Phone);
+        Assert.Equal("", anonymous.Email);
+        Assert.Equal("", anonymous.Address);
+        var found = _service.GetOrder(order.Id);
+        Assert.Empty(found.Measurements);
+        Assert.Empty(found.Signatures);
+        Assert.All(found.Communications, c =>
+        {
+            Assert.Equal("", c.Content);
+            Assert.Null(c.Address);
+            Assert.NotEqual(CommunicationOutcome.Queued, c.Outcome);
+        });
+        Assert.DoesNotContain(found.History, h => h.Type == ActivityType.MeasurementRecorded && h.Note is not null);
+        Assert.Equal(Examples.PaymentAmount, Assert.Single(found.Payments).Amount);
+        Assert.Equal(Examples.AgreedPrice, found.CurrentAgreedPrice);
+        Assert.Single(found.History, h => h.Type == ActivityType.CustomerAnonymized);
+    }
 }
