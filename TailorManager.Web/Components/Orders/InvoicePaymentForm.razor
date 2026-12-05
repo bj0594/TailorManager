@@ -1,0 +1,26 @@
+@inject IOrdersClient Client
+
+@* The payment of one invoice, with the transaction reference from the bank or the terminal (milestone 3).
+   The amount is the invoice's. *@
+<form class="invoice-payment" @onsubmit="Pay">
+    <input class="reference" @bind="_reference" placeholder="Transaction reference" />
+    <button type="submit">Register payment</button>
+</form>
+
+@code {
+    [Parameter, EditorRequired] public OrderDto Order { get; set; } = default!;
+    [Parameter, EditorRequired] public InvoiceDto Invoice { get; set; } = default!;
+
+    // The page's Run: sends the action, reads the order again, and shows the API's message when it says no.
+    [Parameter, EditorRequired] public Func<Func<Task>, Task<bool>> Run { get; set; } = default!;
+
+    private string _reference = "";
+
+    private async Task Pay()
+    {
+        if (await Run(() => Client.RegisterInvoicePaymentAsync(Order.Id, Invoice.Id, _reference)))
+        {
+            _reference = "";
+        }
+    }
+}

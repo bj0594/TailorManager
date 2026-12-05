@@ -1,4 +1,7 @@
-@* The invoices on the order (milestone 3): the number, what it is for, the amount, the due date and whether it is paid. *@
+@inject TokenStore Tokens
+
+@* The invoices on the order (milestone 3): the number, what it is for, the amount, the due date and whether it is paid.
+   FrontDesk registers the payment of an invoice that is not paid. *@
 @if ((Order.Invoices ?? []).Count > 0)
 {
     <h2>Invoices</h2>
@@ -7,6 +10,10 @@
         {
             <li>
                 @invoice.InvoiceNumber, @invoice.Description, @invoice.Amount kr, due @invoice.DueDate.ToString("dd.MM.yyyy"), @invoice.Status
+                @if (invoice.Status == "Sent" && Tokens.Role == Roles.FrontDesk)
+                {
+                    <InvoicePaymentForm Order="Order" Invoice="invoice" Run="Run" />
+                }
             </li>
         }
     </ul>
@@ -14,4 +21,7 @@
 
 @code {
     [Parameter, EditorRequired] public OrderDto Order { get; set; } = default!;
+
+    // The page's Run, for the payment forms.
+    [Parameter, EditorRequired] public Func<Func<Task>, Task<bool>> Run { get; set; } = default!;
 }
