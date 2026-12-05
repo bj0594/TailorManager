@@ -94,6 +94,10 @@ else
             <p class="assigned">Employee: @(_item.AssignedEmployeeName ?? "Nobody yet")</p>
             <p class="due-date">Due: @(_item.DueDate?.ToString("dd.MM.yyyy") ?? "No due date")</p>
             <p class="customer">@_customer?.Name, @_customer?.Phone, @_customer?.Email</p>
+            @if (Tokens.Role == Roles.FrontDesk && _customer is not null)
+            {
+                <CustomerEditForm Customer="_customer" OnSaved="CustomerSaved" OnError="ShowError" />
+            }
             @if (_item.RelatedOrderId is { } earlierId)
             {
                 <p class="earlier-order">Earlier order: <a href="orders/@earlierId">open</a></p>
@@ -165,6 +169,13 @@ else
         {
             StateHasChanged();
         }
+    }
+
+    // The corrected customer, as the API saved it (milestone 3).
+    private void CustomerSaved(CustomerDto customer)
+    {
+        _customer = customer;
+        _error = null;
     }
 
     // A message from a form that checks a field before it calls the API, like an empty note.

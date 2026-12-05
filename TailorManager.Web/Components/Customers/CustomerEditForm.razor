@@ -1,0 +1,58 @@
+@inject ICustomersClient Customers
+
+@* Corrects the customer's details from the order page (§5, Correct a customer's details): the right to rectification.
+   Edit opens the form with the details as they are, and Save sends them. The page shows the API's message when it says no. *@
+@if (_editing)
+{
+    <form class="edit-customer" @onsubmit="Save">
+        <input id="edit-name" @bind="_name" placeholder="Name" />
+        <input id="edit-phone" @bind="_phone" placeholder="Phone" />
+        <input id="edit-email" @bind="_email" placeholder="Email" />
+        <input id="edit-address" @bind="_address" placeholder="Address" />
+        <button type="submit" class="save-customer">Save</button>
+        <button type="button" class="cancel" @onclick="() => _editing = false">Cancel</button>
+    </form>
+}
+else
+{
+    <button class="edit-customer" @onclick="Edit">Edit customer</button>
+}
+
+@code {
+    [Parameter, EditorRequired] public CustomerDto Customer { get; set; } = default!;
+
+    // The customer as the API saved it.
+    [Parameter] public EventCallback<CustomerDto> OnSaved { get; set; }
+
+    // The API's message, like "The phone is required.".
+    [Parameter] public EventCallback<string> OnError { get; set; }
+
+    private bool _editing;
+    private string _name = "";
+    private string _phone = "";
+    private string _email = "";
+    private string _address = "";
+
+    private void Edit()
+    {
+        _name = Customer.Name;
+        _phone = Customer.Phone;
+        _email = Customer.Email;
+        _address = Customer.Address;
+        _editing = true;
+    }
+
+    private async Task Save()
+    {
+        try
+        {
+            var saved = await Customers.UpdateCustomerAsync(Customer.Id, _name, _phone, _email, _address);
+            _editing = false;
+            await OnSaved.InvokeAsync(saved);
+        }
+        catch (HttpRequestException e)
+        {
+            await OnError.InvokeAsync(e.Message);
+        }
+    }
+}
