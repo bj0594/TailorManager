@@ -56,4 +56,18 @@ public partial class OrdersApiTests
         // Assert
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
+
+    [Fact]
+    public async Task PostOrdersCommunications_FrontDesk_ReturnsOk()
+    {
+        // Arrange: the customer calls the counter (milestone 3: both parts record what the customer says)
+        var frontDesk = await _factory.LogInAsFrontDeskAsync();
+        var order = await frontDesk.CreateOrderAsync();
+
+        // Act
+        var response = await frontDesk.RecordCommunicationAsync(order.Id);
+
+        // Assert
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+    }
 }
