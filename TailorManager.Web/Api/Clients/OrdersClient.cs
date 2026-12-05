@@ -129,7 +129,8 @@ public class OrdersClient : IOrdersClient
     public Task CancelOrderAsync(Guid id, string reason) =>
         _http.PostAsJsonAsync($"orders/{id}/cancel", new { reason }).EnsureSuccessAsync();
 
-    public Task ChangeDueDateAsync(Guid id, DateOnly? dueDate) => throw new NotImplementedException();
+    public Task ChangeDueDateAsync(Guid id, DateOnly? dueDate) =>
+        _http.PatchAsJsonAsync($"orders/{id}/due-date", new { dueDate }).EnsureSuccessAsync();
 
     public Task RegisterInvoicePaymentAsync(Guid id, Guid invoiceId, string transactionReference) =>
         _http.PostAsJsonAsync($"orders/{id}/invoices/{invoiceId}/payments", new { transactionReference }).EnsureSuccessAsync();
