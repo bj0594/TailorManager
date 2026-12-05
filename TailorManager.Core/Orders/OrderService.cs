@@ -224,6 +224,7 @@ public partial class OrderService
     {
         var order = GetOrder(id);
         RequireNotClosed(order);
+        RequireText(reason, "Write why the order is cancelled.");
         MoveTo(order, OrderStatus.Cancelled, employee);
         order.History[^1].Note = reason;
         return Save(order);
