@@ -296,3 +296,24 @@ nav.menu .count {
 .notifications li.unread {
     font-weight: bold;
 }
+
+/* The signature pad in the new order window (milestone 3): white like paper, and as wide as the window. */
+.signature-pad {
+    display: block;
+    width: 100%;
+    max-width: 600px;
+    height: auto;
+    aspect-ratio: 3 / 1;
+    background: #fff;
+    border: 1px solid #c8c8c8;
+    border-radius: 6px;
+    margin: 0.5rem 0;
+}
+
+/* The signature on the order page. */
+img.signature {
+    max-width: 300px;
+    background: #fff;
+    border: 1px solid #e0e0e0;
+    border-radius: 6px;
+}
