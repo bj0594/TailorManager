@@ -24,20 +24,6 @@ public partial class OrdersApiTests
     }
 
     [Fact]
-    public async Task PostOrdersMessages_FrontDesk_ReturnsForbidden()
-    {
-        // Arrange
-        var frontDesk = await _factory.LogInAsFrontDeskAsync();
-        var order = await frontDesk.CreateOrderAsync();
-
-        // Act
-        var response = await frontDesk.SendMessageAsync(order.Id);
-
-        // Assert
-        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
-    }
-
-    [Fact]
     public async Task PostOrdersMessages_EmptyContent_ReturnsBadRequest()
     {
         // Arrange
@@ -50,5 +36,19 @@ public partial class OrdersApiTests
 
         // Assert
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task PostOrdersMessages_FrontDesk_ReturnsOk()
+    {
+        // Arrange: at the counter, Kari tells the customer the fabric has come (milestone 3: both parts send messages)
+        var frontDesk = await _factory.LogInAsFrontDeskAsync();
+        var order = await frontDesk.CreateOrderAsync();
+
+        // Act
+        var response = await frontDesk.SendMessageAsync(order.Id);
+
+        // Assert
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
     }
 }
