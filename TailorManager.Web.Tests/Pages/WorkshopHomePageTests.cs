@@ -91,4 +91,18 @@ public class WorkshopHomePageTests : PageTestContext
             Assert.EndsWith($"/orders/{orderId}", navigation.Uri);
         });
     }
+
+    [Fact]
+    public void WorkshopHomePage_Layout_NewestLeftMineAndUrgentRightAndTheQueuesBelow()
+    {
+        // Act
+        var page = Render<WorkshopHomePage>();
+
+        // Assert: like the mockup (workshop-home.png)
+        Assert.NotNull(page.Find(".home-main .newest.card"));
+        Assert.NotNull(page.Find(".home-side .mine.card"));
+        Assert.NotNull(page.Find(".home-side .notifications.card"));
+        Assert.NotNull(page.Find(".home-side .urgent.card"));
+        Assert.NotNull(page.Find(".home-wide .queues.card"));
+    }
 }
