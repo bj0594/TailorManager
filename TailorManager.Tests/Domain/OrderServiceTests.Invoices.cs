@@ -95,6 +95,17 @@ public partial class OrderServiceTests
         Assert.Equal("The invoice is already paid.", error.Message);
         Assert.Single(_service.GetOrder(order.Id).Payments);
     }
+
+    [Fact]
+    public void RegisterInvoicePayment_UnknownInvoice_ThrowsInvoiceNotFoundException()
+    {
+        // Arrange
+        var order = _app.AddOrderInProgress();
+
+        // Act + Assert
+        Assert.Throws<InvoiceNotFoundException>(() =>
+            _service.RegisterInvoicePayment(order.Id, Guid.NewGuid(), Examples.InvoiceTransactionReference, _app.Employee));
+    }
     // Today's date on the test clock, for the due dates.
     private DateOnly Today() => DateOnly.FromDateTime(_app.Clock.GetUtcNow().UtcDateTime);
 
