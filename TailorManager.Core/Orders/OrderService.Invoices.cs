@@ -9,6 +9,15 @@ public partial class OrderService
     public Order SendInvoice(Guid id, string description, decimal amount, DateOnly dueDate, string accountNumber, User employee)
     {
         var order = GetOrder(id);
+        RequireText(description, "The invoice needs a description.");
+        if (amount <= 0)
+        {
+            throw new ArgumentException("The amount must be more than 0.");
+        }
+        if (dueDate < DateOnly.FromDateTime(_clock.GetUtcNow().UtcDateTime))
+        {
+            throw new ArgumentException("The due date has passed.");
+        }
         if (amount > order.AmountNotInvoiced)
         {
             throw new ArgumentException("The amount is more than what is left to invoice.");
