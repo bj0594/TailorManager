@@ -80,8 +80,8 @@ public partial class OrderDetailsPageTests : PageTestContext
     [InlineData(Roles.FrontDesk, Roles.Workshop, "Submitted", "form.inspectionfee")]
     public void OrderDetailsPage_OtherRole_HidesTheAction(string role, string otherRole, string status, string action)
     {
-        // Arrange: with a pending request and an open fitting, so their buttons are there too
-        var order = TestDtos.NewOrder() with { Status = status, CustomerDecisionRequests = [TestDtos.NewDecisionRequest()], Fittings = [TestDtos.NewFitting()] };
+        // Arrange: with a pending request and an open fitting in the timeline, so their buttons are there too
+        var order = (TestDtos.NewOrder() with { Status = status }).WithRequest(TestDtos.NewDecisionRequest()).WithFitting(TestDtos.NewFitting());
 
         // Act and assert: the role sees it
         _tokens.Role = role;
