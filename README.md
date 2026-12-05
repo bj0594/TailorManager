@@ -37,6 +37,8 @@ docker compose up --build -d
 | pgAdmin | `http://localhost:5050` |
 | PostgreSQL | `localhost:5432` |
 
+The passwords have local defaults. For anything but your own machine, copy `.env.example` to `.env` (it is never committed) and set real ones (Documentation/Personvern.md).
+
 `docker compose ps` shows the status, and the API is ready when it shows `(healthy)`. Stop everything with `docker compose down`. `docker compose down -v` also deletes the database.
 
 To check that the container answers, run `bash scripts/smoke-test.sh` in Git Bash.
@@ -64,6 +66,8 @@ dotnet ef migrations add <MigrationName> --project TailorManager.Infrastructure 
 `dotnet test` also runs the repository contract tests against a PostgreSQL that Testcontainers starts, so Docker must be running.
 
 ## Log in
+
+Registration is closed (milestone 3): the very first employee registers without a token, and after that a logged-in employee registers the others (on `/register` in the website, or with the token in Scalar).
 
 1. Register: `POST /auth/register` with `{ "username": "<username>", "password": "<password>", "firstName": "<first name>", "lastName": "<last name>", "role": "FrontDesk" }`. The role is `FrontDesk` or `Workshop`.
 2. Log in: `POST /auth/login` with the same body, and copy `token` from the response.
@@ -102,6 +106,16 @@ dotnet user-secrets set "Twilio:StatusCallbackUrl" "https://<tunnel>/webhooks/sm
 
 Twilio signs the address it called, so `Webhooks:PublicBaseUrl` must be the tunnel's address, or every SMS webhook answers `401 Unauthorized`. In Docker Compose, the settings are environment variables (`Twilio__AuthToken` and the like).
 
+## Invoices and the signature (milestone 3)
+
+The invoice email has the shop's account number from `Invoice:AccountNumber` (empty in `appsettings.json`):
+
+~~~powershell
+dotnet user-secrets set "Invoice:AccountNumber" "<1234.56.78903>" --project TailorManager.Api
+~~~
+
+In Docker Compose it is the environment variable `Invoice__AccountNumber`. The signature pad is `TailorManager.Web/wwwroot/signature.js`: it works with a finger or a pen on a tablet, and with the mouse on a PC.
+
 ## Run the website
 
 With Docker Compose, the website runs on `http://localhost:5100` (table above). Register on the start page, log in, and the menu shows the pages for your part (FrontDesk or Workshop).
@@ -118,7 +132,7 @@ The website finds the API at `ApiBaseUrl` in `TailorManager.Web/appsettings.Deve
 
 | Project | What is in it |
 |---|---|
-| `TailorManager.Core` | the types, the services and the rules. `Customers/` and `Users/`, and `Orders/` with `OrderService` split into partial files by feature (`OrderService.Decisions.cs`, `.Fittings.cs`, `.Communications.cs`, `.Approvals.cs`, `.Payments.cs`) and one folder per feature for the types an order is made of. `Exceptions/`, and the repository interfaces with their in-memory fakes in `Repository/` |
+| `TailorManager.Core` | the types, the services and the rules. `Customers/` and `Users/`, and `Orders/` with `OrderService` split into partial files by feature (`OrderService.Decisions.cs`, `.Fittings.cs`, `.Communications.cs`, `.Approvals.cs`, `.Payments.cs`, and in milestone 3 `.Measurements.cs`, `.Signatures.cs`, `.Invoices.cs` and `.Privacy.cs`) and one folder per feature for the types an order is made of. `Exceptions/`, and the repository interfaces with their in-memory fakes in `Repository/` |
 | `TailorManager.Infrastructure` | EF Core: the `DbContext`, the repositories in `Repositories/`, and `Migrations/` |
 | `TailorManager.Api` | the controllers in `Controllers/`, the request bodies in `Requests/`, login in `Auth/`, and `DomainExceptionFilter` in `Filters/` (the errors from Core as status codes) |
 | `TailorManager.Web` | the website. `Api/`: the clients in `Clients/`, the DTOs in `Dtos/`, and the login and the token in `Auth/`. `Components/`: the pages in `Pages/` (one folder per part), the parts of the order page and the order lists in `Orders/`, the new customer form in `Customers/`, and the menu in `Layout/` |
@@ -133,4 +147,5 @@ The long test classes are split like `OrderService`: `OrderServiceTests.Payments
 
 - [Specification](Documentation/Specification.md): requirements, flow, interface, test list and decisions
 - [API contract](Documentation/api.md): endpoints, requests, responses and status codes
+- [Personvern](Documentation/Personvern.md): the personal data, the customer's rights, the security, and what the shop must do (GDPR)
 - [Mockups](Documentation/mockups): the sketches of the start pages, the new order window and the order page, made in Excalidraw. They are shown in the specification (§4, Web pages)
