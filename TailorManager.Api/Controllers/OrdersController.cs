@@ -119,6 +119,11 @@ public class OrdersController : ControllerBase
     [HttpPatch("{orderId}/delivered")]
     public IActionResult MarkDelivered(Guid orderId) => Ok(_service.MarkDelivered(orderId, CurrentEmployee()));
 
+    // Both parts record the customer's measurements: at the counter and at a fitting (milestone 3).
+    [HttpPost("{orderId}/measurements")]
+    public IActionResult RecordMeasurement(Guid orderId, RecordMeasurementRequest request) =>
+        Ok(_service.RecordMeasurement(orderId, request.Name, request.ValueCm, CurrentEmployee()));
+
     // The logged-in employee, from the username in the token. Every action that writes the history sends it to the service.
     private User CurrentEmployee() => _userRepository.GetByUsername(User.Identity!.Name!)!;
 }
