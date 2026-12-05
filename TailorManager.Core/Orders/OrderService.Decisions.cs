@@ -65,7 +65,13 @@ public partial class OrderService
         // A rejected change keeps the agreed work and price (§5, Reject a change).
         if (approved)
         {
-            ApproveChange(order, request, response.Channel == CommunicationChannel.SMS ? ApprovalMethod.SMS : ApprovalMethod.Email, employee);
+            var method = response.Channel switch
+            {
+                CommunicationChannel.SMS => ApprovalMethod.SMS,
+                CommunicationChannel.InPerson => ApprovalMethod.InPerson,
+                _ => ApprovalMethod.Email
+            };
+            ApproveChange(order, request, method, employee);
         }
 
         // The work goes on when the customer has answered every request (§3, Order status).
