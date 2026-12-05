@@ -164,4 +164,18 @@ public class AuthApiTests : ApiTestBase
         // Assert
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
     }
+
+    [Fact]
+    public async Task PostAuthRegister_ClosedLoggedIn_ReturnsCreated()
+    {
+        // Arrange: Kari is the first employee, and is logged in
+        using var closed = _factory.WithClosedRegistration();
+        var kari = await AuthHelper.CreateLoggedInClientAsync(closed, "kari", Roles.FrontDesk);
+
+        // Act: she registers Ola
+        var response = await kari.PostAsJsonAsync("/auth/register", ApiTestData.RegisterRequest("ola", Roles.Workshop, "Ola", "Nordmann"));
+
+        // Assert
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+    }
 }
