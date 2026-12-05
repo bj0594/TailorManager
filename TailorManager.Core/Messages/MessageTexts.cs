@@ -28,7 +28,22 @@ public static class MessageTexts
 
     // The order confirmation the customer signs on the tablet (§5, The customer signs the order confirmation).
     // It is stored with the signature, so it shows what the customer agreed to even if the order changes later.
-    public static string OrderConfirmation(Customer customer, Order order, decimal? inspectionFee) => throw new NotImplementedException();
+    // One line per part, like a receipt.
+    public static string OrderConfirmation(Customer customer, Order order, decimal? inspectionFee)
+    {
+        var lines = new List<string>
+        {
+            $"Ordrebekreftelse, ordre {order.OrderNumber}",
+            $"Kunde: {customer.Name}, {customer.Phone}, {customer.Email}",
+            $"Arbeid: {order.WorkDescription}"
+        };
+        lines.AddRange(order.Lines.Select(line => $"{line.Quantity} × {line.Description}: {Kroner(line.LineTotal)} kr"));
+        lines.Add(order.IsCovered ? "Reklamasjon: dekkes av butikken (0 kr)." : $"Avtalt pris: {Kroner(order.CurrentAgreedPrice)} kr");
+        lines.Add(order.DueDate is { } due ? $"Ferdig: {due.ToString("dd.MM.yyyy", System.Globalization.CultureInfo.InvariantCulture)}" : "Ferdig: ingen dato avtalt");
+        lines.Add("Endringer i arbeidet eller prisen avtales skriftlig før de gjøres.");
+        lines.Add(PrivacyNotice);
+        return string.Join("\n", lines);
+    }
 
     // What the customer is told about personal data when signing (Documentation/Personvern.md).
     public const string PrivacyNotice =
