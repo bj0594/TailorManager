@@ -10,6 +10,9 @@ namespace TailorManager.Web.Tests;
 // The helpers at the bottom fill in a step and click Next, so a test goes straight to the step it checks.
 public class NewOrderWindowTests : PageTestContext
 {
+    // The signature pad is JavaScript (wwwroot/signature.js). The calls the tests do not set up answer null.
+    public NewOrderWindowTests() => JSInterop.Mode = JSRuntimeMode.Loose;
+
     [Fact]
     public void NewOrderWindow_TypeNotChosen_ShowsTheSevenStepsAndNextIsDisabled()
     {
@@ -301,4 +304,36 @@ public class NewOrderWindowTests : PageTestContext
     }
 
     private static void Next(IRenderedComponent<NewOrderWindow> window) => window.Find("button.next").Click();
+
+    [Fact]
+    public void NewOrderWindow_SignAndCreate_CreatesTheOrderSendsTheSignatureAndOpensIt()
+    {
+        // Arrange: a repair with Shorten trousers and an inspection fee, and Anna's signature on the tablet
+        JSInterop.Setup<string>("signaturePad.toPngBase64", "signature-pad").SetResult(Examples.SignaturePng);
+        _products.Items.Add(TestDtos.ShortenTrousers());
+        var window = Render<NewOrderWindow>();
+        ChooseType(window, "Repair");
+        var customer = ChooseCustomer(window);
+        AddProduct(window);
+        Describe(window);
+        Next(window);
+        window.Find("#inspectionFee").Change(Examples.InspectionFeeAmount.ToString());
+        Next(window);
+        Next(window);
+
+        // Act: the signature step, with Anna's name filled in
+        Assert.Equal(Examples.CustomerName, window.Find("#signerName").GetAttribute("value"));
+        window.Find("button.sign").Click();
+
+        // Assert: the order, then the signature with the fee, then the order page
+        var navigation = Services.GetRequiredService<NavigationManager>();
+        window.WaitForAssertion(() =>
+        {
+            var order = Assert.Single(_orders.Items);
+            Assert.Equal(customer.Id, order.CustomerId);
+            Assert.Equal("Repair", order.Type);
+            Assert.Contains((order.Id, Examples.CustomerName, Examples.SignaturePng, (decimal?)Examples.InspectionFeeAmount), _orders.Signatures);
+            Assert.EndsWith($"/orders/{order.Id}", navigation.Uri);
+        });
+    }
 }
