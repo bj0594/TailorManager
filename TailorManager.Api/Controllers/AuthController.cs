@@ -21,14 +21,11 @@ public class AuthController : ControllerBase
         _users = users;
     }
 
-    // Registration is closed (§6, milestone 3), so nobody can give themselves access to the customers.
-    // The very first employee registers without a token. Auth:OpenRegistration=true opens it, for the tests.
-    // The endpoint is open to everyone, and checks the token itself: the authentication reads it on every request.
+    // The endpoint is open to everyone, and CanRegister checks the token itself.
     [HttpPost("register")]
     public IActionResult Register(RegisterRequest request)
     {
-        var loggedIn = User.Identity?.IsAuthenticated == true;
-        if (!_configuration.GetValue<bool>("Auth:OpenRegistration") && !loggedIn && _users.HasAny())
+        if (!CanRegister())
         {
             return Unauthorized("Log in to register an employee.");
         }
@@ -42,4 +39,13 @@ public class AuthController : ControllerBase
     [Authorize]
     [HttpGet("me")]
     public IActionResult Me() => Ok(User.Claims.Select(c => new { c.Type, c.Value }));
+
+    // Registration is closed (§6, milestone 3), so nobody can give themselves access to the customers:
+    // a logged-in employee registers the new one. The very first employee registers without a token.
+    // Auth:OpenRegistration=true opens it, for the tests. The authentication reads the token on every request,
+    // so User is the logged-in employee here too, although the endpoint has no [Authorize].
+    private bool CanRegister() =>
+        _configuration.GetValue<bool>("Auth:OpenRegistration")
+        || User.Identity?.IsAuthenticated == true
+        || !_users.HasAny();
 }
