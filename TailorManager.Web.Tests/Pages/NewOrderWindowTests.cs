@@ -324,4 +324,22 @@ public class NewOrderWindowTests : PageTestContext
         window.WaitForAssertion(() => Assert.Contains("The customer must sign.", window.Find(".error").TextContent));
         Assert.Empty(_orders.Items);
     }
+
+    [Fact]
+    public void NewOrderWindow_SecondStep_ShowsTheStepsDownTheLeftWithDoneAndCurrent()
+    {
+        // Arrange
+        var window = Render<NewOrderWindow>();
+
+        // Act
+        ChooseType(window, "Repair");
+
+        // Assert: like the mockup (new-order-window.png): the steps to the left, the first done (✓), the second current (→),
+        // and the step's fields to the right
+        var steps = window.FindAll(".window-body .steps li");
+        Assert.Contains("done", steps[0].ClassList);
+        Assert.Contains("current", steps[1].ClassList);
+        Assert.DoesNotContain("done", steps[2].ClassList);
+        Assert.NotNull(window.Find(".window-body .step-content #customer-search"));
+    }
 }
