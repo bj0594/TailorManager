@@ -316,7 +316,12 @@
     private async Task SignAndCreate()
     {
         _error = null;
-        var image = await JS.InvokeAsync<string>("signaturePad.toPngBase64", "signature-pad");
+        var image = await JS.InvokeAsync<string?>("signaturePad.toPngBase64", "signature-pad");
+        if (string.IsNullOrEmpty(image))
+        {
+            _error = "The customer must sign.";
+            return;
+        }
         var lines = _lines.Select(l => l.ProductId is null
             ? new NewOrderLineInput(null, l.Description, l.Quantity, l.UnitPrice)
             : new NewOrderLineInput(l.ProductId, null, l.Quantity, null)).ToList();
