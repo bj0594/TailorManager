@@ -200,10 +200,7 @@ public partial class OrderService
     public Order AssignToMe(Guid id, User employee)
     {
         var order = GetOrder(id);
-        if (order.Status == OrderStatus.Delivered)
-        {
-            throw new InvalidOrderStatusException("The order is delivered.");
-        }
+        RequireNotDelivered(order);
         if (order.AssignedEmployeeId == employee.Id)
         {
             return order;
@@ -237,6 +234,15 @@ public partial class OrderService
         if (!allowed.Contains(order.Status))
         {
             throw new InvalidOrderStatusException(message);
+        }
+    }
+
+    // Every status but Delivered: a delivered order is closed.
+    private static void RequireNotDelivered(Order order)
+    {
+        if (order.Status == OrderStatus.Delivered)
+        {
+            throw new InvalidOrderStatusException("The order is delivered.");
         }
     }
 
