@@ -7,7 +7,7 @@ public partial class OrderService
     public Order RecordMeasurement(Guid id, string name, decimal valueCm, User employee)
     {
         var order = GetOrder(id);
-        RequireNotDelivered(order);
+        RequireNotClosed(order);
         RequireText(name, "The measurement needs a name.");
         if (valueCm <= 0 || valueCm >= 300)
         {

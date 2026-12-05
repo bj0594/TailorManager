@@ -203,7 +203,7 @@ public partial class OrderService
     public Order AssignToMe(Guid id, User employee)
     {
         var order = GetOrder(id);
-        RequireNotDelivered(order);
+        RequireNotClosed(order);
         if (order.AssignedEmployeeId == employee.Id)
         {
             return order;
@@ -223,6 +223,7 @@ public partial class OrderService
     public Order CancelOrder(Guid id, string reason, User employee)
     {
         var order = GetOrder(id);
+        RequireNotClosed(order);
         MoveTo(order, OrderStatus.Cancelled, employee);
         order.History[^1].Note = reason;
         return Save(order);
@@ -253,12 +254,16 @@ public partial class OrderService
     // Today is the date in UTC, like the clock. A due date can be today, but not before.
     private DateOnly Today() => DateOnly.FromDateTime(_clock.GetUtcNow().UtcDateTime);
 
-    // Every status but Delivered: a delivered order is closed.
-    private static void RequireNotDelivered(Order order)
+    // Every status but Delivered and Cancelled: a delivered or cancelled order is closed.
+    private static void RequireNotClosed(Order order)
     {
         if (order.Status == OrderStatus.Delivered)
         {
             throw new InvalidOrderStatusException("The order is delivered.");
+        }
+        if (order.Status == OrderStatus.Cancelled)
+        {
+            throw new InvalidOrderStatusException("The order is cancelled.");
         }
     }
 
