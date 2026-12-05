@@ -111,6 +111,14 @@ public static partial class ApiTestData
     public static Task<HttpResponseMessage> SignAsync(this HttpClient client, Guid orderId, decimal? inspectionFee = null) =>
         client.PostAsJsonAsync($"/orders/{orderId}/signatures", new { signerName = Examples.CustomerName, imagePngBase64 = Examples.SignaturePng, inspectionFee });
 
+    // A deposit invoice by email, due in 14 days (milestone 3). The client must be logged in as FrontDesk.
+    public static Task<HttpResponseMessage> SendInvoiceAsync(this HttpClient client, Guid orderId, decimal amount = Examples.InvoiceAmount) =>
+        client.PostAsJsonAsync($"/orders/{orderId}/invoices",
+            new { description = Examples.InvoiceDescription, amount, dueDate = DateOnly.FromDateTime(DateTime.UtcNow).AddDays(14) });
+
+    public static Task<HttpResponseMessage> RegisterInvoicePaymentAsync(this HttpClient client, Guid orderId, Guid invoiceId) =>
+        client.PostAsJsonAsync($"/orders/{orderId}/invoices/{invoiceId}/payments", new { transactionReference = Examples.InvoiceTransactionReference });
+
     // The answer as an OrderResponse, after checking it is 200 OK: var body = await response.ReadOrderAsync();
     public static async Task<OrderResponse> ReadOrderAsync(this HttpResponseMessage response)
     {

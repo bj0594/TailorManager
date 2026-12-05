@@ -6,12 +6,13 @@ public record OrderResponse(Guid Id, Guid CustomerId, Guid? RelatedOrderId, stri
     List<CustomerDecisionRequestResponse> CustomerDecisionRequests, List<FittingResponse> Fittings, List<CommunicationResponse> Communications,
     List<OrderLineResponse>? Lines = null, int OrderNumber = 0, bool IsCovered = false, DateOnly? DueDate = null,
     Guid? AssignedEmployeeId = null, string? AssignedEmployeeName = null, List<MeasurementResponse>? Measurements = null,
-    List<SignatureResponse>? Signatures = null);
+    List<SignatureResponse>? Signatures = null, List<InvoiceResponse>? Invoices = null);
 public record SignatureResponse(Guid Id, string SignerName, DateTimeOffset SignedAt, string SignedText);
 public record MeasurementResponse(Guid Id, string Name, decimal ValueCm, DateTimeOffset TakenAt, string? TakenByName);
 public record OrderLineResponse(Guid Id, Guid? ProductId, string Description, int Quantity, decimal UnitPrice, decimal LineTotal);
 public record OrderHistoryResponse(string? ActorDisplayName, string Type, string? Note, DateTimeOffset OccurredAt, string? FromStatus = null, string? ToStatus = null);
-public record PaymentResponse(Guid Id, decimal Amount, string TransactionReference);
+public record PaymentResponse(Guid Id, decimal Amount, string TransactionReference, Guid? InvoiceId = null, DateTimeOffset? PaidAt = null);
+public record InvoiceResponse(Guid Id, string InvoiceNumber, string Description, decimal Amount, DateOnly DueDate, string Status, DateTimeOffset? PaidAt);
 public record CustomerDecisionRequestResponse(Guid Id, string ProposedWorkChange, decimal? ProposedPriceAdjustment, string Status, Guid? ProductId = null);
 public record FittingResponse(Guid Id, DateTimeOffset ScheduledAt, DateTimeOffset? CompletedAt, string? Outcome);
 public record CommunicationResponse(Guid Id, string Channel, string Direction, string Source, string Content, string Outcome, DateTimeOffset OccurredAt,
