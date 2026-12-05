@@ -7,6 +7,11 @@ public partial class OrderService
     public Order RecordMeasurement(Guid id, string name, decimal valueCm, User employee)
     {
         var order = GetOrder(id);
+        RequireText(name, "The measurement needs a name.");
+        if (valueCm <= 0 || valueCm >= 300)
+        {
+            throw new ArgumentException("The measurement must be more than 0 and less than 300 cm.");
+        }
         var trimmed = name.Trim();
         var measurement = order.Measurements.FirstOrDefault(m => string.Equals(m.Name, trimmed, StringComparison.OrdinalIgnoreCase));
         if (measurement is null)
