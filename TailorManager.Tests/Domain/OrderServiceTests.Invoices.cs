@@ -80,6 +80,21 @@ public partial class OrderServiceTests
         Assert.Equal(Examples.AgreedPrice - Examples.InvoiceAmount, result.OutstandingBalance);
         Assert.Equal(OrderStatus.InProgress, result.Status);
     }
+
+    [Fact]
+    public void RegisterInvoicePayment_AlreadyPaid_ThrowsAndChangesNothing()
+    {
+        // Arrange
+        var order = _app.AddOrderInProgress();
+        var invoice = SendInvoice(order);
+        _service.RegisterInvoicePayment(order.Id, invoice.Id, Examples.InvoiceTransactionReference, _app.Employee);
+
+        // Act + Assert: the same invoice again, with another transaction
+        var error = Assert.Throws<InvalidOperationException>(() =>
+            _service.RegisterInvoicePayment(order.Id, invoice.Id, "TX-2002", _app.Employee));
+        Assert.Equal("The invoice is already paid.", error.Message);
+        Assert.Single(_service.GetOrder(order.Id).Payments);
+    }
     // Today's date on the test clock, for the due dates.
     private DateOnly Today() => DateOnly.FromDateTime(_app.Clock.GetUtcNow().UtcDateTime);
 
