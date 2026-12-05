@@ -44,4 +44,22 @@ public partial class OrderDetailsPageTests
         // Assert
         Assert.Contains("Failed", Assert.Single(page.FindAll("ul.communications li")).TextContent);
     }
+
+    [Fact]
+    public void OrderDetailsPage_RecordCommunicationInPerson_SendsTheChannel()
+    {
+        // Arrange: Anna answers at the fitting
+        _tokens.Role = Roles.Workshop;
+        var order = TestDtos.NewOrder() with { Status = "WaitingForCustomer" };
+        var page = RenderOrder(order);
+
+        // Act: the channel is in the list
+        Assert.Contains(page.FindAll("form.communication select.channel option"), o => o.GetAttribute("value") == "InPerson");
+        page.Find("form.communication select.channel").Change("InPerson");
+        page.Find("form.communication input.content").Change(Examples.CommunicationContent);
+        page.Find("form.communication").Submit();
+
+        // Assert
+        page.WaitForAssertion(() => Assert.Equal("InPerson", Assert.Single(_orders.RecordedCommunications).Communication.Channel));
+    }
 }
