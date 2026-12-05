@@ -11,4 +11,6 @@ public class EfCustomerRepositoryTests : CustomerRepositoryContractTests, IClass
     public EfCustomerRepositoryTests(EfDatabaseFixture db) => _db = db;
 
     protected override ICustomerRepository CreateRepository() => new EfCustomerRepository(_db.CreateContext());
+
+    protected override ICustomerRepository Reopen(ICustomerRepository repository) => CreateRepository();
 }

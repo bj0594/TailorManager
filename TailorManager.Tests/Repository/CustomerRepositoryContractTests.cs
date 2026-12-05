@@ -8,6 +8,9 @@ public abstract class CustomerRepositoryContractTests
 {
     protected abstract ICustomerRepository CreateRepository();
 
+    // Reads through a new repository, so nothing comes from what EF remembers.
+    protected virtual ICustomerRepository Reopen(ICustomerRepository repository) => repository;
+
     [Fact]
     public void Add_ThenGetById_ReturnsTheSameObject()
     {
@@ -108,6 +111,22 @@ public abstract class CustomerRepositoryContractTests
 
         // Assert
         Assert.Equal(customer.Id, Assert.Single(found).Id);
+    }
+
+    [Fact]
+    public void Update_ChangedDetails_AreSaved()
+    {
+        // Arrange
+        var repository = CreateRepository();
+        var customer = TestData.NewCustomer();
+        repository.Add(customer);
+
+        // Act
+        customer.Phone = Examples.CorrectedPhone;
+        repository.Update(customer);
+
+        // Assert
+        Assert.Equal(Examples.CorrectedPhone, Reopen(repository).GetById(customer.Id)!.Phone);
     }
 }
 
