@@ -95,12 +95,11 @@ public class OrdersController : ControllerBase
     public IActionResult CompleteFitting(Guid orderId, Guid fittingId, CompleteFittingRequest request) =>
         Ok(_service.CompleteFitting(orderId, fittingId, request.Outcome, CurrentEmployee()));
 
-    [Authorize(Roles = Roles.Workshop)]
+    // Both parts talk to the customer: the counter as much as the workshop (milestone 3).
     [HttpPost("{orderId}/communications")]
     public IActionResult RecordCommunication(Guid orderId, RecordCommunicationRequest request) =>
         Ok(_service.RecordCommunication(orderId, request.ToEntry(), CurrentEmployee()));
 
-    [Authorize(Roles = Roles.Workshop)]
     [HttpPost("{orderId}/messages")]
     public IActionResult SendMessage(Guid orderId, SendMessageRequest request) =>
         Ok(_service.SendMessage(orderId, request.Channel, request.Content, CurrentEmployee()));

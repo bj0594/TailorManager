@@ -125,7 +125,6 @@ public partial class OrdersApiTests : ApiTestBase
     [InlineData(Roles.FrontDesk, "POST", "decision-requests/5f8d2c1e-3a4b-4c6d-8e9f-0a1b2c3d4e5f/decision")]
     [InlineData(Roles.FrontDesk, "POST", "fittings")]
     [InlineData(Roles.FrontDesk, "PATCH", "fittings/5f8d2c1e-3a4b-4c6d-8e9f-0a1b2c3d4e5f/complete")]
-    [InlineData(Roles.FrontDesk, "POST", "communications")]
     [InlineData(Roles.Workshop, "POST", "approvals")]
     [InlineData(Roles.Workshop, "POST", "inspection-fee-agreements")]
     [InlineData(Roles.Workshop, "POST", "payments")]
