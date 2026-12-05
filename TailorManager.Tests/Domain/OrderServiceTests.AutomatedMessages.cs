@@ -78,4 +78,18 @@ public partial class OrderServiceTests
         Assert.Equal(Examples.CustomerPhone, automated.Single(m => m.Channel == CommunicationChannel.SMS).Address);
         Assert.Equal(Examples.CustomerEmail, automated.Single(m => m.Channel == CommunicationChannel.Email).Address);
     }
+
+    [Fact]
+    public void MarkReadyForPickup_CustomerWithoutEmail_QueuesOnlyTheSms()
+    {
+        // Arrange: a customer with only a phone number
+        var customer = _app.Customers.AddCustomer(Examples.CustomerName, Examples.CustomerPhone, "", "");
+        var order = _service.StartOrder(_app.AddOrder(customer.Id).Id, _app.Employee);
+
+        // Act
+        var result = _service.MarkReadyForPickup(order.Id, _app.Employee);
+
+        // Assert
+        Assert.Equal(CommunicationChannel.SMS, Assert.Single(result.Communications).Channel);
+    }
 }
