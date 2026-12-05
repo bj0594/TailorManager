@@ -24,13 +24,14 @@ public partial class OrderService
             throw new DuplicatePaymentException("The transaction is already registered.");
         }
 
-        order.Payments.Add(new Payment { Id = Guid.NewGuid(), Amount = amount, TransactionReference = transactionReference });
+        var now = _clock.GetUtcNow();
+        order.Payments.Add(new Payment { Id = Guid.NewGuid(), Amount = amount, TransactionReference = transactionReference, PaidAt = now });
 
         // The full payment pays the invoices that are not paid yet too (milestone 3).
         foreach (var invoice in order.Invoices.Where(i => i.Status == InvoiceStatus.Sent))
         {
             invoice.Status = InvoiceStatus.Paid;
-            invoice.PaidAt = _clock.GetUtcNow();
+            invoice.PaidAt = now;
         }
         AddHistory(order, employee, ActivityType.PaymentReceived);
         MoveTo(order, OrderStatus.Delivered, employee);
