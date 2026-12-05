@@ -28,7 +28,8 @@ public class CustomersClient : ICustomersClient
     public async Task<CustomerDto> GetCustomerAsync(Guid id) =>
         (await _http.GetFromJsonAsync<CustomerDto>($"customers/{id}"))!;
 
-    public Task<string> ExportCustomerAsync(Guid id) => throw new NotImplementedException();
+    // The export is kept as the text the API sends, so the file has everything, also what the website does not show.
+    public Task<string> ExportCustomerAsync(Guid id) => _http.GetStringAsync($"customers/{id}/export");
 
     public Task<CustomerDto> AnonymizeCustomerAsync(Guid id) => throw new NotImplementedException();
 
