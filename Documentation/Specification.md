@@ -1870,6 +1870,14 @@ Manual checks (milestone 2):
 
 - [x] API: with Demo:SeedData, Kari logs in and sees three orders
 
+### (Both) The look of the mockups
+
+- [x] Web: the FrontDesk start page has the search and today's fittings to the left, and the order lists as cards to the right
+- [x] Web: the Workshop start page has the newest orders to the left, my orders, my notifications and the most urgent to the right, and the queues below
+- [x] Web: the new order window has the steps down the left, with ✓ for the done ones and → for the current one
+- [x] Web: the order page has the number and the description in a card, the products and services as a table with the order total, and to the right the outstanding payment, the order's details, and the customer with the measurements, each in a card
+- [ ] Manual: the pages look like the mockups in the browser, also on a tablet held upright
+
 ## 6 Questions, assumptions and decisions
 
 Decisions:
@@ -1958,6 +1966,7 @@ Assumptions:
 - Decision (milestone 3): both parts send messages to the customer and record what the customer says, because at a small shop the counter talks to the customer as much as the workshop. What the customer says in the shop is a communication with the channel InPerson, and can approve a change.
 - Decision (milestone 3): FrontDesk cancels an order with a reason. Money already paid is refunded outside the system, and a cancellation fee is Later.
 - Decision (milestone 3): Docker Compose starts with demo data (Demo__SeedData), only when the database has no employees. DEMO_DATA=false turns it off.
+- Decision (milestone 3): the pages follow the mockups (cards, two columns, the steps down the left, the timeline as a line). The parts the mockups do not have (the actions, the signature, the invoices, the measurements) are in the same style. Below 900 px wide, the columns come under each other, for a tablet held upright.
 - Decision (milestone 3): registration is closed. The first employee registers without a token, and every later one is registered by a logged-in employee (Auth:OpenRegistration=true opens it, for the tests).
 
 Limitations:
