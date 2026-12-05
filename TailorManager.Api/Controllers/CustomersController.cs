@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using TailorManager.Core;
+using TailorManager.Core.Repository;
 
 namespace TailorManager.Api.Controllers;
 
@@ -11,8 +12,15 @@ namespace TailorManager.Api.Controllers;
 public class CustomersController : ControllerBase
 {
     private readonly CustomerService _service;
+    private readonly OrderService _orders;
+    private readonly IUserRepository _userRepository;
 
-    public CustomersController(CustomerService service) => _service = service;
+    public CustomersController(CustomerService service, OrderService orders, IUserRepository userRepository)
+    {
+        _service = service;
+        _orders = orders;
+        _userRepository = userRepository;
+    }
 
     [Authorize(Roles = Roles.FrontDesk)]
     [HttpPost]
@@ -32,6 +40,11 @@ public class CustomersController : ControllerBase
     [HttpPut("{customerId}")]
     public IActionResult Update(Guid customerId, UpdateCustomerRequest request) =>
         Ok(_service.UpdateCustomer(customerId, request.Name, request.Phone, request.Email, request.Address));
+
+    // Everything stored about the customer, for the right of access (milestone 3, Personvern.md).
+    [Authorize(Roles = Roles.FrontDesk)]
+    [HttpGet("{customerId}/export")]
+    public IActionResult Export(Guid customerId) => Ok(_orders.ExportCustomer(customerId));
 
     // Both parts open the customer, like on the order page.
     [HttpGet("{customerId}")]
