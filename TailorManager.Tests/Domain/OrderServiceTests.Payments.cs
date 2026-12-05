@@ -131,4 +131,21 @@ public partial class OrderServiceTests
         Assert.Equal(0m, result.OutstandingBalance);
         Assert.Equal(OrderStatus.Delivered, result.Status);
     }
+
+    [Fact]
+    public void RegisterPayment_WithAnOpenInvoice_MarksTheInvoicePaid()
+    {
+        // Arrange: the invoice is not paid yet when the customer picks up the order and pays everything
+        var order = _app.AddOrderInProgress();
+        _service.SendInvoice(order.Id, Examples.InvoiceDescription, Examples.InvoiceAmount, new DateOnly(2026, 12, 31), Examples.InvoiceAccountNumber, _app.Employee);
+        _service.MarkReadyForPickup(order.Id, _app.Employee);
+
+        // Act
+        var result = _service.RegisterPayment(order.Id, Examples.AgreedPrice, Examples.TransactionReference, _app.Employee);
+
+        // Assert
+        var invoice = Assert.Single(result.Invoices);
+        Assert.Equal(InvoiceStatus.Paid, invoice.Status);
+        Assert.Equal(_app.Clock.GetUtcNow(), invoice.PaidAt);
+    }
 }
