@@ -13,12 +13,17 @@ public partial class OrderService
         return Save(order);
     }
 
-    // The automated message when the order enters a status the customer must know about (§4): both an SMS and an email.
+    // The automated message when the order enters a status the customer must know about (§4): an SMS, and an email
+    // when the customer has an email address (it is optional, milestone 3).
     private void QueueToCustomer(Order order, Func<Customer, string> text, User employee)
     {
-        var content = text(CustomerOf(order));
+        var customer = CustomerOf(order);
+        var content = text(customer);
         Queue(order, CommunicationChannel.SMS, CommunicationSource.Automated, content, employee);
-        Queue(order, CommunicationChannel.Email, CommunicationSource.Automated, content, employee);
+        if (!string.IsNullOrWhiteSpace(customer.Email))
+        {
+            Queue(order, CommunicationChannel.Email, CommunicationSource.Automated, content, employee);
+        }
     }
 
     // A queued outgoing message to the customer, with a history line that points to it. The caller saves the order.
