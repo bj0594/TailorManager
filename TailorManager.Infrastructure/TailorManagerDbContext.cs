@@ -45,6 +45,9 @@ public class TailorManagerDbContext : DbContext
         modelBuilder.Entity<Order>().HasMany(o => o.Signatures).WithOne().IsRequired().OnDelete(DeleteBehavior.Cascade);
         modelBuilder.Entity<OrderSignature>().Property(s => s.Id).ValueGeneratedNever();
 
+        // A transaction reference is registered once (§6), also when two requests come at the same time (milestone 3).
+        modelBuilder.Entity<Payment>().HasIndex(p => p.TransactionReference).IsUnique();
+
         // The invoices are kept like the payments (the bookkeeping rules), also when the customer is anonymized.
         modelBuilder.Entity<Invoice>().Property(i => i.Id).ValueGeneratedNever();
 

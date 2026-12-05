@@ -468,6 +468,9 @@ namespace TailorManager.Infrastructure.Migrations
 
                     b.HasIndex("OrderId");
 
+                    b.HasIndex("TransactionReference")
+                        .IsUnique();
+
                     b.ToTable("Payment");
                 });
 
