@@ -17,166 +17,166 @@
         @* Like the mockup (Documentation/mockups/new-order-window.png): the steps down the left, with ✓ for the ones
            that are done and → for the current one (app.css), and the step's fields to the right. *@
         <div class="window-body">
-        <ol class="steps">
-            @for (var i = 1; i <= StepNames.Length; i++)
-            {
-                <li class="@StepClass(i)">@StepNames[i - 1]</li>
-            }
-        </ol>
-
-        <div class="step-content">
-
-        @if (_step == 1)
-        {
-            <label>
-                Type
-                <select id="type" @bind="_type">
-                    <option value="">Choose…</option>
-                    <option value="NewGarment">New garment</option>
-                    <option value="Repair">Repair</option>
-                    <option value="Reclamation">Reclamation</option>
-                </select>
-            </label>
-        }
-
-        @if (_step == 2)
-        {
-            if (_customer is not null)
-            {
-                <p class="chosen-customer">@_customer.Name, @_customer.Phone</p>
-            }
-            <input id="customer-search" @bind="_customerSearch" placeholder="Name, phone or email" />
-            <button class="find-customer" @onclick="FindCustomers">Search</button>
-            <ul class="customer-results">
-                @foreach (var customer in _customerResults)
+            <ol class="steps">
+                @for (var i = 1; i <= StepNames.Length; i++)
                 {
-                    <li>
-                        @customer.Name, @customer.Phone
-                        <button class="choose" @onclick="() => _customer = customer">Choose</button>
-                    </li>
+                    <li class="@StepClass(i)">@StepNames[i - 1]</li>
                 }
-            </ul>
+            </ol>
 
-            @* The same form as NewCustomerWindow: a customer who is not registered yet. *@
-            if (_addingCustomer)
-            {
-                <NewCustomerForm OnAdded="CustomerAdded" OnError="ShowError" />
-            }
-            else
-            {
-                <button class="add-customer" @onclick="() => _addingCustomer = true">New customer</button>
-            }
-        }
+            <div class="step-content">
 
-        @if (_step == 3)
-        {
-            <ul class="products">
-                @foreach (var product in _products)
+                @if (_step == 1)
                 {
-                    <li>
-                        @product.Name, @product.Price kr
-                        <button class="add-product" @onclick="() => AddProduct(product)">Add</button>
-                    </li>
+                    <label>
+                        Type
+                        <select id="type" @bind="_type">
+                            <option value="">Choose…</option>
+                            <option value="NewGarment">New garment</option>
+                            <option value="Repair">Repair</option>
+                            <option value="Reclamation">Reclamation</option>
+                        </select>
+                    </label>
                 }
-            </ul>
 
-            <div class="manual-line">
-                <input id="line-description" @bind="_lineDescription" placeholder="Something not in the list" />
-                @if (_type != "Reclamation")
+                @if (_step == 2)
                 {
-                    <input id="line-price" type="number" @bind="_linePrice" placeholder="Price" />
-                }
-                <button class="add-line" @onclick="AddManualLine">Add line</button>
-            </div>
-
-            <ul class="lines">
-                @foreach (var line in _lines)
-                {
-                    <li>
-                        @line.Quantity × @line.Description, @(_type == "Reclamation" ? 0 : line.UnitPrice) kr
-                        <button class="remove-line" @onclick="() => _lines.Remove(line)">Remove</button>
-                    </li>
-                }
-            </ul>
-        }
-
-        @if (_step == 4)
-        {
-            <input id="workDescription" @bind="_workDescription" placeholder="Work description" />
-            <label>
-                Due date (optional)
-                <input id="dueDate" type="date" @bind="_dueDate" />
-            </label>
-        }
-
-        @if (_step == 5)
-        {
-            <label>
-                Earlier order @(_type == "Reclamation" ? "(required for a reclamation)" : "(optional)")
-                <select id="relatedOrder" @bind="_relatedOrderId">
-                    <option value="">No earlier order</option>
-                    @foreach (var earlier in _earlierOrders)
+                    if (_customer is not null)
                     {
-                        <option value="@earlier.Id">@earlier.OrderNumber @earlier.WorkDescription (@earlier.Status)</option>
+                        <p class="chosen-customer">@_customer.Name, @_customer.Phone</p>
                     }
-                </select>
-            </label>
-        }
+                    <input id="customer-search" @bind="_customerSearch" placeholder="Name, phone or email" />
+                    <button class="find-customer" @onclick="FindCustomers">Search</button>
+                    <ul class="customer-results">
+                        @foreach (var customer in _customerResults)
+                        {
+                            <li>
+                                @customer.Name, @customer.Phone
+                                <button class="choose" @onclick="() => _customer = customer">Choose</button>
+                            </li>
+                        }
+                    </ul>
 
-        @if (_step == 6)
-        {
-            <label>
-                Inspection fee (optional, if the work is not done)
-                <input id="inspectionFee" type="number" @bind="_inspectionFee" />
-            </label>
-        }
-
-        @* The summary, and again on the signature step, so the customer sees what they sign. *@
-        @if (_step >= 7)
-        {
-            <table class="summary">
-                @foreach (var line in _lines)
-                {
-                    <tr class="summary-line">
-                        <td>@line.Quantity × @line.Description</td>
-                        <td>@LineTotal(line) kr</td>
-                    </tr>
+                    @* The same form as NewCustomerWindow: a customer who is not registered yet. *@
+                    if (_addingCustomer)
+                    {
+                        <NewCustomerForm OnAdded="CustomerAdded" OnError="ShowError" />
+                    }
+                    else
+                    {
+                        <button class="add-customer" @onclick="() => _addingCustomer = true">New customer</button>
+                    }
                 }
-                <tr class="total">
-                    <td>Total</td>
-                    <td>@_lines.Sum(LineTotal) kr</td>
-                </tr>
-                <tr class="payment">
-                    <td colspan="2">@(_type == "Reclamation" ? "Covered" : "Payable")</td>
-                </tr>
-                @if (_inspectionFee is > 0)
+
+                @if (_step == 3)
                 {
-                    <tr class="inspection-fee">
-                        <td>Inspection fee, if the work is not done</td>
-                        <td>@_inspectionFee kr</td>
-                    </tr>
+                    <ul class="products">
+                        @foreach (var product in _products)
+                        {
+                            <li>
+                                @product.Name, @product.Price kr
+                                <button class="add-product" @onclick="() => AddProduct(product)">Add</button>
+                            </li>
+                        }
+                    </ul>
+
+                    <div class="manual-line">
+                        <input id="line-description" @bind="_lineDescription" placeholder="Something not in the list" />
+                        @if (_type != "Reclamation")
+                        {
+                            <input id="line-price" type="number" @bind="_linePrice" placeholder="Price" />
+                        }
+                        <button class="add-line" @onclick="AddManualLine">Add line</button>
+                    </div>
+
+                    <ul class="lines">
+                        @foreach (var line in _lines)
+                        {
+                            <li>
+                                @line.Quantity × @line.Description, @(_type == "Reclamation" ? 0 : line.UnitPrice) kr
+                                <button class="remove-line" @onclick="() => _lines.Remove(line)">Remove</button>
+                            </li>
+                        }
+                    </ul>
                 }
-            </table>
-        }
 
-        @* The customer signs with a finger or a pen. The signed confirmation, with the privacy notice, is stored in the order. *@
-        @if (_step == 8)
-        {
-            <p class="confirmation">By signing, the customer agrees to the order above. The signed order confirmation, with how the shop keeps the customer's details, is stored in the order.</p>
-            <label>
-                Signed by
-                <input id="signerName" @bind="_signerName" />
-            </label>
-            <canvas id="signature-pad" class="signature-pad" width="600" height="200"></canvas>
-            <button class="clear-signature" @onclick="ClearSignature">Clear</button>
-        }
+                @if (_step == 4)
+                {
+                    <input id="workDescription" @bind="_workDescription" placeholder="Work description" />
+                    <label>
+                        Due date (optional)
+                        <input id="dueDate" type="date" @bind="_dueDate" />
+                    </label>
+                }
 
-        @if (_error is not null)
-        {
-            <p class="error">@_error</p>
-        }
+                @if (_step == 5)
+                {
+                    <label>
+                        Earlier order @(_type == "Reclamation" ? "(required for a reclamation)" : "(optional)")
+                        <select id="relatedOrder" @bind="_relatedOrderId">
+                            <option value="">No earlier order</option>
+                            @foreach (var earlier in _earlierOrders)
+                            {
+                                <option value="@earlier.Id">@earlier.OrderNumber @earlier.WorkDescription (@earlier.Status)</option>
+                            }
+                        </select>
+                    </label>
+                }
 
-        </div>
+                @if (_step == 6)
+                {
+                    <label>
+                        Inspection fee (optional, if the work is not done)
+                        <input id="inspectionFee" type="number" @bind="_inspectionFee" />
+                    </label>
+                }
+
+                @* The summary, and again on the signature step, so the customer sees what they sign. *@
+                @if (_step >= 7)
+                {
+                    <table class="summary">
+                        @foreach (var line in _lines)
+                        {
+                            <tr class="summary-line">
+                                <td>@line.Quantity × @line.Description</td>
+                                <td>@LineTotal(line) kr</td>
+                            </tr>
+                        }
+                        <tr class="total">
+                            <td>Total</td>
+                            <td>@_lines.Sum(LineTotal) kr</td>
+                        </tr>
+                        <tr class="payment">
+                            <td colspan="2">@(_type == "Reclamation" ? "Covered" : "Payable")</td>
+                        </tr>
+                        @if (_inspectionFee is > 0)
+                        {
+                            <tr class="inspection-fee">
+                                <td>Inspection fee, if the work is not done</td>
+                                <td>@_inspectionFee kr</td>
+                            </tr>
+                        }
+                    </table>
+                }
+
+                @* The customer signs with a finger or a pen. The signed confirmation, with the privacy notice, is stored in the order. *@
+                @if (_step == 8)
+                {
+                    <p class="confirmation">By signing, the customer agrees to the order above. The signed order confirmation, with how the shop keeps the customer's details, is stored in the order.</p>
+                    <label>
+                        Signed by
+                        <input id="signerName" @bind="_signerName" />
+                    </label>
+                    <canvas id="signature-pad" class="signature-pad" width="600" height="200"></canvas>
+                    <button class="clear-signature" @onclick="ClearSignature">Clear</button>
+                }
+
+                @if (_error is not null)
+                {
+                    <p class="error">@_error</p>
+                }
+
+            </div>
         </div>
 
         <footer>
