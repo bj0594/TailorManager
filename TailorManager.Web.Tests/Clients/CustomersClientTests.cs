@@ -116,4 +116,19 @@ public class CustomersClientTests
         _handler.AssertSent(HttpMethod.Get, $"/customers/{id}/export");
         Assert.Contains(Examples.CustomerName, json);
     }
+
+    [Fact]
+    public async Task AnonymizeCustomerAsync_Always_PostsAndReadsTheCustomer()
+    {
+        // Arrange
+        var id = Guid.NewGuid();
+        _handler.Respond($"/customers/{id}/anonymize", TestDtos.ToJson(new CustomerDto(id, "Anonymized customer", "", "", "")));
+
+        // Act
+        var customer = await _client.AnonymizeCustomerAsync(id);
+
+        // Assert
+        _handler.AssertSent(HttpMethod.Post, $"/customers/{id}/anonymize");
+        Assert.Equal("Anonymized customer", customer.Name);
+    }
 }
