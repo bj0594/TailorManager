@@ -25,6 +25,13 @@ public partial class OrderService
         }
 
         order.Payments.Add(new Payment { Id = Guid.NewGuid(), Amount = amount, TransactionReference = transactionReference });
+
+        // The full payment pays the invoices that are not paid yet too (milestone 3).
+        foreach (var invoice in order.Invoices.Where(i => i.Status == InvoiceStatus.Sent))
+        {
+            invoice.Status = InvoiceStatus.Paid;
+            invoice.PaidAt = _clock.GetUtcNow();
+        }
         AddHistory(order, employee, ActivityType.PaymentReceived);
         MoveTo(order, OrderStatus.Delivered, employee);
         return Save(order);
