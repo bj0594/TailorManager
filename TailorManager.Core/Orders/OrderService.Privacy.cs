@@ -12,5 +12,40 @@ public partial class OrderService
         return new CustomerExport(customer, orders, _clock.GetUtcNow());
     }
 
-    public Customer AnonymizeCustomer(Guid customerId, User employee) => throw new NotImplementedException();
+    // The right to erasure, as far as the bookkeeping rules allow (Personvern.md): the name, the contact details,
+    // the measurements, the signatures and the message texts are removed, and the amounts, the invoices and the payments
+    // are kept. A queued message is not sent. Every order gets a history line, so it shows who did it and when.
+    public Customer AnonymizeCustomer(Guid customerId, User employee)
+    {
+        var customer = _customerRepository.GetById(customerId) ?? throw new CustomerNotFoundException(customerId);
+        var orders = _repository.GetAll(new OrderFilter(CustomerId: customerId));
+
+        customer.Name = "Anonymized customer";
+        customer.Phone = "";
+        customer.Email = "";
+        customer.Address = "";
+        _customerRepository.Update(customer);
+
+        foreach (var order in orders)
+        {
+            order.Measurements.Clear();
+            order.Signatures.Clear();
+            foreach (var message in order.Communications)
+            {
+                message.Content = "";
+                message.Address = null;
+                if (message.Outcome == CommunicationOutcome.Queued)
+                {
+                    message.Outcome = CommunicationOutcome.Failed;
+                }
+            }
+            foreach (var entry in order.History.Where(h => h.Type == ActivityType.MeasurementRecorded))
+            {
+                entry.Note = null;
+            }
+            AddHistory(order, employee, ActivityType.CustomerAnonymized);
+            Save(order);
+        }
+        return customer;
+    }
 }
