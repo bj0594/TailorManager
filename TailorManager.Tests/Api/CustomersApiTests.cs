@@ -194,4 +194,23 @@ public class CustomersApiTests : ApiTestBase
         Assert.Equal(Examples.CustomerName, export!.Customer.Name);
         Assert.Equal(order.Id, Assert.Single(export.Orders).Id);
     }
+
+    [Fact]
+    public async Task PostCustomersAnonymize_AllDelivered_ReturnsOkWithTheAnonymousCustomer()
+    {
+        // Arrange: Anna's only order is delivered
+        var frontDesk = await _factory.LogInAsFrontDeskAsync();
+        var workshop = await _factory.LogInAsWorkshopAsync();
+        var order = await frontDesk.CreateOrderReadyForPickupAsync(workshop);
+        (await frontDesk.RegisterPaymentAsync(order.Id)).EnsureSuccessStatusCode();
+
+        // Act
+        var response = await frontDesk.PostAsync($"/customers/{order.CustomerId}/anonymize", null);
+
+        // Assert
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var customer = await response.Content.ReadFromJsonAsync<CustomerResponse>();
+        Assert.Equal("Anonymized customer", customer!.Name);
+        Assert.Equal("", customer.Email);
+    }
 }
