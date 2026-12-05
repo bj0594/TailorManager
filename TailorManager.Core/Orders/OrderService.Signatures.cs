@@ -30,6 +30,21 @@ public partial class OrderService
         };
         order.CustomerApprovals.Add(approval);
         AddHistory(order, employee, ActivityType.InitialApprovalRecorded, relatedEntityId: approval.Id);
+
+        if (inspectionFee is > 0)
+        {
+            var fee = new CustomerApproval
+            {
+                Id = Guid.NewGuid(),
+                Scope = ApprovalScope.InspectionFee,
+                Method = ApprovalMethod.SignedForm,
+                ApprovedAt = signature.SignedAt,
+                DocumentReference = signature.Id.ToString(),
+                ApprovedAmount = inspectionFee
+            };
+            order.CustomerApprovals.Add(fee);
+            AddHistory(order, employee, ActivityType.InspectionFeeAgreementRecorded, relatedEntityId: fee.Id);
+        }
         Save(order);
         return signature;
     }
