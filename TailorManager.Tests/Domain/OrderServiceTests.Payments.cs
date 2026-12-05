@@ -148,4 +148,17 @@ public partial class OrderServiceTests
         Assert.Equal(InvoiceStatus.Paid, invoice.Status);
         Assert.Equal(_app.Clock.GetUtcNow(), invoice.PaidAt);
     }
+
+    [Fact]
+    public void RegisterPayment_Always_StoresWhenItWasPaid()
+    {
+        // Arrange
+        var order = _app.AddOrderReadyForPickup();
+
+        // Act
+        var result = _service.RegisterPayment(order.Id, Examples.PaymentAmount, Examples.TransactionReference, _app.Employee);
+
+        // Assert: the time, like a payment terminal reports it
+        Assert.Equal(_app.Clock.GetUtcNow(), Assert.Single(result.Payments).PaidAt);
+    }
 }
