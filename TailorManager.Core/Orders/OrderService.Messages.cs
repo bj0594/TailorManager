@@ -28,9 +28,14 @@ public partial class OrderService
 
     // A queued outgoing message to the customer, with a history line that points to it. The caller saves the order.
     // An email gets the order's subject ("Ordre 1001"), unless it has its own, like an invoice.
+    // A customer without an email address gets no email (milestone 3), so SendMessage and SendInvoice fail before anything is queued.
     private void Queue(Order order, CommunicationChannel channel, CommunicationSource source, string content, User employee, string? subject = null)
     {
         var customer = CustomerOf(order);
+        if (channel == CommunicationChannel.Email && string.IsNullOrWhiteSpace(customer.Email))
+        {
+            throw new ArgumentException("The customer has no email address.");
+        }
         var message = new CommunicationEntry
         {
             Id = Guid.NewGuid(),
