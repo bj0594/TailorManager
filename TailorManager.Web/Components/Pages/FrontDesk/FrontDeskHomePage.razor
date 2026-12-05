@@ -7,62 +7,73 @@
    It was FrontDeskSearchPage. New orders and new customers are made in the windows the menu opens (NewOrderWindow, NewCustomerWindow). *@
 <h1>Front desk</h1>
 
-<input id="search" @bind="_search" placeholder="Name, phone, email or order number" />
-<button id="search-button" @onclick="Search">Search</button>
+@* Like the mockup (Documentation/mockups/frontdesk-home.png): the search and today's fittings to the left,
+   and the order lists as cards to the right. *@
+<div class="home-grid">
+    <div class="home-main">
+        <section class="card search-card">
+            <h2>Search</h2>
+            <input id="search" @bind="_search" placeholder="Name, phone, email or order number" />
+            <button id="search-button" @onclick="Search">Search</button>
 
-@if (_error is not null)
-{
-    <p class="error">@_error</p>
-}
-else if (_searched && _results.Count == 0)
-{
-    <p class="empty">No customers found</p>
-}
+            @if (_error is not null)
+            {
+                <p class="error">@_error</p>
+            }
+            else if (_searched && _results.Count == 0)
+            {
+                <p class="empty">No customers found</p>
+            }
 
-<ul class="results">
-    @foreach (var customer in _results)
-    {
-        <li>
-            @customer.Name, @customer.Phone
-            <div class="orders">
-                @foreach (var order in OrdersOf(customer))
+            <ul class="results">
+                @foreach (var customer in _results)
                 {
-                    <a href="orders/@order.Id">@order.OrderNumber @order.WorkDescription (@order.Status)</a>
+                    <li>
+                        @customer.Name, @customer.Phone
+                        <div class="orders">
+                            @foreach (var order in OrdersOf(customer))
+                            {
+                                <a href="orders/@order.Id">@order.OrderNumber @order.WorkDescription (@order.Status)</a>
+                            }
+                        </div>
+                    </li>
                 }
-            </div>
-        </li>
-    }
-</ul>
+            </ul>
+        </section>
 
-@if (_listsError is not null)
-{
-    <p class="error lists-error">@_listsError</p>
-}
-
-<section class="todays-fittings">
-    <h2>Today's fittings</h2>
-    <ul>
-        @foreach (var fitting in _fittings)
+        @if (_listsError is not null)
         {
-            <li><a href="orders/@fitting.OrderId">@fitting.ScheduledAt.ToLocalTime().ToString("HH:mm") @fitting.CustomerName, order @fitting.OrderNumber</a></li>
+            <p class="error lists-error">@_listsError</p>
         }
-    </ul>
-</section>
 
-<section class="newest">
-    <h2>New orders</h2>
-    <OrderList Orders="_newest" />
-</section>
+        <section class="card todays-fittings">
+            <h2>Today's fittings</h2>
+            <ul>
+                @foreach (var fitting in _fittings)
+                {
+                    <li><a href="orders/@fitting.OrderId">@fitting.ScheduledAt.ToLocalTime().ToString("HH:mm") @fitting.CustomerName, order @fitting.OrderNumber</a></li>
+                }
+            </ul>
+        </section>
+    </div>
 
-<section class="ready">
-    <h2>Ready for pickup</h2>
-    <OrderList Orders="_ready" />
-</section>
+    <div class="home-side">
+        <section class="card newest">
+            <h2>New orders</h2>
+            <OrderList Orders="_newest" />
+        </section>
 
-<section class="ready-long">
-    <h2>Ready for more than 14 days</h2>
-    <OrderList Orders="_readyLong" />
-</section>
+        <section class="card ready">
+            <h2>Ready for pickup</h2>
+            <OrderList Orders="_ready" />
+        </section>
+
+        <section class="card ready-long">
+            <h2>Ready for more than 14 days</h2>
+            <OrderList Orders="_readyLong" />
+        </section>
+    </div>
+</div>
 
 @code {
     // Today's fittings, from midnight to midnight here (GET /fittings?from=&to=).
