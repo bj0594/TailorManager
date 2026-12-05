@@ -40,4 +40,8 @@ public interface IOrdersClient
     // Milestone 3: an invoice for part of the price, by email to the customer, and its payment.
     Task SendInvoiceAsync(Guid id, string description, decimal amount, DateOnly dueDate);
     Task RegisterInvoicePaymentAsync(Guid id, Guid invoiceId, string transactionReference);
+
+    // Milestone 3: the customer cancels (FrontDesk), and a new due date or none (both parts).
+    Task CancelOrderAsync(Guid id, string reason);
+    Task ChangeDueDateAsync(Guid id, DateOnly? dueDate);
 }

@@ -33,6 +33,8 @@ public class FakeOrdersClient : IOrdersClient
     public List<(Guid Id, string SignerName, string ImagePngBase64, decimal? InspectionFee)> Signatures { get; } = [];
     public List<(Guid Id, string Description, decimal Amount, DateOnly DueDate)> SentInvoices { get; } = [];
     public List<(Guid Id, Guid InvoiceId, string TransactionReference)> InvoicePayments { get; } = [];
+    public List<(Guid Id, string Reason)> Cancellations { get; } = [];
+    public List<(Guid Id, DateOnly? DueDate)> DueDateChanges { get; } = [];
 
     // What GET /fittings and GET /orders/summary answer. The tests fill them.
     public List<FittingOverviewDto> Fittings { get; } = [];
@@ -195,6 +197,11 @@ public class FakeOrdersClient : IOrdersClient
             Invoices = (order.Invoices ?? []).Select(i => i.Id == invoiceId ? i with { Status = "Paid", PaidAt = DateTimeOffset.Now } : i).ToList(),
             OutstandingBalance = order.OutstandingBalance - (order.Invoices ?? []).Single(i => i.Id == invoiceId).Amount
         });
+
+    public Task CancelOrderAsync(Guid id, string reason) => Record(() => Cancellations.Add((id, reason)), id, "Cancelled");
+
+    public Task ChangeDueDateAsync(Guid id, DateOnly? dueDate) =>
+        Record(() => DueDateChanges.Add((id, dueDate)), id, null, order => order with { DueDate = dueDate });
 
     // The request gets Approved or Rejected. An approved price adjustment is added to the price and the balance.
     private static OrderDto Decide(OrderDto order, Guid requestId, bool approved)

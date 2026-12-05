@@ -539,4 +539,19 @@ public class OrdersClientTests
         _handler.AssertSent(HttpMethod.Post, $"/orders/{id}/invoices/{invoiceId}/payments");
         Assert.Equal(Examples.InvoiceTransactionReference, JsonDocument.Parse(_handler.Bodies.Single()!).RootElement.GetProperty("transactionReference").GetString());
     }
+
+    [Fact]
+    public async Task CancelOrderAsync_Always_PostsTheReason()
+    {
+        // Arrange
+        var id = Guid.NewGuid();
+        _handler.Respond($"/orders/{id}/cancel", "{}");
+
+        // Act
+        await _client.CancelOrderAsync(id, Examples.CancelReason);
+
+        // Assert
+        _handler.AssertSent(HttpMethod.Post, $"/orders/{id}/cancel");
+        Assert.Equal(Examples.CancelReason, JsonDocument.Parse(_handler.Bodies.Single()!).RootElement.GetProperty("reason").GetString());
+    }
 }
