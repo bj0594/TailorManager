@@ -44,4 +44,17 @@ public partial class OrderServiceTests
         Assert.Throws<ArgumentException>(() => _service.CancelOrder(order.Id, " ", _app.Employee));
         Assert.Equal(OrderStatus.Submitted, _service.GetOrder(order.Id).Status);
     }
+
+    [Fact]
+    public void GetQueueSummary_Always_LeavesOutCancelled()
+    {
+        // Arrange
+        _service.CancelOrder(_app.AddOrder().Id, Examples.CancelReason, _app.Employee);
+
+        // Act
+        var summary = _service.GetQueueSummary();
+
+        // Assert: the queues are the work that is left
+        Assert.DoesNotContain(summary, s => s.Status == OrderStatus.Cancelled);
+    }
 }
