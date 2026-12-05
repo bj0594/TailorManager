@@ -1,6 +1,8 @@
 using System.Net.Http.Json;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using TailorManager.Core;
 using TailorManager.Core.Repository;
@@ -45,6 +47,12 @@ public static partial class ApiTestData
             services.AddSingleton<ICustomerRepository, BrokenCustomerRepository>();
             services.AddSingleton<IOrderRepository, BrokenOrderRepository>();
         }));
+
+    // The API as it runs outside the tests: a new employee needs a logged-in employee, except the very first one (§6, milestone 3).
+    // TestApiFactory opens the registration, so the other tests can register Kari and Ola without a token.
+    public static WebApplicationFactory<Program> WithClosedRegistration(this WebApplicationFactory<Program> factory) =>
+        factory.WithWebHostBuilder(builder => builder.ConfigureAppConfiguration(config =>
+            config.AddInMemoryCollection(new Dictionary<string, string?> { ["Auth:OpenRegistration"] = "false" })));
 
     // Kari or Ola, by the role a test needs.
     public static Task<HttpClient> LogInAsAsync(this WebApplicationFactory<Program> factory, string role) =>

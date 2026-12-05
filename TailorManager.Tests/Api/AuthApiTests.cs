@@ -137,4 +137,18 @@ public class AuthApiTests : ApiTestBase
 
     private record LoginResponse(string Token);
     private record ClaimResponse(string Type, string Value);
+
+    [Fact]
+    public async Task PostAuthRegister_ClosedWithUsers_ReturnsUnauthorized()
+    {
+        // Arrange: the registration as outside the tests, with one employee already there
+        using var closed = _factory.WithClosedRegistration();
+        closed.Services.GetRequiredService<IUserRepository>().Add(TestData.NewEmployee());
+
+        // Act: someone without a token tries to register
+        var response = await closed.CreateClient().PostAsJsonAsync("/auth/register", ApiTestData.RegisterRequest("intruder", Roles.Workshop));
+
+        // Assert
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+    }
 }
