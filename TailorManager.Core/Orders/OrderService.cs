@@ -148,12 +148,12 @@ public partial class OrderService
     // Without a filter, every order, oldest first.
     public List<Order> ListOrders(OrderFilter? filter = null) => _repository.GetAll(filter ?? new OrderFilter());
 
-    // The queues on the Workshop start page (§5, The queues): per status but Delivered, the payable and the covered orders.
+    // The queues on the Workshop start page (§5, The queues): per status but Delivered and Cancelled, the payable and the covered orders.
     public IReadOnlyList<StatusCount> GetQueueSummary()
     {
         var orders = _repository.GetAll(new OrderFilter());
         return Enum.GetValues<OrderStatus>()
-            .Where(status => status != OrderStatus.Delivered)
+            .Where(status => status is not (OrderStatus.Delivered or OrderStatus.Cancelled))
             .Select(status => new StatusCount(
                 status,
                 orders.Count(o => o.Status == status && !o.IsCovered),

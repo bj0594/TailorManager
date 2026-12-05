@@ -52,8 +52,8 @@ public partial class OrderServiceTests
         // Act
         var summary = _service.GetQueueSummary();
 
-        // Assert: one row per status but Delivered
-        Assert.Equal(Enum.GetValues<OrderStatus>().Length - 1, summary.Count);
+        // Assert: one row per status but Delivered and Cancelled
+        Assert.Equal(Enum.GetValues<OrderStatus>().Length - 2, summary.Count);
         Assert.DoesNotContain(summary, s => s.Status == OrderStatus.Delivered);
         Assert.Equal(new StatusCount(OrderStatus.Submitted, 2, 1), summary.Single(s => s.Status == OrderStatus.Submitted));
     }
