@@ -36,4 +36,8 @@ public interface IOrdersClient
 
     // The signature's picture, as a PNG in base64, for an <img> on the order page.
     Task<string> GetSignatureImageAsync(Guid id, Guid signatureId);
+
+    // Milestone 3: an invoice for part of the price, by email to the customer, and its payment.
+    Task SendInvoiceAsync(Guid id, string description, decimal amount, DateOnly dueDate);
+    Task RegisterInvoicePaymentAsync(Guid id, Guid invoiceId, string transactionReference);
 }

@@ -7,4 +7,4 @@ public record OrderDto(Guid Id, Guid CustomerId, string Type, string WorkDescrip
     List<CommunicationDto>? Communications = null, List<CustomerApprovalDto>? CustomerApprovals = null,
     int OrderNumber = 0, DateTimeOffset? ReadyForPickupAt = null, List<OrderLineDto>? Lines = null, bool IsCovered = false,
     DateOnly? DueDate = null, Guid? AssignedEmployeeId = null, string? AssignedEmployeeName = null,
-    List<MeasurementDto>? Measurements = null, List<SignatureDto>? Signatures = null);
+    List<MeasurementDto>? Measurements = null, List<SignatureDto>? Signatures = null, List<InvoiceDto>? Invoices = null);

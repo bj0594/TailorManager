@@ -31,6 +31,8 @@ public class FakeOrdersClient : IOrdersClient
     public List<(Guid Id, string Channel, string Content)> SentMessages { get; } = [];
     public List<(Guid Id, string Name, decimal ValueCm)> RecordedMeasurements { get; } = [];
     public List<(Guid Id, string SignerName, string ImagePngBase64, decimal? InspectionFee)> Signatures { get; } = [];
+    public List<(Guid Id, string Description, decimal Amount, DateOnly DueDate)> SentInvoices { get; } = [];
+    public List<(Guid Id, Guid InvoiceId, string TransactionReference)> InvoicePayments { get; } = [];
 
     // What GET /fittings and GET /orders/summary answer. The tests fill them.
     public List<FittingOverviewDto> Fittings { get; } = [];
@@ -177,6 +179,22 @@ public class FakeOrdersClient : IOrdersClient
 
     // Every signature has the same picture in the tests: the smallest PNG.
     public Task<string> GetSignatureImageAsync(Guid id, Guid signatureId) => Task.FromResult(Examples.SignaturePng);
+
+    // The invoice on the order, numbered like the API (1001-1), Sent.
+    public Task SendInvoiceAsync(Guid id, string description, decimal amount, DateOnly dueDate) =>
+        Record(() => SentInvoices.Add((id, description, amount, dueDate)), id, null, order => order with
+        {
+            Invoices = (order.Invoices ?? []).Append(new InvoiceDto(Guid.NewGuid(), $"{order.OrderNumber}-{(order.Invoices ?? []).Count + 1}",
+                description, amount, dueDate, "Sent", null)).ToList()
+        });
+
+    // The invoice is Paid, and the balance goes down, like the API.
+    public Task RegisterInvoicePaymentAsync(Guid id, Guid invoiceId, string transactionReference) =>
+        Record(() => InvoicePayments.Add((id, invoiceId, transactionReference)), id, null, order => order with
+        {
+            Invoices = (order.Invoices ?? []).Select(i => i.Id == invoiceId ? i with { Status = "Paid", PaidAt = DateTimeOffset.Now } : i).ToList(),
+            OutstandingBalance = order.OutstandingBalance - (order.Invoices ?? []).Single(i => i.Id == invoiceId).Amount
+        });
 
     // The request gets Approved or Rejected. An approved price adjustment is added to the price and the balance.
     private static OrderDto Decide(OrderDto order, Guid requestId, bool approved)

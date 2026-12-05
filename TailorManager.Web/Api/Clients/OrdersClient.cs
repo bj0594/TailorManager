@@ -120,4 +120,8 @@ public class OrdersClient : IOrdersClient
     // (an <img> address would not carry the token).
     public async Task<string> GetSignatureImageAsync(Guid id, Guid signatureId) =>
         Convert.ToBase64String(await _http.GetByteArrayAsync($"orders/{id}/signatures/{signatureId}"));
+
+    public Task SendInvoiceAsync(Guid id, string description, decimal amount, DateOnly dueDate) => throw new NotImplementedException();
+
+    public Task RegisterInvoicePaymentAsync(Guid id, Guid invoiceId, string transactionReference) => throw new NotImplementedException();
 }

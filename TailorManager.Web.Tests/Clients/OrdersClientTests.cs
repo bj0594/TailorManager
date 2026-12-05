@@ -505,4 +505,22 @@ public class OrdersClientTests
         _handler.AssertSent(HttpMethod.Get, $"/orders/{id}/signatures/{signatureId}");
         Assert.Equal(Convert.ToBase64String("PNG"u8.ToArray()), picture);
     }
+
+    [Fact]
+    public async Task SendInvoiceAsync_Always_PostsTheDescriptionTheAmountAndTheDueDate()
+    {
+        // Arrange
+        var id = Guid.NewGuid();
+        _handler.Respond($"/orders/{id}/invoices", "{}");
+
+        // Act
+        await _client.SendInvoiceAsync(id, Examples.InvoiceDescription, Examples.InvoiceAmount, new DateOnly(2026, 12, 18));
+
+        // Assert
+        _handler.AssertSent(HttpMethod.Post, $"/orders/{id}/invoices");
+        var body = JsonDocument.Parse(_handler.Bodies.Single()!).RootElement;
+        Assert.Equal(Examples.InvoiceDescription, body.GetProperty("description").GetString());
+        Assert.Equal(Examples.InvoiceAmount, body.GetProperty("amount").GetDecimal());
+        Assert.Equal("2026-12-18", body.GetProperty("dueDate").GetString());
+    }
 }
