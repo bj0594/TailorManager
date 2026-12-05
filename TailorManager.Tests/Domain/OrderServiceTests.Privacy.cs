@@ -72,4 +72,19 @@ public partial class OrderServiceTests
         Assert.Equal("The customer has orders that are not delivered.", error.Message);
         Assert.Equal(Examples.CustomerName, _app.Customers.GetCustomer(customer.Id).Name);
     }
+
+    [Fact]
+    public void AnonymizeCustomer_DeliveredAndCancelled_Anonymizes()
+    {
+        // Arrange: one order delivered, and one cancelled
+        var customer = _app.AddCustomer();
+        _app.AddDeliveredOrder(customer.Id);
+        _service.CancelOrder(_app.AddOrder(customer.Id).Id, Examples.CancelReason, _app.Employee);
+
+        // Act
+        var anonymous = _service.AnonymizeCustomer(customer.Id, _app.Employee);
+
+        // Assert
+        Assert.Equal("Anonymized customer", anonymous.Name);
+    }
 }
