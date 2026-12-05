@@ -101,4 +101,19 @@ public class CustomersClientTests
         Assert.Equal(Examples.CorrectedPhone, JsonDocument.Parse(_handler.Bodies.Single()!).RootElement.GetProperty("phone").GetString());
         Assert.Equal(Examples.CorrectedPhone, result.Phone);
     }
+
+    [Fact]
+    public async Task ExportCustomerAsync_Always_ReadsTheJson()
+    {
+        // Arrange
+        var id = Guid.NewGuid();
+        _handler.Respond($"/customers/{id}/export", """{ "customer": { "name": "Anna Hansen" }, "orders": [] }""");
+
+        // Act
+        var json = await _client.ExportCustomerAsync(id);
+
+        // Assert: the JSON as the API sent it, to be saved as a file
+        _handler.AssertSent(HttpMethod.Get, $"/customers/{id}/export");
+        Assert.Contains(Examples.CustomerName, json);
+    }
 }

@@ -9,4 +9,8 @@ public interface ICustomersClient
 
     // The customer's details corrected (milestone 3). Throws with the API's message when it says no, like a missing field.
     Task<CustomerDto> UpdateCustomerAsync(Guid id, string name, string phone, string email, string address);
+
+    // The customer's rights (milestone 3, Personvern.md): everything stored about the customer as JSON, and the anonymization.
+    Task<string> ExportCustomerAsync(Guid id);
+    Task<CustomerDto> AnonymizeCustomerAsync(Guid id);
 }

@@ -33,6 +33,24 @@ public class FakeCustomersClient : ICustomersClient
 
     public Task<CustomerDto> GetCustomerAsync(Guid id) => Task.FromResult(Items.Single(i => i.Id == id));
 
+    public List<Guid> Anonymized { get; } = [];
+
+    // The export is the customer as JSON, enough for the tests.
+    public Task<string> ExportCustomerAsync(Guid id) => Task.FromResult(TestDtos.ToJson(new { customer = Items.Single(i => i.Id == id) }));
+
+    // The anonymous customer replaces the old one, like the API. Fail makes it throw, like 409 for an order that is not delivered.
+    public Task<CustomerDto> AnonymizeCustomerAsync(Guid id)
+    {
+        if (Fail is not null)
+        {
+            return Task.FromException<CustomerDto>(Fail);
+        }
+        Anonymized.Add(id);
+        var customer = new CustomerDto(id, "Anonymized customer", "", "", "");
+        Items[Items.FindIndex(i => i.Id == id)] = customer;
+        return Task.FromResult(customer);
+    }
+
     // The corrected customer replaces the old one in Items, like the API saves it.
     public Task<CustomerDto> UpdateCustomerAsync(Guid id, string name, string phone, string email, string address)
     {

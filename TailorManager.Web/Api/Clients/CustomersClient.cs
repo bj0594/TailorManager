@@ -28,6 +28,10 @@ public class CustomersClient : ICustomersClient
     public async Task<CustomerDto> GetCustomerAsync(Guid id) =>
         (await _http.GetFromJsonAsync<CustomerDto>($"customers/{id}"))!;
 
+    public Task<string> ExportCustomerAsync(Guid id) => throw new NotImplementedException();
+
+    public Task<CustomerDto> AnonymizeCustomerAsync(Guid id) => throw new NotImplementedException();
+
     public async Task<CustomerDto> UpdateCustomerAsync(Guid id, string name, string phone, string email, string address)
     {
         var response = await _http.PutAsJsonAsync($"customers/{id}", new { name, phone, email, address }).EnsureSuccessAsync();
