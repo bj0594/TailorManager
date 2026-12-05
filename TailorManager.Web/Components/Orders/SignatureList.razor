@@ -1,0 +1,42 @@
+@inject IOrdersClient Client
+
+@* The customer's signatures on the order confirmation (milestone 3): who signed and when, the picture,
+   and the text they signed. The pictures are read from the API, because an <img> address would not carry the token. *@
+@if ((Order.Signatures ?? []).Count > 0)
+{
+    <h2>Signatures</h2>
+    <ul class="signatures">
+        @foreach (var signature in Order.Signatures!)
+        {
+            <li>
+                <p>Signed by @signature.SignerName, @signature.SignedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</p>
+                @if (_pictures.TryGetValue(signature.Id, out var picture))
+                {
+                    <img class="signature" src="data:image/png;base64,@picture" alt="The signature of @signature.SignerName" />
+                }
+                <details>
+                    <summary>The signed text</summary>
+                    <pre class="signed-text">@signature.SignedText</pre>
+                </details>
+            </li>
+        }
+    </ul>
+}
+
+@code {
+    [Parameter, EditorRequired] public OrderDto Order { get; set; } = default!;
+
+    // The pictures read so far, as base64, by the signature's id.
+    private readonly Dictionary<Guid, string> _pictures = new();
+
+    protected override async Task OnParametersSetAsync()
+    {
+        foreach (var signature in Order.Signatures ?? [])
+        {
+            if (!_pictures.ContainsKey(signature.Id))
+            {
+                _pictures[signature.Id] = await Client.GetSignatureImageAsync(Order.Id, signature.Id);
+            }
+        }
+    }
+}
