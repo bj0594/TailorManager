@@ -27,4 +27,25 @@ public partial class OrderDetailsPageTests
             Assert.Contains("1001-1", page.Find("ul.invoices").TextContent);
         });
     }
+
+    [Fact]
+    public void OrderDetailsPage_SentInvoice_RegisterPaymentSendsIt()
+    {
+        // Arrange: the deposit is paid while the work goes on
+        _tokens.Role = Roles.FrontDesk;
+        var invoice = new InvoiceDto(Guid.NewGuid(), "1001-1", Examples.InvoiceDescription, Examples.InvoiceAmount, new DateOnly(2026, 12, 18), "Sent", null);
+        var order = TestDtos.NewOrder() with { Status = "InProgress", Invoices = [invoice] };
+        var page = RenderOrder(order);
+
+        // Act
+        page.Find("form.invoice-payment input.reference").Change(Examples.InvoiceTransactionReference);
+        page.Find("form.invoice-payment").Submit();
+
+        // Assert
+        page.WaitForAssertion(() =>
+        {
+            Assert.Contains((order.Id, invoice.Id, Examples.InvoiceTransactionReference), _orders.InvoicePayments);
+            Assert.Contains("Paid", page.Find("ul.invoices").TextContent);
+        });
+    }
 }
