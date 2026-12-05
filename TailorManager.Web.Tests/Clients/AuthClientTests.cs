@@ -125,4 +125,18 @@ public class AuthClientTests
         Assert.Equal("Anna", body.GetProperty("firstName").GetString());
         Assert.Equal("Hansen", body.GetProperty("lastName").GetString());
     }
+
+    [Fact]
+    public async Task RegisterAsync_LoggedIn_SendsTheToken()
+    {
+        // Arrange: Kari is logged in, and registers a new employee (only a logged-in employee can, §6)
+        _tokens.Token = "abc";
+        _handler.Respond("/auth/register", "{}", HttpStatusCode.Created);
+
+        // Act
+        await _auth.RegisterAsync("ola", "Secret-123", "Ola", "Nordmann", Roles.Workshop);
+
+        // Assert
+        Assert.Equal("Bearer abc", _handler.Requests.Single().Headers.Authorization?.ToString());
+    }
 }
