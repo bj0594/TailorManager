@@ -23,4 +23,19 @@ public partial class OrdersApiTests
         var email = Assert.Single(body.Communications);
         Assert.Contains(Examples.InvoiceAccountNumber, email.Content);
     }
+
+    [Fact]
+    public async Task PostOrdersInvoices_Workshop_ReturnsForbidden()
+    {
+        // Arrange
+        var frontDesk = await _factory.LogInAsFrontDeskAsync();
+        var workshop = await _factory.LogInAsWorkshopAsync();
+        var order = await frontDesk.CreateOrderAsync();
+
+        // Act
+        var response = await workshop.SendInvoiceAsync(order.Id);
+
+        // Assert
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+    }
 }
