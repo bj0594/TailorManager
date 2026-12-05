@@ -93,4 +93,19 @@ public class CustomerServiceTests
         // Assert
         Assert.Equal(2, result.Count);
     }
+
+    [Fact]
+    public void UpdateCustomer_ValidInput_ChangesTheDetails()
+    {
+        // Arrange
+        var customer = _app.AddCustomer();
+
+        // Act: Anna has a new phone number
+        _service.UpdateCustomer(customer.Id, Examples.CustomerName, Examples.CorrectedPhone, Examples.CustomerEmail, Examples.CustomerAddress);
+
+        // Assert
+        var found = _service.GetCustomer(customer.Id);
+        Assert.Equal(Examples.CorrectedPhone, found.Phone);
+        Assert.Equal(Examples.CustomerName, found.Name);
+    }
 }

@@ -54,4 +54,7 @@ public static class Examples
     public const string ReplyPhone = "+47 987 65 432";
     public const string SmsProviderId = "SM-1001";
     public const string EmailProviderId = "MG-1001";
+
+    // Milestone 3 (§4): a corrected phone number, a measurement, a signature, and a partial invoice with its payment.
+    public const string CorrectedPhone = "99887766";
 }
