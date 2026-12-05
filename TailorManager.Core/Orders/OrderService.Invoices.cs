@@ -38,4 +38,7 @@ public partial class OrderService
             MessageTexts.Invoice(CustomerOf(order), order, invoice, accountNumber), employee, MessageTexts.InvoiceSubject(invoice));
         return Save(order);
     }
+
+    public Order RegisterInvoicePayment(Guid id, Guid invoiceId, string transactionReference, User employee) =>
+        throw new NotImplementedException();
 }

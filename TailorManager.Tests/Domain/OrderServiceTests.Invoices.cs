@@ -60,6 +60,26 @@ public partial class OrderServiceTests
         Assert.Empty(found.Invoices);
         Assert.Empty(found.Communications);
     }
+
+    [Fact]
+    public void RegisterInvoicePayment_SentInvoice_AddsThePaymentAndMarksItPaid()
+    {
+        // Arrange: the deposit is paid while the work goes on
+        var order = _app.AddOrderInProgress();
+        var invoice = SendInvoice(order);
+
+        // Act
+        var result = _service.RegisterInvoicePayment(order.Id, invoice.Id, Examples.InvoiceTransactionReference, _app.Employee);
+
+        // Assert
+        var payment = Assert.Single(result.Payments);
+        Assert.Equal(Examples.InvoiceAmount, payment.Amount);
+        Assert.Equal(invoice.Id, payment.InvoiceId);
+        Assert.Equal(_app.Clock.GetUtcNow(), payment.PaidAt);
+        Assert.Equal(InvoiceStatus.Paid, result.Invoices.Single().Status);
+        Assert.Equal(Examples.AgreedPrice - Examples.InvoiceAmount, result.OutstandingBalance);
+        Assert.Equal(OrderStatus.InProgress, result.Status);
+    }
     // Today's date on the test clock, for the due dates.
     private DateOnly Today() => DateOnly.FromDateTime(_app.Clock.GetUtcNow().UtcDateTime);
 
