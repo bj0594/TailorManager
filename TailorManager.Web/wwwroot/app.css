@@ -317,3 +317,310 @@ img.signature {
     border: 1px solid #e0e0e0;
     border-radius: 6px;
 }
+
+/* ---------------------------------------------------------------------------------------------------------------
+   The look of the mockups (Documentation/mockups, milestone 3): cards with rounded corners and a line under the
+   title, the start pages in two columns, the steps of the new order window down the left, and the timeline as a
+   line with an icon in a circle for each entry. These rules come last, so they win over the ones above.
+   --------------------------------------------------------------------------------------------------------------- */
+
+.card {
+    background: var(--paper);
+    border: 1.5px solid var(--navy);
+    border-radius: 14px;
+    padding: 0.75rem 1rem 1rem;
+    margin-bottom: 1rem;
+}
+
+/* The title of a card, with the line under it like in the mockups. */
+.card > h2,
+.card > h3 {
+    margin: 0 -1rem 0.75rem;
+    padding: 0 1rem 0.4rem;
+    border-bottom: 1.5px solid var(--navy);
+    font-size: 1.05rem;
+}
+
+.card ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.card li {
+    padding: 0.2rem 0;
+}
+
+.card .empty {
+    color: #777;
+    font-style: italic;
+}
+
+/* The start pages: the main cards to the left, the smaller ones to the right, and the queues across the page. */
+.home-grid {
+    display: grid;
+    grid-template-columns: 3fr 2fr;
+    gap: 1.25rem;
+    align-items: start;
+}
+
+.home-wide {
+    grid-column: 1 / -1;
+}
+
+.search-card input {
+    width: calc(100% - 6rem);
+}
+
+.todays-fittings {
+    min-height: 20rem;
+}
+
+.queues table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.queues th,
+.queues td {
+    text-align: left;
+    padding: 0.35rem 0.5rem;
+    border-bottom: 1px solid var(--thread);
+}
+
+/* The new order window: the steps down the left, ✓ for the done ones and → for the current one, the fields to the right. */
+.window {
+    width: min(56rem, 95vw);
+}
+
+.window-body {
+    display: grid;
+    grid-template-columns: 13rem 1fr;
+    gap: 1.5rem;
+    min-height: 22rem;
+}
+
+.window .steps {
+    display: block;
+    margin: 0;
+    padding: 0 1rem 0 0;
+    border-right: 1.5px solid var(--navy);
+    font-size: 0.95rem;
+}
+
+.window .steps li {
+    padding: 0.3rem 0 0.3rem 1.4rem;
+    text-indent: -1.4rem;
+}
+
+.window .steps li::before {
+    display: inline-block;
+    width: 1.4rem;
+    text-indent: 0;
+    content: "";
+}
+
+.window .steps li.done {
+    color: #2e7d32;
+}
+
+.window .steps li.done::before {
+    content: "✓";
+}
+
+.window .steps li.current {
+    color: #d97706;
+    font-weight: bold;
+}
+
+.window .steps li.current::before {
+    content: "→";
+}
+
+.step-content label {
+    display: block;
+    margin-bottom: 0.75rem;
+}
+
+.step-content input,
+.step-content select {
+    display: block;
+    width: 100%;
+    max-width: 24rem;
+    margin-top: 0.25rem;
+}
+
+/* The order page: the actions as a compact menu to the left, the order in the middle, the cards to the right. */
+.order-page {
+    grid-template-columns: 13rem 1fr 18rem;
+}
+
+.order-page nav.actions {
+    display: flex;
+    background: var(--paper);
+    border: 1.5px solid var(--navy);
+    border-radius: 14px;
+    padding: 0.75rem;
+}
+
+.order-page nav.actions form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    padding-bottom: 0.6rem;
+    border-bottom: 1px solid var(--thread);
+}
+
+.order-page nav.actions input,
+.order-page nav.actions select,
+.order-page nav.actions button {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.order-top .order-number {
+    margin: 0;
+    color: #555;
+}
+
+.order-top h1 {
+    margin: 0.2rem 0 0;
+}
+
+table.lines {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+table.lines th,
+table.lines td {
+    text-align: left;
+    padding: 0.3rem 0.4rem;
+}
+
+table.lines thead th {
+    border-bottom: 1px solid var(--thread);
+    font-weight: 600;
+}
+
+table.lines tfoot td {
+    border-top: 1.5px solid var(--navy);
+    font-weight: bold;
+}
+
+/* The row above the timeline: Choose (note, SMS or email) and the text, in one card like the mockup. */
+form.note {
+    display: flex;
+    gap: 0.5rem;
+    background: var(--paper);
+    border: 1.5px solid var(--navy);
+    border-radius: 14px;
+    padding: 0.6rem;
+    margin-bottom: 1rem;
+}
+
+form.note input {
+    flex: 1;
+}
+
+.balance .outstanding-balance {
+    font-size: 1.4rem;
+    font-weight: bold;
+    color: var(--navy);
+    margin: 0;
+}
+
+.order-page aside.details {
+    border-left: none;
+    padding-left: 0;
+}
+
+.order-page aside.details form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+    margin: 0.3rem 0 0.6rem;
+}
+
+.order-page aside.details input {
+    flex: 1;
+    min-width: 6rem;
+}
+
+/* The timeline: a line down the left, a date on the line for each day, and the icon of each entry in a circle on it. */
+.timeline ul {
+    border-left: 2px solid var(--navy);
+    margin-left: 1rem;
+    padding-left: 1.25rem;
+}
+
+.timeline .date {
+    display: inline-block;
+    border: 1.5px solid var(--navy);
+    border-radius: 8px;
+    padding: 0.1rem 0.6rem;
+    background: var(--paper);
+    margin: 0.75rem 0 0.25rem;
+}
+
+.timeline li.entry {
+    position: relative;
+    align-items: center;
+}
+
+.timeline li.entry .icon {
+    position: absolute;
+    left: -2.35rem;
+    width: 1.9rem;
+    height: 1.9rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1.5px solid var(--navy);
+    border-radius: 50%;
+    background: var(--paper);
+}
+
+.timeline li.entry .details {
+    flex-basis: 100%;
+    background: var(--paper);
+    border: 1px solid var(--thread);
+    border-radius: 8px;
+    padding: 0.4rem 0.6rem;
+}
+
+/* The lists under the timeline (invoices, signatures, approvals, messages) like small cards. */
+ul.invoices,
+ul.signatures,
+ul.approvals,
+ul.communications {
+    list-style: none;
+    padding: 0;
+}
+
+ul.invoices > li,
+ul.signatures > li,
+ul.approvals > li,
+ul.communications > li {
+    background: var(--paper);
+    border: 1px solid var(--thread);
+    border-radius: 8px;
+    padding: 0.4rem 0.6rem;
+    margin-bottom: 0.4rem;
+}
+
+/* On a narrow screen (a tablet held upright), the columns come under each other. */
+@media (max-width: 900px) {
+    .home-grid,
+    .order-page,
+    .window-body {
+        grid-template-columns: 1fr;
+    }
+
+    .window .steps {
+        border-right: none;
+        border-bottom: 1.5px solid var(--navy);
+        padding-bottom: 0.5rem;
+    }
+}
+
