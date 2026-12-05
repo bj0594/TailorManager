@@ -156,6 +156,11 @@ public class OrdersController : ControllerBase
     public IActionResult Cancel(Guid orderId, CancelOrderRequest request) =>
         Ok(_service.CancelOrder(orderId, request.Reason, CurrentEmployee()));
 
+    // Both parts change the due date (milestone 3).
+    [HttpPatch("{orderId}/due-date")]
+    public IActionResult ChangeDueDate(Guid orderId, ChangeDueDateRequest request) =>
+        Ok(_service.ChangeDueDate(orderId, request.DueDate, CurrentEmployee()));
+
     // Both parts record the customer's measurements: at the counter and at a fitting (milestone 3).
     [HttpPost("{orderId}/measurements")]
     public IActionResult RecordMeasurement(Guid orderId, RecordMeasurementRequest request) =>
