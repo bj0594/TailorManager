@@ -96,5 +96,6 @@ public class EfOrderRepository : IOrderRepository
         .Include(o => o.Fittings)
         .Include(o => o.Communications)
         .Include(o => o.Measurements)
-        .Include(o => o.Signatures);
+        .Include(o => o.Signatures)
+        .Include(o => o.Invoices);
 }
