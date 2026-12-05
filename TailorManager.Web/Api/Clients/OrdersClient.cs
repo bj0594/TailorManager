@@ -121,7 +121,9 @@ public class OrdersClient : IOrdersClient
     public async Task<string> GetSignatureImageAsync(Guid id, Guid signatureId) =>
         Convert.ToBase64String(await _http.GetByteArrayAsync($"orders/{id}/signatures/{signatureId}"));
 
-    public Task SendInvoiceAsync(Guid id, string description, decimal amount, DateOnly dueDate) => throw new NotImplementedException();
+    // An invoice for part of the price, by email to the customer (milestone 3).
+    public Task SendInvoiceAsync(Guid id, string description, decimal amount, DateOnly dueDate) =>
+        _http.PostAsJsonAsync($"orders/{id}/invoices", new { description, amount, dueDate }).EnsureSuccessAsync();
 
     public Task RegisterInvoicePaymentAsync(Guid id, Guid invoiceId, string transactionReference) => throw new NotImplementedException();
 }
