@@ -121,6 +121,18 @@ public partial class OrderServiceTests
             _service.RegisterInvoicePayment(order.Id, invoice.Id, Examples.InvoiceTransactionReference, _app.Employee));
         Assert.Equal(InvoiceStatus.Sent, _service.GetOrder(order.Id).Invoices.Single().Status);
     }
+
+    [Fact]
+    public void SendInvoice_CustomerWithoutEmail_ThrowsAndAddsNoInvoice()
+    {
+        // Arrange: the invoice is sent by email, and the customer has none
+        var customer = _app.Customers.AddCustomer(Examples.CustomerName, Examples.CustomerPhone, "", "");
+        var order = _app.AddOrder(customer.Id);
+
+        // Act + Assert
+        Assert.Throws<ArgumentException>(() => SendInvoice(order));
+        Assert.Empty(_service.GetOrder(order.Id).Invoices);
+    }
     // Today's date on the test clock, for the due dates.
     private DateOnly Today() => DateOnly.FromDateTime(_app.Clock.GetUtcNow().UtcDateTime);
 
