@@ -103,6 +103,10 @@ public static partial class ApiTestData
     public static Task<HttpResponseMessage> SendMessageAsync(this HttpClient client, Guid orderId, string channel = "SMS", string content = Examples.MessageContent) =>
         client.PostAsJsonAsync($"/orders/{orderId}/messages", new { channel, content });
 
+    // The customer's measurement (milestone 3). Both parts can record it.
+    public static Task<HttpResponseMessage> RecordMeasurementAsync(this HttpClient client, Guid orderId, string name = Examples.MeasurementName, decimal valueCm = Examples.MeasurementValue) =>
+        client.PostAsJsonAsync($"/orders/{orderId}/measurements", new { name, valueCm });
+
     // The answer as an OrderResponse, after checking it is 200 OK: var body = await response.ReadOrderAsync();
     public static async Task<OrderResponse> ReadOrderAsync(this HttpResponseMessage response)
     {

@@ -5,7 +5,8 @@ public record CustomerResponse(Guid Id, string Name, string Phone, string Email,
 public record OrderResponse(Guid Id, Guid CustomerId, Guid? RelatedOrderId, string WorkDescription, decimal InitialAgreedPrice, decimal CurrentAgreedPrice, decimal OutstandingBalance, string Status, List<OrderHistoryResponse> History, List<PaymentResponse> Payments,
     List<CustomerDecisionRequestResponse> CustomerDecisionRequests, List<FittingResponse> Fittings, List<CommunicationResponse> Communications,
     List<OrderLineResponse>? Lines = null, int OrderNumber = 0, bool IsCovered = false, DateOnly? DueDate = null,
-    Guid? AssignedEmployeeId = null, string? AssignedEmployeeName = null);
+    Guid? AssignedEmployeeId = null, string? AssignedEmployeeName = null, List<MeasurementResponse>? Measurements = null);
+public record MeasurementResponse(Guid Id, string Name, decimal ValueCm, DateTimeOffset TakenAt, string? TakenByName);
 public record OrderLineResponse(Guid Id, Guid? ProductId, string Description, int Quantity, decimal UnitPrice, decimal LineTotal);
 public record OrderHistoryResponse(string? ActorDisplayName, string Type, string? Note, DateTimeOffset OccurredAt, string? FromStatus = null, string? ToStatus = null);
 public record PaymentResponse(Guid Id, decimal Amount, string TransactionReference);
