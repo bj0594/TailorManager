@@ -119,6 +119,16 @@ public class OrdersController : ControllerBase
     [HttpPatch("{orderId}/delivered")]
     public IActionResult MarkDelivered(Guid orderId) => Ok(_service.MarkDelivered(orderId, CurrentEmployee()));
 
+    // The customer's signature from the tablet, the last step when the order is created (milestone 3).
+    // The answer is the signature without the picture (GetSignatureImage gives it).
+    [Authorize(Roles = Roles.FrontDesk)]
+    [HttpPost("{orderId}/signatures")]
+    public IActionResult RecordSignature(Guid orderId, RecordSignatureRequest request)
+    {
+        var signature = _service.RecordSignature(orderId, request.SignerName, request.ImagePngBase64, request.InspectionFee, CurrentEmployee());
+        return Created($"/orders/{orderId}/signatures/{signature.Id}", signature);
+    }
+
     // Both parts record the customer's measurements: at the counter and at a fitting (milestone 3).
     [HttpPost("{orderId}/measurements")]
     public IActionResult RecordMeasurement(Guid orderId, RecordMeasurementRequest request) =>
