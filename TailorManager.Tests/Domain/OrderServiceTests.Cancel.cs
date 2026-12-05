@@ -20,4 +20,17 @@ public partial class OrderServiceTests
         Assert.Equal(OrderStatus.Cancelled, entry.ToStatus);
         Assert.Equal(Examples.CancelReason, entry.Note);
     }
+
+    [Fact]
+    public void CancelOrder_DeliveredOrCancelled_ThrowsInvalidOrderStatusException()
+    {
+        // Arrange
+        var delivered = _app.AddDeliveredOrder();
+        var cancelled = _service.CancelOrder(_app.AddOrder().Id, Examples.CancelReason, _app.Employee);
+
+        // Act + Assert: a closed order stays closed
+        Assert.Throws<InvalidOrderStatusException>(() => _service.CancelOrder(delivered.Id, Examples.CancelReason, _app.Employee));
+        Assert.Throws<InvalidOrderStatusException>(() => _service.CancelOrder(cancelled.Id, Examples.CancelReason, _app.Employee));
+        Assert.Equal(OrderStatus.Delivered, _service.GetOrder(delivered.Id).Status);
+    }
 }
