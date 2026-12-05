@@ -2,6 +2,7 @@ namespace TailorManager.Tests;
 
 // The answers as the API tests read them. Add a field when a test checks it, with the name from the response in api.md.
 public record CustomerResponse(Guid Id, string Name, string Phone, string Email, string Address);
+public record CustomerExportResponse(CustomerResponse Customer, List<OrderResponse> Orders, DateTimeOffset ExportedAt);
 public record OrderResponse(Guid Id, Guid CustomerId, Guid? RelatedOrderId, string WorkDescription, decimal InitialAgreedPrice, decimal CurrentAgreedPrice, decimal OutstandingBalance, string Status, List<OrderHistoryResponse> History, List<PaymentResponse> Payments,
     List<CustomerDecisionRequestResponse> CustomerDecisionRequests, List<FittingResponse> Fittings, List<CommunicationResponse> Communications,
     List<OrderLineResponse>? Lines = null, int OrderNumber = 0, bool IsCovered = false, DateOnly? DueDate = null,

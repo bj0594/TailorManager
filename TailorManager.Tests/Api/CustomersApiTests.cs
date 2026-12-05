@@ -177,4 +177,21 @@ public class CustomersApiTests : ApiTestBase
         // Assert
         Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
     }
+
+    [Fact]
+    public async Task GetCustomersExport_FrontDesk_ReturnsTheCustomerAndTheirOrders()
+    {
+        // Arrange: Anna asks for what the shop has stored about her
+        var client = await _factory.LogInAsFrontDeskAsync();
+        var order = await client.CreateOrderAsync();
+
+        // Act
+        var response = await client.GetAsync($"/customers/{order.CustomerId}/export");
+
+        // Assert
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var export = await response.Content.ReadFromJsonAsync<CustomerExportResponse>();
+        Assert.Equal(Examples.CustomerName, export!.Customer.Name);
+        Assert.Equal(order.Id, Assert.Single(export.Orders).Id);
+    }
 }
