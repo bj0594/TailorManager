@@ -28,4 +28,18 @@ public class MessageTextsTests
         Assert.Contains(MessageTexts.PrivacyNotice, text);
         Assert.DoesNotContain("Undersøkelsesgebyr", text);
     }
+
+    [Fact]
+    public void OrderConfirmation_WithInspectionFee_HasTheFee()
+    {
+        // Arrange
+        var customer = _app.AddCustomer();
+        var order = _app.AddOrder(customer.Id);
+
+        // Act
+        var text = MessageTexts.OrderConfirmation(customer, order, Examples.InspectionFeeAmount);
+
+        // Assert
+        Assert.Contains("Undersøkelsesgebyr: 150 kr", text);
+    }
 }
