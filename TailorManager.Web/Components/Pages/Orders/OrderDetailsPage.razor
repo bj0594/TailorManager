@@ -98,6 +98,20 @@ else
             {
                 <CustomerEditForm Customer="_customer" OnSaved="CustomerSaved" OnError="ShowError" />
             }
+            @* The customer's measurements, with the contact details (milestone 3). *@
+            <section class="measurements">
+                <h3>Measurements</h3>
+                @if ((_item.Measurements ?? []).Count == 0)
+                {
+                    <p class="empty">No measurements yet</p>
+                }
+                <ul>
+                    @foreach (var measurement in _item.Measurements ?? [])
+                    {
+                        <li>@measurement.Name: @measurement.ValueCm cm</li>
+                    }
+                </ul>
+            </section>
             @if (_item.RelatedOrderId is { } earlierId)
             {
                 <p class="earlier-order">Earlier order: <a href="orders/@earlierId">open</a></p>
