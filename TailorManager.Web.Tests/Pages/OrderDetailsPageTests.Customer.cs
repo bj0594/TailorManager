@@ -85,4 +85,25 @@ public partial class OrderDetailsPageTests
             Assert.Contains(Examples.CustomerName, (string)save.Arguments[1]!);
         });
     }
+
+    [Fact]
+    public void OrderDetailsPage_AnonymizeCustomer_AsksFirstAndThenAnonymizes()
+    {
+        // Arrange: Anna's order is delivered, and she asks to be deleted
+        _tokens.Role = Roles.FrontDesk;
+        var order = TestDtos.NewOrder() with { Status = "Delivered" };
+        var page = RenderOrder(order);
+
+        // Act: the first click only asks
+        page.Find("button.anonymize-customer").Click();
+        Assert.Empty(_customers.Anonymized);
+        page.Find("button.confirm-anonymize").Click();
+
+        // Assert
+        page.WaitForAssertion(() =>
+        {
+            Assert.Contains(order.CustomerId, _customers.Anonymized);
+            Assert.Contains("Anonymized customer", page.Find(".customer").TextContent);
+        });
+    }
 }
