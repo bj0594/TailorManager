@@ -119,6 +119,14 @@ public static partial class ApiTestData
     public static Task<HttpResponseMessage> RegisterInvoicePaymentAsync(this HttpClient client, Guid orderId, Guid invoiceId) =>
         client.PostAsJsonAsync($"/orders/{orderId}/invoices/{invoiceId}/payments", new { transactionReference = Examples.InvoiceTransactionReference });
 
+    // The customer cancels (milestone 3). The client must be logged in as FrontDesk.
+    public static Task<HttpResponseMessage> CancelOrderAsync(this HttpClient client, Guid orderId, string reason = Examples.CancelReason) =>
+        client.PostAsJsonAsync($"/orders/{orderId}/cancel", new { reason });
+
+    // A new due date, or null for none (milestone 3). Both parts can change it.
+    public static Task<HttpResponseMessage> ChangeDueDateAsync(this HttpClient client, Guid orderId, DateOnly? dueDate) =>
+        client.PatchAsJsonAsync($"/orders/{orderId}/due-date", new { dueDate });
+
     // The answer as an OrderResponse, after checking it is 200 OK: var body = await response.ReadOrderAsync();
     public static async Task<OrderResponse> ReadOrderAsync(this HttpResponseMessage response)
     {
