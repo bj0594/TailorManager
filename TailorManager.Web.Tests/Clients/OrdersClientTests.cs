@@ -489,4 +489,20 @@ public class OrdersClientTests
         Assert.Equal(Examples.SignaturePng, body.GetProperty("imagePngBase64").GetString());
         Assert.Equal(Examples.InspectionFeeAmount, body.GetProperty("inspectionFee").GetDecimal());
     }
+
+    [Fact]
+    public async Task GetSignatureImageAsync_Always_ReadsThePictureAsBase64()
+    {
+        // Arrange: the API answers with the picture's bytes (here the bytes of a short text)
+        var id = Guid.NewGuid();
+        var signatureId = Guid.NewGuid();
+        _handler.Respond($"/orders/{id}/signatures/{signatureId}", "PNG");
+
+        // Act
+        var picture = await _client.GetSignatureImageAsync(id, signatureId);
+
+        // Assert
+        _handler.AssertSent(HttpMethod.Get, $"/orders/{id}/signatures/{signatureId}");
+        Assert.Equal(Convert.ToBase64String("PNG"u8.ToArray()), picture);
+    }
 }
