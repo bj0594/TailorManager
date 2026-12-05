@@ -31,7 +31,11 @@ public class CustomersClient : ICustomersClient
     // The export is kept as the text the API sends, so the file has everything, also what the website does not show.
     public Task<string> ExportCustomerAsync(Guid id) => _http.GetStringAsync($"customers/{id}/export");
 
-    public Task<CustomerDto> AnonymizeCustomerAsync(Guid id) => throw new NotImplementedException();
+    public async Task<CustomerDto> AnonymizeCustomerAsync(Guid id)
+    {
+        var response = await _http.PostAsync($"customers/{id}/anonymize", null).EnsureSuccessAsync();
+        return (await response.Content.ReadFromJsonAsync<CustomerDto>())!;
+    }
 
     public async Task<CustomerDto> UpdateCustomerAsync(Guid id, string name, string phone, string email, string address)
     {
