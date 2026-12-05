@@ -107,6 +107,10 @@ public static partial class ApiTestData
     public static Task<HttpResponseMessage> RecordMeasurementAsync(this HttpClient client, Guid orderId, string name = Examples.MeasurementName, decimal valueCm = Examples.MeasurementValue) =>
         client.PostAsJsonAsync($"/orders/{orderId}/measurements", new { name, valueCm });
 
+    // Anna signs the order confirmation on the tablet (milestone 3). The client must be logged in as FrontDesk.
+    public static Task<HttpResponseMessage> SignAsync(this HttpClient client, Guid orderId, decimal? inspectionFee = null) =>
+        client.PostAsJsonAsync($"/orders/{orderId}/signatures", new { signerName = Examples.CustomerName, imagePngBase64 = Examples.SignaturePng, inspectionFee });
+
     // The answer as an OrderResponse, after checking it is 200 OK: var body = await response.ReadOrderAsync();
     public static async Task<OrderResponse> ReadOrderAsync(this HttpResponseMessage response)
     {
