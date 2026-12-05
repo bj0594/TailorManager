@@ -26,7 +26,17 @@ public class CustomerService
     public List<Customer> FindCustomers(string? searchTerm) =>
         string.IsNullOrWhiteSpace(searchTerm) ? _repository.GetAll() : _repository.Find(searchTerm).ToList();
 
-    public Customer UpdateCustomer(Guid id, string name, string phone, string email, string address) => throw new NotImplementedException();
+    // The customer's details corrected (§5, Correct a customer's details): the right to rectification (Personvern.md).
+    public Customer UpdateCustomer(Guid id, string name, string phone, string email, string address)
+    {
+        var customer = GetCustomer(id);
+        customer.Name = name;
+        customer.Phone = phone;
+        customer.Email = email;
+        customer.Address = address;
+        _repository.Update(customer);
+        return customer;
+    }
 
     public Customer GetCustomer(Guid id) =>
         _repository.GetById(id) ?? throw new CustomerNotFoundException(id);
