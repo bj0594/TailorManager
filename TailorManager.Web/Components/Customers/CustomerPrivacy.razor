@@ -1,0 +1,19 @@
+@inject ICustomersClient Customers
+@inject IJSRuntime JS
+
+@* The customer's rights from the order page (milestone 3, Personvern.md): the export of everything stored about
+   the customer, saved as a JSON file. *@
+<div class="customer-privacy">
+    <button class="export-customer" @onclick="Export">Export the customer's data</button>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public CustomerDto Customer { get; set; } = default!;
+
+    // The browser saves the text as a file (wwwroot/download.js).
+    private async Task Export()
+    {
+        var json = await Customers.ExportCustomerAsync(Customer.Id);
+        await JS.InvokeVoidAsync("saveTextFile", $"customer-{Customer.Id}.json", json);
+    }
+}

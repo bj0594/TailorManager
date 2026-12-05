@@ -106,6 +106,7 @@ else
             @if (Tokens.Role == Roles.FrontDesk && _customer is not null)
             {
                 <CustomerEditForm Customer="_customer" OnSaved="CustomerSaved" OnError="ShowError" />
+                <CustomerPrivacy Customer="_customer" />
             }
             @* The customer's measurements, with the contact details (milestone 3). *@
             <section class="measurements">
