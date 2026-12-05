@@ -14,7 +14,7 @@ public partial class OrderService
         {
             throw new ArgumentException("The amount must be more than 0.");
         }
-        if (dueDate < DateOnly.FromDateTime(_clock.GetUtcNow().UtcDateTime))
+        if (dueDate < Today())
         {
             throw new ArgumentException("The due date has passed.");
         }

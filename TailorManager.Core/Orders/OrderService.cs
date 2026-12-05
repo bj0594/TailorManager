@@ -52,8 +52,8 @@ public partial class OrderService
         {
             RequireValidReclamation(lines, relatedOrderId);
         }
-        // The due date can be today, but not before (§2). Today is the date in UTC, like the clock.
-        if (dueDate < DateOnly.FromDateTime(_clock.GetUtcNow().UtcDateTime))
+        // The due date can be today, but not before (§2).
+        if (dueDate < Today())
         {
             throw new ArgumentException("The due date has passed.");
         }
@@ -238,6 +238,9 @@ public partial class OrderService
             throw new InvalidOrderStatusException(message);
         }
     }
+
+    // Today is the date in UTC, like the clock. A due date can be today, but not before.
+    private DateOnly Today() => DateOnly.FromDateTime(_clock.GetUtcNow().UtcDateTime);
 
     // Every status but Delivered: a delivered order is closed.
     private static void RequireNotDelivered(Order order)
