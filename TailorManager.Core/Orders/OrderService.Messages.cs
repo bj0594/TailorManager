@@ -22,7 +22,8 @@ public partial class OrderService
     }
 
     // A queued outgoing message to the customer, with a history line that points to it. The caller saves the order.
-    private void Queue(Order order, CommunicationChannel channel, CommunicationSource source, string content, User employee)
+    // An email gets the order's subject ("Ordre 1001"), unless it has its own, like an invoice.
+    private void Queue(Order order, CommunicationChannel channel, CommunicationSource source, string content, User employee, string? subject = null)
     {
         var customer = CustomerOf(order);
         var message = new CommunicationEntry
@@ -35,7 +36,7 @@ public partial class OrderService
             Outcome = CommunicationOutcome.Queued,
             OccurredAt = _clock.GetUtcNow(),
             Address = channel == CommunicationChannel.SMS ? customer.Phone : customer.Email,
-            Subject = channel == CommunicationChannel.Email ? MessageTexts.Subject(order) : null
+            Subject = channel == CommunicationChannel.Email ? subject ?? MessageTexts.Subject(order) : null
         };
         order.Communications.Add(message);
         AddHistory(order, employee, ActivityType.CommunicationRecorded, relatedEntityId: message.Id);

@@ -1,8 +1,28 @@
 namespace TailorManager.Core;
 
 // Invoices for part of the price, sent to the customer by email, and their payments (milestone 3).
+// An invoice does not change the agreed price: it splits what is left to pay (§6).
 public partial class OrderService
 {
-    public Order SendInvoice(Guid id, string description, decimal amount, DateOnly dueDate, string accountNumber, User employee) =>
-        throw new NotImplementedException();
+    // The invoice, and the email with it, queued like every message to the customer. accountNumber is the shop's,
+    // from the settings (Invoice:AccountNumber).
+    public Order SendInvoice(Guid id, string description, decimal amount, DateOnly dueDate, string accountNumber, User employee)
+    {
+        var order = GetOrder(id);
+        var invoice = new Invoice
+        {
+            Id = Guid.NewGuid(),
+            InvoiceNumber = $"{order.OrderNumber}-{order.Invoices.Count + 1}",
+            Description = description.Trim(),
+            Amount = amount,
+            IssuedAt = _clock.GetUtcNow(),
+            DueDate = dueDate,
+            Status = InvoiceStatus.Sent
+        };
+        order.Invoices.Add(invoice);
+        AddHistory(order, employee, ActivityType.InvoiceSent, invoice.InvoiceNumber, invoice.Id);
+        Queue(order, CommunicationChannel.Email, CommunicationSource.Automated,
+            MessageTexts.Invoice(CustomerOf(order), order, invoice, accountNumber), employee, MessageTexts.InvoiceSubject(invoice));
+        return Save(order);
+    }
 }
