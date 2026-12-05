@@ -26,6 +26,16 @@ public static class MessageTexts
     public static string ReadyForPickup(Customer customer, Order order) =>
         $"Hei {customer.Name}! Ordre {order.OrderNumber} er klar til henting. Å betale: {Kroner(order.OutstandingBalance)} kr.";
 
+    // The order confirmation the customer signs on the tablet (§5, The customer signs the order confirmation).
+    // It is stored with the signature, so it shows what the customer agreed to even if the order changes later.
+    public static string OrderConfirmation(Customer customer, Order order, decimal? inspectionFee) => throw new NotImplementedException();
+
+    // What the customer is told about personal data when signing (Documentation/Personvern.md).
+    public const string PrivacyNotice =
+        "Personvern: Vi lagrer navn, kontaktopplysninger, mål og signatur for å utføre og dokumentere ordren, og sender deg SMS og e-post om den. " +
+        "Opplysningene deles bare med leverandørene som sender meldingene. Du kan be om innsyn, retting og sletting. " +
+        "Beløp, fakturaer og betalinger oppbevares så lenge bokføringsloven krever.";
+
     // The times are stored in UTC (§4), and the customer reads them in Norwegian time, with summer time.
     // Europe/Oslo works on Windows, macOS and Linux (.NET 6 and later). The container needs tzdata (the .NET images have it).
     private static readonly TimeZoneInfo Norway = TimeZoneInfo.FindSystemTimeZoneById("Europe/Oslo");

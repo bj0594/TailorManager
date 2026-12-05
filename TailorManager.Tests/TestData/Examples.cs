@@ -60,4 +60,7 @@ public static class Examples
     public const string MeasurementName = "Brystvidde";
     public const decimal MeasurementValue = 92m;
     public const decimal NewMeasurementValue = 94m;
+
+    // The smallest PNG there is (1 × 1 pixel), as base64 like the tablet sends it. Every PNG starts with "iVBORw0KGgo".
+    public const string SignaturePng = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==";
 }
