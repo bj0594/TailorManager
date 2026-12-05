@@ -39,4 +39,19 @@ public partial class OrderServiceTests
         Assert.Equal(Examples.NewMeasurementValue, measurement.ValueCm);
         Assert.Equal(2, result.History.Count(h => h.Type == ActivityType.MeasurementRecorded));
     }
+
+    [Theory]
+    [InlineData("", 92)]
+    [InlineData(Examples.MeasurementName, 0)]
+    [InlineData(Examples.MeasurementName, -5)]
+    [InlineData(Examples.MeasurementName, 300)]
+    public void RecordMeasurement_InvalidInput_ThrowsAndChangesNothing(string name, int valueCm)
+    {
+        // Arrange
+        var order = _app.AddOrder();
+
+        // Act + Assert
+        Assert.Throws<ArgumentException>(() => _service.RecordMeasurement(order.Id, name, valueCm, _app.Employee));
+        Assert.Empty(_service.GetOrder(order.Id).Measurements);
+    }
 }
