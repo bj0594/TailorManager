@@ -2,18 +2,50 @@
 @inject IJSRuntime JS
 
 @* The customer's rights from the order page (milestone 3, Personvern.md): the export of everything stored about
-   the customer, saved as a JSON file. *@
+   the customer, saved as a JSON file, and the anonymization. The anonymization cannot be undone, so it asks first.
+   The API says no while an order is not delivered or cancelled, and the page shows its message. *@
 <div class="customer-privacy">
     <button class="export-customer" @onclick="Export">Export the customer's data</button>
+    @if (_confirming)
+    {
+        <p class="confirm-text">Anonymize @Customer.Name? The name, the contact details, the measurements, the signatures and the messages are removed. This cannot be undone.</p>
+        <button class="confirm-anonymize" @onclick="Anonymize">Anonymize</button>
+        <button class="cancel-anonymize" @onclick="() => _confirming = false">Cancel</button>
+    }
+    else
+    {
+        <button class="anonymize-customer" @onclick="() => _confirming = true">Anonymize the customer</button>
+    }
 </div>
 
 @code {
     [Parameter, EditorRequired] public CustomerDto Customer { get; set; } = default!;
+
+    // The anonymous customer, as the API saved it.
+    [Parameter] public EventCallback<CustomerDto> OnAnonymized { get; set; }
+
+    // The API's message, like "The customer has orders that are not delivered.".
+    [Parameter] public EventCallback<string> OnError { get; set; }
+
+    private bool _confirming;
 
     // The browser saves the text as a file (wwwroot/download.js).
     private async Task Export()
     {
         var json = await Customers.ExportCustomerAsync(Customer.Id);
         await JS.InvokeVoidAsync("saveTextFile", $"customer-{Customer.Id}.json", json);
+    }
+
+    private async Task Anonymize()
+    {
+        _confirming = false;
+        try
+        {
+            await OnAnonymized.InvokeAsync(await Customers.AnonymizeCustomerAsync(Customer.Id));
+        }
+        catch (HttpRequestException e)
+        {
+            await OnError.InvokeAsync(e.Message);
+        }
     }
 }
