@@ -9,6 +9,10 @@ public partial class OrderService
     public Order SendInvoice(Guid id, string description, decimal amount, DateOnly dueDate, string accountNumber, User employee)
     {
         var order = GetOrder(id);
+        if (amount > order.AmountNotInvoiced)
+        {
+            throw new ArgumentException("The amount is more than what is left to invoice.");
+        }
         var invoice = new Invoice
         {
             Id = Guid.NewGuid(),
