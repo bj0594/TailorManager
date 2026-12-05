@@ -234,6 +234,11 @@ public partial class OrderService
     public Order ChangeDueDate(Guid id, DateOnly? dueDate, User employee)
     {
         var order = GetOrder(id);
+        RequireNotClosed(order);
+        if (dueDate < Today())
+        {
+            throw new ArgumentException("The due date has passed.");
+        }
         order.DueDate = dueDate;
         var note = dueDate?.ToString("dd.MM.yyyy", System.Globalization.CultureInfo.InvariantCulture) ?? "No due date";
         AddHistory(order, employee, ActivityType.DueDateChanged, note);
