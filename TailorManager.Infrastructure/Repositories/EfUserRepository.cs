@@ -20,5 +20,6 @@ public class EfUserRepository : IUserRepository
 
     public List<User> GetByRole(string role) => _db.Users.Where(u => u.Role == role).ToList();
 
-    public bool HasAny() => throw new NotImplementedException();
+    // One query in the database, without reading the users.
+    public bool HasAny() => _db.Users.Any();
 }
