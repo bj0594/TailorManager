@@ -129,6 +129,14 @@ public class OrdersController : ControllerBase
         return Created($"/orders/{orderId}/signatures/{signature.Id}", signature);
     }
 
+    // The signature as a PNG, for the order page. Both parts can see it.
+    [HttpGet("{orderId}/signatures/{signatureId}")]
+    public IActionResult GetSignatureImage(Guid orderId, Guid signatureId)
+    {
+        var signature = _service.GetOrder(orderId).Signatures.FirstOrDefault(s => s.Id == signatureId);
+        return signature is null ? NotFound("The signature was not found.") : File(signature.Image, "image/png");
+    }
+
     // Both parts record the customer's measurements: at the counter and at a fitting (milestone 3).
     [HttpPost("{orderId}/measurements")]
     public IActionResult RecordMeasurement(Guid orderId, RecordMeasurementRequest request) =>
