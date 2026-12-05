@@ -511,14 +511,18 @@ flowchart LR
 | Type | Fields |
 | --- | --- |
 | Customer | Id (Guid), Name (string), Phone (string), Email (string), Address (string) |
-| Order | Id (Guid), OrderNumber (int), CustomerId (Guid), Type (OrderType), WorkDescription (string), Lines (List<OrderLine>), InitialAgreedPrice (decimal), DueDate (DateOnly?), AssignedEmployeeId (Guid?), AssignedEmployeeName (string?), ReadyForPickupAt (DateTimeOffset?), IsCovered (bool, calculated), ApprovedPriceAdjustments (List<PriceAdjustment>), CurrentAgreedPrice (decimal, calculated), OutstandingBalance (decimal, calculated), Status (OrderStatus), CreatedAt (DateTimeOffset), RelatedOrderId (Guid?), History (List<OrderHistoryEntry>), Fittings (List<FittingAppointment>), CustomerDecisionRequests (List<CustomerDecisionRequest>), CustomerApprovals (List<CustomerApproval>), Communications (List<CommunicationEntry>), Payments (List<Payment>) |
+| Order | Id (Guid), OrderNumber (int), CustomerId (Guid), Type (OrderType), WorkDescription (string), Lines (List<OrderLine>), InitialAgreedPrice (decimal), DueDate (DateOnly?), AssignedEmployeeId (Guid?), AssignedEmployeeName (string?), ReadyForPickupAt (DateTimeOffset?), IsCovered (bool, calculated), ApprovedPriceAdjustments (List<PriceAdjustment>), CurrentAgreedPrice (decimal, calculated), OutstandingBalance (decimal, calculated), Status (OrderStatus), CreatedAt (DateTimeOffset), RelatedOrderId (Guid?), History (List<OrderHistoryEntry>), Fittings (List<FittingAppointment>), CustomerDecisionRequests (List<CustomerDecisionRequest>), CustomerApprovals (List<CustomerApproval>), Communications (List<CommunicationEntry>), Payments (List<Payment>), Measurements (List<Measurement>), Signatures (List<OrderSignature>), Invoices (List<Invoice>), AmountNotInvoiced (decimal, calculated) (milestone 3) |
 | OrderHistoryEntry | Id (Guid), Type (ActivityType), OccurredAt (DateTimeOffset), ActorId (Guid?), ActorDisplayName (string?), RelatedEntityId (Guid?), Note (string?), FromStatus (OrderStatus?), ToStatus (OrderStatus?) |
 | FittingAppointment | Id (Guid), ScheduledAt (DateTimeOffset), CompletedAt (DateTimeOffset?), Outcome (string?) |
 | CustomerDecisionRequest | Id (Guid), ProposedWorkChange (string), ProposedPriceAdjustment (decimal?), ProductId (Guid?), Status (DecisionStatus), ResponseCommunicationId (Guid?), RespondedAt (DateTimeOffset?) |
 | CustomerApproval | Id (Guid), Scope (ApprovalScope), Method (ApprovalMethod), ApprovedAt (DateTimeOffset), RelatedDecisionRequestId (Guid?), CommunicationId (Guid?), DocumentReference (string?), ApprovedAmount (decimal?), ApprovedTerms (string?) |
 | PriceAdjustment | Id (Guid), Description (string), Amount (decimal), ApprovedAt (DateTimeOffset), CustomerApprovalId (Guid) |
 | CommunicationEntry | Id (Guid), Channel (CommunicationChannel), Direction (CommunicationDirection), Source (CommunicationSource), Content (string), Outcome (CommunicationOutcome), OccurredAt (DateTimeOffset), Address (string?), Subject (string?), ProviderMessageId (string?) |
-| Payment | Id (Guid), Amount (decimal), TransactionReference (string) |
+| Payment | Id (Guid), Amount (decimal), TransactionReference (string), InvoiceId (Guid?), PaidAt (DateTimeOffset?) (milestone 3) |
+| Measurement (milestone 3) | Id (Guid), Name (string), ValueCm (decimal), TakenAt (DateTimeOffset), TakenByName (string?) |
+| OrderSignature (milestone 3) | Id (Guid), SignerName (string), SignedAt (DateTimeOffset), SignedText (string), Image (byte[], a PNG, not in the JSON) |
+| Invoice (milestone 3) | Id (Guid), InvoiceNumber (string), Description (string), Amount (decimal), IssuedAt (DateTimeOffset), DueDate (DateOnly), Status (InvoiceStatus), PaidAt (DateTimeOffset?) |
+| CustomerExport (record, milestone 3) | Customer (Customer), Orders (List<Order>), ExportedAt (DateTimeOffset) |
 | OrderLine | Id (Guid), ProductId (Guid?), Description (string), Quantity (int), UnitPrice (decimal), DecisionRequestId (Guid?, the request the line was approved in), LineTotal (decimal, calculated) |
 | Product | Id (Guid), Name (string), Kind (ProductKind), Price (decimal), OrderTypes (List<OrderType>) |
 | Notification | Id (Guid), EmployeeId (Guid), OrderId (Guid), OrderNumber (int), Type (NotificationType), CreatedAt (DateTimeOffset), ReadAt (DateTimeOffset?) |
@@ -531,7 +535,8 @@ flowchart LR
 | --- | --- |
 | OrderType | NewGarment, Repair, Reclamation |
 | OrderStatus | Submitted, InProgress, WaitingForCustomer, WaitingForFitting, ReadyForPickup, Delivered |
-| ActivityType | OrderCreated, InitialApprovalRecorded, StatusChanged, WorkNoteAdded, CustomerDecisionRequested, CustomerDecisionRecorded, FittingScheduled, FittingCompleted, CommunicationRecorded, PriceAdjusted, InspectionFeeAgreementRecorded, NotificationRequested, PaymentReceived, OrderAssigned, LineAdded, CommunicationFailed |
+| ActivityType | OrderCreated, InitialApprovalRecorded, StatusChanged, WorkNoteAdded, CustomerDecisionRequested, CustomerDecisionRecorded, FittingScheduled, FittingCompleted, CommunicationRecorded, PriceAdjusted, InspectionFeeAgreementRecorded, NotificationRequested, PaymentReceived, OrderAssigned, LineAdded, CommunicationFailed, MeasurementRecorded, InvoiceSent, CustomerAnonymized |
+| InvoiceStatus | Sent, Paid |
 | ApprovalMethod | SignedForm, Email, SMS |
 | ApprovalScope | InitialOrder, WorkChange, InspectionFee |
 | DecisionStatus | Pending, Approved, Rejected |
@@ -573,7 +578,7 @@ Examples (milestone 3):
 - Signature: signed by "Anna Hansen", a PNG picture (the smallest PNG, 1 × 1 pixel, in the tests)
 - Invoice: "Forskudd stoff", 300m, due 14 days after it is sent, number 1001-1, to the account number "1234.56.78903"
 - Invoice payment: "TX-2001"
-- Corrected customer: phone "11223344"
+- Corrected customer: phone "99887766"
 
 The product list (fixed data in the database, the same in the fake):
 
@@ -605,6 +610,10 @@ CustomerService
 - Customer GetCustomer(Guid customerId)
   → the customer
   Unknown customer: CustomerNotFoundException
+- Customer UpdateCustomer(Guid customerId, string name, string phone, string email, string address)  (milestone 3)
+  → the corrected customer
+  Unknown customer: CustomerNotFoundException
+  Empty name, phone, email or address: ArgumentException
 
 OrderService
 
@@ -718,6 +727,29 @@ OrderService
   → a queued outgoing message (Manual) to the customer's phone number or email address, and a history entry
   Unknown order: OrderNotFoundException
   Empty content: ArgumentException
+- Order RecordMeasurement(Guid orderId, string name, decimal valueCm)  (milestone 3)
+  → the measurement, or the new value for a name the order has, and a MeasurementRecorded history entry ("Brystvidde: 92 cm")
+  Empty name, or a value that is not more than 0 and less than 300: ArgumentException
+  Delivered: InvalidOrderStatusException
+- OrderSignature RecordSignature(Guid orderId, string signerName, string imagePngBase64, decimal? inspectionFee)  (milestone 3)
+  → the signature with the signed text (MessageTexts.OrderConfirmation), the initial approval with the signature's id as the reference,
+    and the inspection fee agreement when the fee is more than 0
+  Empty name, or a picture that is not a PNG: ArgumentException
+- Order SendInvoice(Guid orderId, string description, decimal amount, DateOnly dueDate, string accountNumber)  (milestone 3)
+  → the invoice (Sent, number 1001-1), a queued email to the customer, and an InvoiceSent history entry
+  Empty description, an amount of 0 or less, or a due date that has passed: ArgumentException
+  More than AmountNotInvoiced: ArgumentException
+- Order RegisterInvoicePayment(Guid orderId, Guid invoiceId, string transactionReference)  (milestone 3)
+  → a payment with the invoice's amount, the invoice Paid, and a PaymentReceived history entry. The status does not change.
+  Unknown invoice: InvoiceNotFoundException
+  Already paid: InvalidOperationException
+  Transaction already registered: DuplicatePaymentException
+- CustomerExport ExportCustomer(Guid customerId)  (milestone 3)
+  → the customer and every order of theirs
+- Customer AnonymizeCustomer(Guid customerId)  (milestone 3)
+  → removes the name, the contact details, the measurements, the signatures and the message texts, keeps the amounts,
+    and a CustomerAnonymized history entry on every order
+  An order that is not Delivered: InvalidOperationException
 
 ProductService (milestone 2)
 
@@ -750,7 +782,7 @@ NotificationService (milestone 2)
 
 Exceptions:
 
-- CustomerNotFoundException, OrderNotFoundException, ProductNotFoundException and NotificationNotFoundException derive from KeyNotFoundException.
+- CustomerNotFoundException, OrderNotFoundException, ProductNotFoundException, NotificationNotFoundException and InvoiceNotFoundException derive from KeyNotFoundException.
 - InvalidOrderStatusException, PaymentAmountMismatchException, DuplicatePaymentException and PaymentRequiredException derive from InvalidOperationException.
 
 Calculated values:
@@ -763,6 +795,7 @@ Calculated values:
 - InitialAgreedPrice = the sum of the line totals when the order is created (milestone 2).
 - CurrentAgreedPrice = InitialAgreedPrice + the approved price adjustments + the line totals of lines added during the work (milestone 2).
 - IsCovered = the type is Reclamation and CurrentAgreedPrice is 0 (milestone 2).
+- AmountNotInvoiced = OutstandingBalance − the invoices that are Sent (milestone 3).
 
 History:
 
@@ -1713,76 +1746,76 @@ Manual checks (milestone 2):
 
 ### (FrontDesk) The customer signs the order confirmation
 
-- [ ] Core: the order confirmation has the lines, the price, the due date and the privacy notice
-- [ ] Core: the confirmation has the inspection fee when there is one
-- [ ] Core: the signature is stored with the signed text, and becomes the initial approval
-- [ ] Core: with an inspection fee, the signature is the fee agreement too
-- [ ] Core: a signature without a name, or that is not a PNG, fails
-- [ ] API: POST /orders/{orderId}/signatures → 201 Created, without the picture
-- [ ] API: POST /orders/{orderId}/signatures as Workshop → 403 Forbidden
-- [ ] API: GET /orders/{orderId}/signatures/{signatureId} → the PNG
-- [ ] EF: the signature is saved with its picture
-- [ ] Web client: SignAsync posts to /orders/{orderId}/signatures, and GetSignatureImageAsync reads the picture
-- [ ] Web: the last step in the new order window is the signature, and Sign and create creates the order and sends the signature
-- [ ] Web: Sign and create without a signature shows "The customer must sign."
-- [ ] Web: the order page shows the signature
+- [x] Core: the order confirmation has the lines, the price, the due date and the privacy notice
+- [x] Core: the confirmation has the inspection fee when there is one
+- [x] Core: the signature is stored with the signed text, and becomes the initial approval
+- [x] Core: with an inspection fee, the signature is the fee agreement too
+- [x] Core: a signature without a name, or that is not a PNG, fails
+- [x] API: POST /orders/{orderId}/signatures → 201 Created, without the picture
+- [x] API: POST /orders/{orderId}/signatures as Workshop → 403 Forbidden
+- [x] API: GET /orders/{orderId}/signatures/{signatureId} → the PNG
+- [x] EF: the signature is saved with its picture
+- [x] Web client: SignAsync posts to /orders/{orderId}/signatures, and GetSignatureImageAsync reads the picture
+- [x] Web: the last step in the new order window is the signature, and Sign and create creates the order and sends the signature
+- [x] Web: Sign and create without a signature shows "The customer must sign."
+- [x] Web: the order page shows the signature
 
 ### (Both) Record the customer's measurements
 
-- [ ] Core: a new measurement is added, with a history entry
-- [ ] Core: a new value for the same name replaces the old one
-- [ ] Core: a measurement without a name, or outside 0–300 cm, fails
-- [ ] Core: a delivered order cannot get new measurements
-- [ ] API: POST /orders/{orderId}/measurements → 200 OK, for both parts
-- [ ] EF: the measurements are saved
-- [ ] Web client: RecordMeasurementAsync posts to /orders/{orderId}/measurements
-- [ ] Web: the order page shows the measurements with the customer, and records a new one
+- [x] Core: a new measurement is added, with a history entry
+- [x] Core: a new value for the same name replaces the old one
+- [x] Core: a measurement without a name, or outside 0–300 cm, fails
+- [x] Core: a delivered order cannot get new measurements
+- [x] API: POST /orders/{orderId}/measurements → 200 OK, for both parts
+- [x] EF: the measurements are saved
+- [x] Web client: RecordMeasurementAsync posts to /orders/{orderId}/measurements
+- [x] Web: the order page shows the measurements with the customer, and records a new one
 
 ### (FrontDesk) Send an invoice for part of the price
 
-- [ ] Core: the invoice is added, with its number, and queued to the customer's email
-- [ ] Core: an invoice for more than is left to invoice fails
-- [ ] Core: an invoice without a description, with an amount of 0 or less, or with a due date that has passed, fails
-- [ ] Core: an invoice payment is added and the invoice is paid
-- [ ] Core: an invoice that is paid, or unknown, cannot be paid
-- [ ] Core: an invoice payment with a transaction that is already registered fails
-- [ ] Core: the full payment at pickup takes what is left after the invoices, and marks the open invoices paid
-- [ ] Core: every payment stores when it was paid
-- [ ] API: POST /orders/{orderId}/invoices → 200 OK; as Workshop → 403 Forbidden
-- [ ] API: POST /orders/{orderId}/invoices/{invoiceId}/payments → 200 OK
-- [ ] EF: the invoices and the invoice payments are saved
-- [ ] EF: the same transaction reference cannot be saved twice (a unique index)
-- [ ] Web client: SendInvoiceAsync and RegisterInvoicePaymentAsync post to the invoice endpoints
-- [ ] Web: the order page sends an invoice, lists the invoices, and registers an invoice payment
+- [x] Core: the invoice is added, with its number, and queued to the customer's email
+- [x] Core: an invoice for more than is left to invoice fails
+- [x] Core: an invoice without a description, with an amount of 0 or less, or with a due date that has passed, fails
+- [x] Core: an invoice payment is added and the invoice is paid
+- [x] Core: an invoice that is paid, or unknown, cannot be paid
+- [x] Core: an invoice payment with a transaction that is already registered fails
+- [x] Core: the full payment at pickup takes what is left after the invoices, and marks the open invoices paid
+- [x] Core: every payment stores when it was paid
+- [x] API: POST /orders/{orderId}/invoices → 200 OK; as Workshop → 403 Forbidden
+- [x] API: POST /orders/{orderId}/invoices/{invoiceId}/payments → 200 OK
+- [x] EF: the invoices and the invoice payments are saved
+- [x] EF: the same transaction reference cannot be saved twice (a unique index)
+- [x] Web client: SendInvoiceAsync and RegisterInvoicePaymentAsync post to the invoice endpoints
+- [x] Web: the order page sends an invoice, lists the invoices, and registers an invoice payment
 
 ### (FrontDesk) Correct a customer's details
 
-- [ ] Core: the customer's details are changed, with the same rules as a new customer
-- [ ] API: PUT /customers/{customerId} → 200 OK
-- [ ] EF: the changed details are saved
-- [ ] Web client: UpdateCustomerAsync puts to /customers/{customerId}
-- [ ] Web: the order page lets FrontDesk correct the customer's details
+- [x] Core: the customer's details are changed, with the same rules as a new customer
+- [x] API: PUT /customers/{customerId} → 200 OK
+- [x] EF: the changed details are saved
+- [x] Web client: UpdateCustomerAsync puts to /customers/{customerId}
+- [x] Web: the order page lets FrontDesk correct the customer's details
 
 ### (FrontDesk) Export and anonymize a customer (GDPR)
 
-- [ ] Core: the export has the customer and every order of theirs
-- [ ] Core: anonymizing removes the name, the contact details, the measurements, the signatures and the message texts, and keeps the amounts
-- [ ] Core: a customer with an order that is not delivered cannot be anonymized
-- [ ] API: GET /customers/{customerId}/export → 200 OK
-- [ ] API: POST /customers/{customerId}/anonymize → 200 OK
+- [x] Core: the export has the customer and every order of theirs
+- [x] Core: anonymizing removes the name, the contact details, the measurements, the signatures and the message texts, and keeps the amounts
+- [x] Core: a customer with an order that is not delivered cannot be anonymized
+- [x] API: GET /customers/{customerId}/export → 200 OK
+- [x] API: POST /customers/{customerId}/anonymize → 200 OK
 
 ### Only employees can register employees
 
-- [ ] API: POST /auth/register without a token, when there are users → 401 Unauthorized
-- [ ] API: POST /auth/register without a token, for the very first user → 201 Created
-- [ ] API: POST /auth/register with a token → 201 Created
-- [ ] EF: HasAny is true when there is a user
-- [ ] Web client: RegisterAsync sends the token when logged in
+- [x] API: POST /auth/register without a token, when there are users → 401 Unauthorized
+- [x] API: POST /auth/register without a token, for the very first user → 201 Created
+- [x] API: POST /auth/register with a token → 201 Created
+- [x] EF: HasAny is true when there is a user
+- [x] Web client: RegisterAsync sends the token when logged in
 
 ### The log has no personal data
 
-- [ ] API: LoggingSmsSender logs neither the phone number nor the text
-- [ ] API: LoggingEmailSender logs neither the email address nor the text
+- [x] API: LoggingSmsSender logs neither the phone number nor the text
+- [x] API: LoggingEmailSender logs neither the email address nor the text
 
 ## 6 Questions, assumptions and decisions
 
@@ -1886,5 +1919,6 @@ Questions:
 - Question: how is the inspection fee calculated? (the shop)
 - Question: which payment terminal is used, and how does it report confirmed payments? (the shop)
 - Question: can a customer say no to SMS or email, and should the order remember it? (the shop)
-- Question: how long are customers and orders kept, and how is a customer deleted? (the shop, GDPR)
+- Question: how long are customers and orders kept, and how is a customer deleted? (the shop, GDPR) Milestone 3 has the anonymization; when it is done, and how long the bookkeeping must be kept, is the shop's decision (Personvern.md).
+- Question: must a customer have an email address and a postal address? Fewer required details is less personal data (the shop, GDPR)
 - Question: which products and services, at which prices, should the list have? (the shop; the list in §4 is examples)

@@ -2,7 +2,7 @@
 
 Enums are sent as text, like `"NewGarment"` and `"Submitted"`. Times are ISO 8601 with offset, like `"2026-01-01T09:00:00+00:00"`.
 
-Every endpoint except register and login needs a token from POST /auth/login. The role in parentheses after Auth is the part that may use the endpoint. The history records the logged-in employee from the token.
+Every endpoint except register and login needs a token from POST /auth/login. Register needs one too, except for the very first employee (milestone 3). The role in parentheses after Auth is the part that may use the endpoint. The history records the logged-in employee from the token.
 
 Every endpoint except GET /health and the webhooks needs a token. The webhooks are called by Twilio and Mailgun, and check their signature instead (milestone 2).
 
@@ -19,6 +19,7 @@ Request: { "username": "kari", "password": "Secret-123", "firstName": "Kari", "l
 Response: 201 Created + { "id": "2c1f4a7e-9d3b-4e8a-b6f5-1a2b3c4d5e6f", "username": "kari" }
 Errors: 400 Bad Request + validation problem (a field is missing or empty)
         400 Bad Request + "Unknown role: …" (role is not FrontDesk or Workshop)
+        401 Unauthorized + "Log in to register an employee." (no token, and there are employees already; milestone 3)
         409 Conflict + "Username is already taken."
 
 POST /auth/login
@@ -313,4 +314,59 @@ Auth: Mailgun's signature in the JSON ("signature": { "timestamp", "token", "sig
 Request: JSON, from Mailgun: { "signature": { … }, "event-data": { "event": "delivered" (or "failed"), "message": { "headers": { "message-id": "MG-1001" } } } }
 Response: 200 OK
 Errors: 401 Unauthorized (missing or wrong signature)
+
+Milestone 3:
+
+PUT /customers/{customerId}
+Auth: Bearer token (FrontDesk)
+Request: { "name": "Anna Hansen", "phone": "99887766", "email": "anna@example.com", "address": "Storgata 1, 0155 Oslo" }
+Response: 200 OK + the customer
+Errors: 400 Bad Request + "The phone is required." (a detail is empty), 401, 403 (not FrontDesk), 404 (unknown customer)
+
+GET /customers/{customerId}/export
+Auth: Bearer token (FrontDesk)
+Response: 200 OK + { "customer": { … }, "orders": [ … ], "exportedAt": "…" }
+Errors: 401, 403 (not FrontDesk), 404 (unknown customer)
+
+POST /customers/{customerId}/anonymize
+Auth: Bearer token (FrontDesk)
+Request: none
+Response: 200 OK + the customer, with "name": "Anonymized customer" and empty contact details
+Errors: 401, 403 (not FrontDesk), 404 (unknown customer)
+        409 Conflict + "The customer has orders that are not delivered."
+
+POST /orders/{orderId}/measurements
+Auth: Bearer token (FrontDesk or Workshop)
+Request: { "name": "Brystvidde", "valueCm": 92 }
+Response: 200 OK + the order, with "measurements": [{ "id": "…", "name": "Brystvidde", "valueCm": 92, "takenAt": "…", "takenByName": "Kari N." }]
+Errors: 400 Bad Request (empty name, or not more than 0 and less than 300), 401, 404 (unknown order)
+        409 Conflict + "The order is delivered."
+
+POST /orders/{orderId}/signatures
+Auth: Bearer token (FrontDesk)
+Request: { "signerName": "Anna Hansen", "imagePngBase64": "iVBORw0KGgo…", "inspectionFee": 150 }   (inspectionFee is optional)
+Response: 201 Created + { "id": "…", "signerName": "Anna Hansen", "signedAt": "…", "signedText": "Ordrebekreftelse, ordre 1001\n…" }
+          The order gets the initial approval (SignedForm, the signature's id as documentReference), and the inspection fee agreement
+Errors: 400 Bad Request + "The signature must be a PNG picture." or "The signer's name is required.", 401, 403 (not FrontDesk), 404
+
+GET /orders/{orderId}/signatures/{signatureId}
+Auth: Bearer token
+Response: 200 OK + the PNG (image/png)
+Errors: 401, 404 (unknown order or signature)
+
+POST /orders/{orderId}/invoices
+Auth: Bearer token (FrontDesk)
+Request: { "description": "Forskudd stoff", "amount": 300, "dueDate": "2026-12-18" }
+Response: 200 OK + the order, with "invoices": [{ "id": "…", "invoiceNumber": "1001-1", "description": "Forskudd stoff", "amount": 300, "dueDate": "2026-12-18", "status": "Sent", "paidAt": null }]
+          and a queued email to the customer with the amount, the due date and the account number (the setting Invoice:AccountNumber)
+Errors: 400 Bad Request (empty description, amount 0 or less, due date passed, or "The amount is more than what is left to invoice."), 401, 403, 404
+
+POST /orders/{orderId}/invoices/{invoiceId}/payments
+Auth: Bearer token (FrontDesk)
+Request: { "transactionReference": "TX-2001" }
+Response: 200 OK + the order, with the invoice Paid and a payment with "invoiceId" and "paidAt"
+Errors: 400 Bad Request (empty reference), 401, 403, 404 (unknown order or invoice)
+        409 Conflict + "The invoice is already paid." or "The transaction is already registered."
+
+The payments now have "invoiceId" (null at the counter) and "paidAt". The full payment at pickup (POST /orders/{orderId}/payments) is the outstanding balance after the paid invoices, and marks the open invoices paid.
 ```
