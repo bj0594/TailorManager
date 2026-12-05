@@ -25,7 +25,8 @@ public class TestApiFactory : WebApplicationFactory<Program>
             ["Mailgun:SigningKey"] = ProviderSettings.Mailgun.SigningKey,
             ["Webhooks:PublicBaseUrl"] = "",
             ["Messaging:DispatchIntervalSeconds"] = "0",
-            ["Auth:OpenRegistration"] = "true"
+            ["Auth:OpenRegistration"] = "true",
+            ["Invoice:AccountNumber"] = Examples.InvoiceAccountNumber
         }));
         builder.ConfigureTestServices(services =>
         {

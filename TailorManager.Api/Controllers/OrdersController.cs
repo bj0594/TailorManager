@@ -14,11 +14,13 @@ public class OrdersController : ControllerBase
 {
     private readonly OrderService _service;
     private readonly IUserRepository _userRepository;
+    private readonly IConfiguration _configuration;
 
-    public OrdersController(OrderService service, IUserRepository userRepository)
+    public OrdersController(OrderService service, IUserRepository userRepository, IConfiguration configuration)
     {
         _service = service;
         _userRepository = userRepository;
+        _configuration = configuration;
     }
 
     [Authorize(Roles = Roles.FrontDesk)]
@@ -136,6 +138,12 @@ public class OrdersController : ControllerBase
         var signature = _service.GetOrder(orderId).Signatures.FirstOrDefault(s => s.Id == signatureId);
         return signature is null ? NotFound("The signature was not found.") : File(signature.Image, "image/png");
     }
+
+    // An invoice for part of the price, by email to the customer (milestone 3).
+    [Authorize(Roles = Roles.FrontDesk)]
+    [HttpPost("{orderId}/invoices")]
+    public IActionResult SendInvoice(Guid orderId, SendInvoiceRequest request) =>
+        Ok(_service.SendInvoice(orderId, request.Description, request.Amount, request.DueDate, _configuration["Invoice:AccountNumber"] ?? "", CurrentEmployee()));
 
     // Both parts record the customer's measurements: at the counter and at a fitting (milestone 3).
     [HttpPost("{orderId}/measurements")]
