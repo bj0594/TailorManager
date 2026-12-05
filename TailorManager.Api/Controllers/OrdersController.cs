@@ -145,6 +145,11 @@ public class OrdersController : ControllerBase
     public IActionResult SendInvoice(Guid orderId, SendInvoiceRequest request) =>
         Ok(_service.SendInvoice(orderId, request.Description, request.Amount, request.DueDate, _configuration["Invoice:AccountNumber"] ?? "", CurrentEmployee()));
 
+    [Authorize(Roles = Roles.FrontDesk)]
+    [HttpPost("{orderId}/invoices/{invoiceId}/payments")]
+    public IActionResult RegisterInvoicePayment(Guid orderId, Guid invoiceId, RegisterInvoicePaymentRequest request) =>
+        Ok(_service.RegisterInvoicePayment(orderId, invoiceId, request.TransactionReference, CurrentEmployee()));
+
     // Both parts record the customer's measurements: at the counter and at a fitting (milestone 3).
     [HttpPost("{orderId}/measurements")]
     public IActionResult RecordMeasurement(Guid orderId, RecordMeasurementRequest request) =>
