@@ -54,4 +54,17 @@ public partial class OrderServiceTests
         Assert.Throws<ArgumentException>(() => _service.RecordMeasurement(order.Id, name, valueCm, _app.Employee));
         Assert.Empty(_service.GetOrder(order.Id).Measurements);
     }
+
+    [Fact]
+    public void RecordMeasurement_DeliveredOrder_ThrowsInvalidOrderStatusException()
+    {
+        // Arrange
+        var order = _app.AddDeliveredOrder();
+
+        // Act + Assert
+        var error = Assert.Throws<InvalidOrderStatusException>(() =>
+            _service.RecordMeasurement(order.Id, Examples.MeasurementName, Examples.MeasurementValue, _app.Employee));
+        Assert.Equal("The order is delivered.", error.Message);
+        Assert.Empty(_service.GetOrder(order.Id).Measurements);
+    }
 }
