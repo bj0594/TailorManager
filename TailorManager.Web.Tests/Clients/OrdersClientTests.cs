@@ -523,4 +523,20 @@ public class OrdersClientTests
         Assert.Equal(Examples.InvoiceAmount, body.GetProperty("amount").GetDecimal());
         Assert.Equal("2026-12-18", body.GetProperty("dueDate").GetString());
     }
+
+    [Fact]
+    public async Task RegisterInvoicePaymentAsync_Always_PostsTheReference()
+    {
+        // Arrange
+        var id = Guid.NewGuid();
+        var invoiceId = Guid.NewGuid();
+        _handler.Respond($"/orders/{id}/invoices/{invoiceId}/payments", "{}");
+
+        // Act
+        await _client.RegisterInvoicePaymentAsync(id, invoiceId, Examples.InvoiceTransactionReference);
+
+        // Assert
+        _handler.AssertSent(HttpMethod.Post, $"/orders/{id}/invoices/{invoiceId}/payments");
+        Assert.Equal(Examples.InvoiceTransactionReference, JsonDocument.Parse(_handler.Bodies.Single()!).RootElement.GetProperty("transactionReference").GetString());
+    }
 }
