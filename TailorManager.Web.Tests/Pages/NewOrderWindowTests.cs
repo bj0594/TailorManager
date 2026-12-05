@@ -302,4 +302,26 @@ public class NewOrderWindowTests : PageTestContext
             Assert.EndsWith($"/orders/{order.Id}", navigation.Uri);
         });
     }
+
+    [Fact]
+    public void NewOrderWindow_SignWithoutASignature_ShowsTheMessageAndCreatesNothing()
+    {
+        // Arrange: the signature step, with nothing drawn (the pad answers null)
+        _products.Items.Add(TestDtos.ShortenTrousers());
+        var window = Render<NewOrderWindow>();
+        ChooseType(window, "Repair");
+        ChooseCustomer(window);
+        AddProduct(window);
+        Describe(window);
+        Next(window);
+        SkipInspectionFee(window);
+        Next(window);
+
+        // Act
+        window.Find("button.sign").Click();
+
+        // Assert
+        window.WaitForAssertion(() => Assert.Contains("The customer must sign.", window.Find(".error").TextContent));
+        Assert.Empty(_orders.Items);
+    }
 }
