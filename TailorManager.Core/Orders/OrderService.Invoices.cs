@@ -50,6 +50,10 @@ public partial class OrderService
         {
             throw new InvalidOperationException("The invoice is already paid.");
         }
+        if (_repository.HasPayment(transactionReference))
+        {
+            throw new DuplicatePaymentException("The transaction is already registered.");
+        }
         var now = _clock.GetUtcNow();
         invoice.Status = InvoiceStatus.Paid;
         invoice.PaidAt = now;
