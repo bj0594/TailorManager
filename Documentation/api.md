@@ -217,12 +217,11 @@ Errors: 401 Unauthorized (no valid token)
         409 Conflict (the fitting is already completed)
 
 POST /orders/{orderId}/communications
-Auth: Bearer token (Workshop)
+Auth: Bearer token (milestone 3: FrontDesk or Workshop; "channel" can be "InPerson")
 Request: { "channel": "Email", "direction": "Incoming", "source": "Customer", "content": "Yes, please take in the waist as well.", "outcome": "Received", "occurredAt": "2026-01-02T14:00:00+00:00" }
 Response: 200 OK + the order, with the entry in "communications" and a CommunicationRecorded entry in "history"
 Errors: 401 Unauthorized (no valid token)
-        403 Forbidden (not Workshop)
-        400 Bad Request (empty content)
+        400 Bad Request (empty content, "The customer has no email address.", or channel InPerson)
         404 Not Found (order does not exist)
 
 PATCH /orders/{orderId}/ready-for-pickup
@@ -268,13 +267,12 @@ Errors: 401 Unauthorized (no valid token)
         409 Conflict (order is Delivered)
 
 POST /orders/{orderId}/messages
-Auth: Bearer token (Workshop)
+Auth: Bearer token (milestone 3: FrontDesk or Workshop)
 Request: { "channel": "SMS", "content": "Hei! Vi har et spørsmål om ordren din." }
 Response: 200 OK + the order, with the message in "communications" ("direction": "Outgoing", "source": "Manual", "outcome": "Queued",
           "address": the customer's phone number or email address) and a CommunicationRecorded entry in "history"
 Errors: 401 Unauthorized (no valid token)
-        403 Forbidden (not Workshop)
-        400 Bad Request (empty content)
+        400 Bad Request (empty content, "The customer has no email address.", or channel InPerson)
         404 Not Found (order does not exist)
 
 GET /notifications
@@ -369,4 +367,21 @@ Errors: 400 Bad Request (empty reference), 401, 403, 404 (unknown order or invoi
         409 Conflict + "The invoice is already paid." or "The transaction is already registered."
 
 The payments now have "invoiceId" (null at the counter) and "paidAt". The full payment at pickup (POST /orders/{orderId}/payments) is the outstanding balance after the paid invoices, and marks the open invoices paid.
+
+POST /orders/{orderId}/cancel
+Auth: Bearer token (FrontDesk)
+Request: { "reason": "The customer changed her mind" }
+Response: 200 OK + the order, with "status": "Cancelled" and the reason as the note on the StatusChanged entry
+Errors: 400 Bad Request (empty reason), 401, 403, 404
+        409 Conflict + "The order is delivered." or "The order is cancelled."
+
+PATCH /orders/{orderId}/due-date
+Auth: Bearer token (FrontDesk or Workshop)
+Request: { "dueDate": "2026-12-11" }   (null for no due date)
+Response: 200 OK + the order, with a DueDateChanged entry in "history"
+Errors: 400 Bad Request + "The due date has passed.", 401, 404
+        409 Conflict + "The order is delivered." or "The order is cancelled."
+
+A customer needs only "name" and "phone" (milestone 3). "email" and "address" can be "" in POST and PUT /customers.
+POST /customers/{customerId}/anonymize also works when every order is Delivered or Cancelled.
 ```

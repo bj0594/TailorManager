@@ -107,6 +107,12 @@ Milestone 3 (MUST):
 - (FrontDesk) Export everything stored about a customer, and anonymize a customer whose orders are all delivered (GDPR)
 - Only a logged-in employee can register a new employee, except the very first one
 - The log never has the customer's phone number, email address or message text
+- (FrontDesk) Cancel an order, with the reason
+- (Both) Change the due date
+- (Both) Send SMS and email to the customer, and record what the customer said in the shop (InPerson), which can approve a change
+- (FrontDesk) A customer needs only a name and a phone number. The email and the address are optional
+- (FrontDesk) Export and anonymize a customer from the order page
+- Demo data (two employees, three customers and orders) in an empty database, for a demo
 
 Rules (milestone 3):
 
@@ -417,6 +423,12 @@ stateDiagram-v2
     InProgress --> ReadyForPickup: Workshop marks the work completed
     ReadyForPickup --> Delivered: FrontDesk registers payment, or nothing is due
     Delivered --> [*]
+    Submitted --> Cancelled: FrontDesk cancels (milestone 3, from every status but Delivered)
+    InProgress --> Cancelled
+    WaitingForCustomer --> Cancelled
+    WaitingForFitting --> Cancelled
+    ReadyForPickup --> Cancelled
+    Cancelled --> [*]
 ```
 
 ### Architecture
@@ -534,13 +546,13 @@ flowchart LR
 | Enum | Values |
 | --- | --- |
 | OrderType | NewGarment, Repair, Reclamation |
-| OrderStatus | Submitted, InProgress, WaitingForCustomer, WaitingForFitting, ReadyForPickup, Delivered |
-| ActivityType | OrderCreated, InitialApprovalRecorded, StatusChanged, WorkNoteAdded, CustomerDecisionRequested, CustomerDecisionRecorded, FittingScheduled, FittingCompleted, CommunicationRecorded, PriceAdjusted, InspectionFeeAgreementRecorded, NotificationRequested, PaymentReceived, OrderAssigned, LineAdded, CommunicationFailed, MeasurementRecorded, InvoiceSent, CustomerAnonymized |
+| OrderStatus | Submitted, InProgress, WaitingForCustomer, WaitingForFitting, ReadyForPickup, Delivered, Cancelled (milestone 3) |
+| ActivityType | OrderCreated, InitialApprovalRecorded, StatusChanged, WorkNoteAdded, CustomerDecisionRequested, CustomerDecisionRecorded, FittingScheduled, FittingCompleted, CommunicationRecorded, PriceAdjusted, InspectionFeeAgreementRecorded, NotificationRequested, PaymentReceived, OrderAssigned, LineAdded, CommunicationFailed, MeasurementRecorded, InvoiceSent, CustomerAnonymized, DueDateChanged |
 | InvoiceStatus | Sent, Paid |
-| ApprovalMethod | SignedForm, Email, SMS |
+| ApprovalMethod | SignedForm, Email, SMS, InPerson (milestone 3) |
 | ApprovalScope | InitialOrder, WorkChange, InspectionFee |
 | DecisionStatus | Pending, Approved, Rejected |
-| CommunicationChannel | Email, SMS |
+| CommunicationChannel | Email, SMS, InPerson (milestone 3, recorded, never sent) |
 | CommunicationDirection | Incoming, Outgoing |
 | CommunicationSource | Manual, Automated, Customer |
 | CommunicationOutcome | Queued, Sent, Delivered, Received, Failed |
@@ -1171,7 +1183,7 @@ No cycle, built on the module page: Register an employee and Log in (Innlogging)
 
 ### (Workshop) Only Workshop can record communication
 
-- [x] API: POST /orders/{orderId}/communications as FrontDesk → 403 Forbidden
+- [x] ~~API: POST /orders/{orderId}/communications as FrontDesk → 403 Forbidden~~ (milestone 3: both parts can)
 - [x] Web: the communication form is hidden for FrontDesk
 
 ### (Workshop) Failed communication
@@ -1632,7 +1644,7 @@ The same rules as above: one heading per function, the main flow first, then log
 
 ### (Workshop) Only Workshop can send messages
 
-- [x] API: POST /orders/{orderId}/messages as FrontDesk → 403 Forbidden
+- [x] ~~API: POST /orders/{orderId}/messages as FrontDesk → 403 Forbidden~~ (milestone 3: both parts can, see «Both parts talk to the customer»)
 
 ### (Workshop) Send an empty message
 
@@ -1817,6 +1829,47 @@ Manual checks (milestone 2):
 - [x] API: LoggingSmsSender logs neither the phone number nor the text
 - [x] API: LoggingEmailSender logs neither the email address nor the text
 
+### (FrontDesk) Cancel an order
+
+- [x] Core: the order is Cancelled, with the reason as the note on the status change
+- [x] Core: a delivered or cancelled order cannot be cancelled, and a reason is required
+- [x] Core: a cancelled order is not in the queues, cannot be taken, and does not stop the anonymization
+- [x] EF: the most urgent orders leave out the cancelled ones
+- [x] API: POST /orders/{orderId}/cancel → 200 OK
+- [x] Web client: CancelOrderAsync posts to /orders/{orderId}/cancel
+- [x] Web: FrontDesk cancels from the order page, and a closed order shows no actions
+
+### (Both) Change the due date
+
+- [x] Core: the new due date, with a DueDateChanged history entry
+- [x] Core: a passed date, or a closed order, fails
+- [x] API: PATCH /orders/{orderId}/due-date → 200 OK
+- [x] Web client: ChangeDueDateAsync patches /orders/{orderId}/due-date
+- [x] Web: the due date is changed in the column to the right
+
+### (Both) Both parts talk to the customer
+
+- [x] API: POST /orders/{orderId}/messages and /communications as FrontDesk → 200 OK
+- [x] Web: FrontDesk sends SMS and email from the row above the timeline, without notes
+- [x] Core: an InPerson answer approves a change with ApprovalMethod.InPerson
+- [x] Core: an InPerson message cannot be sent
+- [x] Web: the communication form has In person
+
+### (FrontDesk) A customer without email or address
+
+- [x] Core: a customer with only a name and a phone number is added
+- [x] Core: the automated messages are only SMS, an email to them fails, and so does an invoice
+- [x] Web: the customer form only requires the name and the phone
+
+### (FrontDesk) The customer's rights on the order page
+
+- [x] Web client: ExportCustomerAsync and AnonymizeCustomerAsync
+- [x] Web: Export saves the JSON as a file, and Anonymize asks first
+
+### Demo data
+
+- [x] API: with Demo:SeedData, Kari logs in and sees three orders
+
 ## 6 Questions, assumptions and decisions
 
 Decisions:
@@ -1834,7 +1887,7 @@ Decisions:
 - Decision: no email or SMS provider in the first version. Core raises notification requests, and sending them is Later. (Milestone 2: Twilio for SMS and Mailgun for email, see below.)
 - Decision: no payment terminal integration in the first version. Core only receives confirmed payments.
 - Decision: new garments and repairs are the same Order type, separated by OrderType. (Milestone 2: reclamations too.)
-- Decision: a customer needs name, phone number, email address and postal address.
+- Decision: a customer needs name, phone number, email address and postal address. (Milestone 3: only the name and the phone number; less personal data.)
 - Decision: every order has an append-only history of status changes, work notes, communication, fittings, approvals and payments.
 - Decision: the agreed price is registered when the order is created. (Milestone 2: as the sum of the order lines.)
 - Decision: every change to the agreed work or price requires written customer approval, also when the price does not change.
@@ -1902,6 +1955,9 @@ Assumptions:
 - Decision (milestone 3): the measurements belong to the order, not the customer, because the size can change from one garment to the next. The latest value for a name counts.
 - Decision (milestone 3): a partial invoice has one description and one amount, and is sent by email through the same queue as the other messages. The account number is a setting (Invoice:AccountNumber). The invoices do not change the agreed price: they split what is left to pay.
 - Decision (milestone 3): personal data is handled as described in Personvern.md: the export is the right of access, the correction the right to rectification, and the anonymization the right to erasure, limited by the bookkeeping rules.
+- Decision (milestone 3): both parts send messages to the customer and record what the customer says, because at a small shop the counter talks to the customer as much as the workshop. What the customer says in the shop is a communication with the channel InPerson, and can approve a change.
+- Decision (milestone 3): FrontDesk cancels an order with a reason. Money already paid is refunded outside the system, and a cancellation fee is Later.
+- Decision (milestone 3): Docker Compose starts with demo data (Demo__SeedData), only when the database has no employees. DEMO_DATA=false turns it off.
 - Decision (milestone 3): registration is closed. The first employee registers without a token, and every later one is registered by a logged-in employee (Auth:OpenRegistration=true opens it, for the tests).
 
 Limitations:
@@ -1920,5 +1976,5 @@ Questions:
 - Question: which payment terminal is used, and how does it report confirmed payments? (the shop)
 - Question: can a customer say no to SMS or email, and should the order remember it? (the shop)
 - Question: how long are customers and orders kept, and how is a customer deleted? (the shop, GDPR) Milestone 3 has the anonymization; when it is done, and how long the bookkeeping must be kept, is the shop's decision (Personvern.md).
-- Question: must a customer have an email address and a postal address? Fewer required details is less personal data (the shop, GDPR)
+- Question: must a customer have an email address and a postal address? Fewer required details is less personal data (the shop, GDPR). Milestone 3: no, only the name and the phone number.
 - Question: which products and services, at which prices, should the list have? (the shop; the list in §4 is examples)

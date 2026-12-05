@@ -209,3 +209,17 @@ Authorization: Bearer {{login.response.body.$.token}}
 ### FrontDesk: anonymize Anna (409 until every order is delivered)
 POST {{host}}/customers/{{customer.response.body.$.id}}/anonymize
 Authorization: Bearer {{login.response.body.$.token}}
+
+### FrontDesk: a new due date (both parts can)
+PATCH {{host}}/orders/{{order.response.body.$.id}}/due-date
+Authorization: Bearer {{login.response.body.$.token}}
+Content-Type: application/json
+
+{ "dueDate": "{{$datetime 'YYYY-MM-DD' 21 d}}" }
+
+### FrontDesk: the customer cancels (409 when the order is delivered)
+POST {{host}}/orders/{{order.response.body.$.id}}/cancel
+Authorization: Bearer {{login.response.body.$.token}}
+Content-Type: application/json
+
+{ "reason": "The customer changed her mind" }

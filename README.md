@@ -43,6 +43,17 @@ The passwords have local defaults. For anything but your own machine, copy `.env
 
 To check that the container answers, run `bash scripts/smoke-test.sh` in Git Bash.
 
+## Demo
+
+Docker Compose starts the API with demo data in an empty database (`Demo__SeedData`): open `http://localhost:5100` and log in as
+
+| Username | Password | Part |
+|---|---|---|
+| `kari` | `Demo-1234` | FrontDesk |
+| `ola` | `Demo-1234` | Workshop |
+
+There are three customers: Anna with a new bunad in the workshop (signed, measured, with a deposit invoice), Per with a repair ready for pickup (only a phone number), and Ingrid with a new repair. With a database you have used before, nothing is added: `docker compose down -v` starts from an empty one. For a real shop, set `DEMO_DATA=false` in `.env`.
+
 ## Database
 
 The data is stored in PostgreSQL with EF Core. The tables come from the migrations in `TailorManager.Infrastructure/Migrations/`.
