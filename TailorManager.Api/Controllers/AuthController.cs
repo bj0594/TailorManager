@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using TailorManager.Api.Auth;
+using TailorManager.Core.Repository;
 
 namespace TailorManager.Api.Controllers;
 
@@ -11,19 +12,21 @@ public class AuthController : ControllerBase
 {
     private readonly AuthService _authService;
     private readonly IConfiguration _configuration;
+    private readonly IUserRepository _users;
 
-    public AuthController(AuthService authService, IConfiguration configuration)
+    public AuthController(AuthService authService, IConfiguration configuration, IUserRepository users)
     {
         _authService = authService;
         _configuration = configuration;
+        _users = users;
     }
 
     // Registration is closed (§6, milestone 3), so nobody can give themselves access to the customers.
-    // Auth:OpenRegistration=true opens it, for the tests.
+    // The very first employee registers without a token. Auth:OpenRegistration=true opens it, for the tests.
     [HttpPost("register")]
     public IActionResult Register(RegisterRequest request)
     {
-        if (!_configuration.GetValue<bool>("Auth:OpenRegistration"))
+        if (!_configuration.GetValue<bool>("Auth:OpenRegistration") && _users.HasAny())
         {
             return Unauthorized("Log in to register an employee.");
         }
