@@ -43,4 +43,25 @@ public partial class OrderDetailsPageTests
         // Assert: in the column to the right, with the contact details
         Assert.Contains("Brystvidde: 92 cm", page.Find("aside.details .measurements li").TextContent);
     }
+
+    [Fact]
+    public void OrderDetailsPage_RecordMeasurement_SendsItAndShowsIt()
+    {
+        // Arrange: Ola measures at a fitting
+        _tokens.Role = Roles.Workshop;
+        var order = TestDtos.NewOrder();
+        var page = RenderOrder(order);
+
+        // Act
+        page.Find("#measurement-name").Change(Examples.MeasurementName);
+        page.Find("#measurement-value").Change(Examples.MeasurementValue.ToString(System.Globalization.CultureInfo.InvariantCulture));
+        page.Find("form.measurement").Submit();
+
+        // Assert
+        page.WaitForAssertion(() =>
+        {
+            Assert.Contains((order.Id, Examples.MeasurementName, Examples.MeasurementValue), _orders.RecordedMeasurements);
+            Assert.Contains("Brystvidde: 92 cm", page.Find(".measurements li").TextContent);
+        });
+    }
 }
