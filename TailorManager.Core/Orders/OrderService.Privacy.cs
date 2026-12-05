@@ -4,5 +4,11 @@ namespace TailorManager.Core;
 // because they need the customer's orders too.
 public partial class OrderService
 {
-    public CustomerExport ExportCustomer(Guid customerId) => throw new NotImplementedException();
+    // The right of access: the customer and every order of theirs, with the history, the messages and the measurements.
+    public CustomerExport ExportCustomer(Guid customerId)
+    {
+        var customer = _customerRepository.GetById(customerId) ?? throw new CustomerNotFoundException(customerId);
+        var orders = _repository.GetAll(new OrderFilter(CustomerId: customerId));
+        return new CustomerExport(customer, orders, _clock.GetUtcNow());
+    }
 }
