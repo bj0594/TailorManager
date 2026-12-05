@@ -30,6 +30,10 @@ public class CustomerService
     public Customer UpdateCustomer(Guid id, string name, string phone, string email, string address)
     {
         var customer = GetCustomer(id);
+        Require(name, "name");
+        Require(phone, "phone");
+        Require(email, "email");
+        Require(address, "address");
         customer.Name = name;
         customer.Phone = phone;
         customer.Email = email;
