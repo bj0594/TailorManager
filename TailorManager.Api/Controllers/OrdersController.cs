@@ -150,6 +150,12 @@ public class OrdersController : ControllerBase
     public IActionResult RegisterInvoicePayment(Guid orderId, Guid invoiceId, RegisterInvoicePaymentRequest request) =>
         Ok(_service.RegisterInvoicePayment(orderId, invoiceId, request.TransactionReference, CurrentEmployee()));
 
+    // The customer cancels at the counter (milestone 3).
+    [Authorize(Roles = Roles.FrontDesk)]
+    [HttpPost("{orderId}/cancel")]
+    public IActionResult Cancel(Guid orderId, CancelOrderRequest request) =>
+        Ok(_service.CancelOrder(orderId, request.Reason, CurrentEmployee()));
+
     // Both parts record the customer's measurements: at the counter and at a fitting (milestone 3).
     [HttpPost("{orderId}/measurements")]
     public IActionResult RecordMeasurement(Guid orderId, RecordMeasurementRequest request) =>
