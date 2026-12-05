@@ -44,4 +44,21 @@ public partial class OrderServiceTests
         Assert.Equal(Examples.InspectionFeeAmount, fee.ApprovedAmount);
         Assert.Equal(signature.Id.ToString(), fee.DocumentReference);
     }
+
+    [Theory]
+    [InlineData("", Examples.SignaturePng)]
+    [InlineData(Examples.CustomerName, "")]
+    [InlineData(Examples.CustomerName, "not base64!")]
+    [InlineData(Examples.CustomerName, "aGVsbG8=")]
+    public void RecordSignature_InvalidInput_ThrowsAndChangesNothing(string signerName, string imagePngBase64)
+    {
+        // Arrange: the last two are not a picture, and "hello" in base64 is not a PNG
+        var order = _app.AddOrder();
+
+        // Act + Assert
+        Assert.Throws<ArgumentException>(() => _service.RecordSignature(order.Id, signerName, imagePngBase64, null, _app.Employee));
+        var found = _service.GetOrder(order.Id);
+        Assert.Empty(found.Signatures);
+        Assert.Empty(found.CustomerApprovals);
+    }
 }
