@@ -663,6 +663,27 @@ public abstract class OrderRepositoryContractTests
         Assert.Equal(InvoiceStatus.Paid, Assert.Single(stored.Invoices).Status);
         Assert.Equal(invoice.Id, Assert.Single(stored.Payments).InvoiceId);
     }
+
+    [Fact]
+    public void GetAll_SortDueDate_LeavesOutCancelled()
+    {
+        // Arrange: one customer's orders: one with a due date, and one cancelled
+        var repository = CreateRepository();
+        var customerId = Guid.NewGuid();
+        var open = TestData.NewOrder(customerId);
+        open.DueDate = new DateOnly(2026, 11, 20);
+        var cancelled = TestData.NewOrder(customerId);
+        cancelled.Status = OrderStatus.Cancelled;
+        cancelled.DueDate = new DateOnly(2026, 11, 5);
+        repository.Add(open);
+        repository.Add(cancelled);
+
+        // Act
+        var found = Reopen(repository).GetAll(new OrderFilter(CustomerId: customerId, Sort: OrderSort.DueDate));
+
+        // Assert: the most urgent work, so not the cancelled ones
+        Assert.Equal(new[] { open.Id }, found.Select(o => o.Id));
+    }
 }
 
 // The contract tests against FakeOrderRepository, the list in memory the other tests use.
