@@ -58,4 +58,19 @@ public class NewCustomerWindowTests : PageTestContext
         // Assert
         window.WaitForAssertion(() => Assert.Contains("The storage is unavailable.", window.Find(".error").TextContent));
     }
+
+    [Fact]
+    public void NewCustomerWindow_WithoutEmailAndAddress_AddsTheCustomer()
+    {
+        // Arrange
+        var window = Render<NewCustomerWindow>();
+
+        // Act: only the name and the phone number
+        window.Find("#name").Change(Examples.CustomerName);
+        window.Find("#phone").Change(Examples.CustomerPhone);
+        window.Find("form").Submit();
+
+        // Assert
+        window.WaitForAssertion(() => Assert.Equal("", Assert.Single(_customers.Items).Email));
+    }
 }
