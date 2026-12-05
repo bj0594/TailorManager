@@ -27,6 +27,12 @@ public class CustomersController : ControllerBase
     [HttpGet]
     public IActionResult Find([FromQuery] string? searchTerm) => Ok(_service.FindCustomers(searchTerm));
 
+    // The customer's details corrected (milestone 3).
+    [Authorize(Roles = Roles.FrontDesk)]
+    [HttpPut("{customerId}")]
+    public IActionResult Update(Guid customerId, UpdateCustomerRequest request) =>
+        Ok(_service.UpdateCustomer(customerId, request.Name, request.Phone, request.Email, request.Address));
+
     // Both parts open the customer, like on the order page.
     [HttpGet("{customerId}")]
     public IActionResult GetById(Guid customerId) => Ok(_service.GetCustomer(customerId));
