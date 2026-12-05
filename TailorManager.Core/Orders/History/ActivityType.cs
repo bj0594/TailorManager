@@ -21,5 +21,6 @@ public enum ActivityType
     CommunicationFailed,
     MeasurementRecorded,
     InvoiceSent,
-    CustomerAnonymized
+    CustomerAnonymized,
+    DueDateChanged
 }

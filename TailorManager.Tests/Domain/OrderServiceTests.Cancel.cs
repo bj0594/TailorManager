@@ -2,7 +2,7 @@ using TailorManager.Core;
 
 namespace TailorManager.Tests;
 
-// Cancelling an order (milestone 3). The fields are in OrderServiceTests.cs.
+// Cancelling an order, and a new due date (milestone 3). The fields are in OrderServiceTests.cs.
 public partial class OrderServiceTests
 {
     [Fact]
@@ -67,5 +67,20 @@ public partial class OrderServiceTests
         // Act + Assert
         var error = Assert.Throws<InvalidOrderStatusException>(() => _service.AssignToMe(order.Id, _app.Employee));
         Assert.Equal("The order is cancelled.", error.Message);
+    }
+
+    [Fact]
+    public void ChangeDueDate_NewDate_StoresItWithAHistoryEntry()
+    {
+        // Arrange: the fabric is late, so the order is ready a week later
+        var order = _app.AddOrderInProgress();
+        var dueDate = new DateOnly(2026, 12, 11);
+
+        // Act
+        var result = _service.ChangeDueDate(order.Id, dueDate, _app.Employee);
+
+        // Assert
+        Assert.Equal(dueDate, result.DueDate);
+        Assert.Equal("11.12.2026", Assert.Single(result.History, h => h.Type == ActivityType.DueDateChanged).Note);
     }
 }
