@@ -58,4 +58,18 @@ public partial class OrderServiceTests
         Assert.Equal(Examples.AgreedPrice, found.CurrentAgreedPrice);
         Assert.Single(found.History, h => h.Type == ActivityType.CustomerAnonymized);
     }
+
+    [Fact]
+    public void AnonymizeCustomer_OrderNotDelivered_ThrowsAndChangesNothing()
+    {
+        // Arrange: one order is delivered, and one is still in the workshop
+        var customer = _app.AddCustomer();
+        _app.AddDeliveredOrder(customer.Id);
+        _app.AddOrder(customer.Id);
+
+        // Act + Assert: the shop still needs to reach Anna
+        var error = Assert.Throws<InvalidOperationException>(() => _service.AnonymizeCustomer(customer.Id, _app.Employee));
+        Assert.Equal("The customer has orders that are not delivered.", error.Message);
+        Assert.Equal(Examples.CustomerName, _app.Customers.GetCustomer(customer.Id).Name);
+    }
 }
