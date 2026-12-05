@@ -218,7 +218,15 @@ public partial class OrderService
         return Save(order);
     }
 
-    public Order CancelOrder(Guid id, string reason, User employee) => throw new NotImplementedException();
+    // The customer cancels (milestone 3). The reason is the note on the status change. Money already paid is
+    // refunded outside the system, and a cancellation fee is Later (§2).
+    public Order CancelOrder(Guid id, string reason, User employee)
+    {
+        var order = GetOrder(id);
+        MoveTo(order, OrderStatus.Cancelled, employee);
+        order.History[^1].Note = reason;
+        return Save(order);
+    }
 
     // The customer is told the order is ready: a notification request in the history, and an SMS and an email
     // with what is left to pay (§4). MessageService sends them.
