@@ -30,4 +30,10 @@ public interface IOrdersClient
 
     // Milestone 3: a measurement in centimetres. A name the order has already gets the new value.
     Task RecordMeasurementAsync(Guid id, string name, decimal valueCm);
+
+    // Milestone 3: the customer's signature from the tablet, as a PNG in base64, and the inspection fee if there is one.
+    Task SignAsync(Guid id, string signerName, string imagePngBase64, decimal? inspectionFee);
+
+    // The signature's picture, as a PNG in base64, for an <img> on the order page.
+    Task<string> GetSignatureImageAsync(Guid id, Guid signatureId);
 }

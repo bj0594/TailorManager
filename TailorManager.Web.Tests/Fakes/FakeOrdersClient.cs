@@ -30,6 +30,7 @@ public class FakeOrdersClient : IOrdersClient
     public List<Guid> AssignedIds { get; } = [];
     public List<(Guid Id, string Channel, string Content)> SentMessages { get; } = [];
     public List<(Guid Id, string Name, decimal ValueCm)> RecordedMeasurements { get; } = [];
+    public List<(Guid Id, string SignerName, string ImagePngBase64, decimal? InspectionFee)> Signatures { get; } = [];
 
     // What GET /fittings and GET /orders/summary answer. The tests fill them.
     public List<FittingOverviewDto> Fittings { get; } = [];
@@ -162,6 +163,20 @@ public class FakeOrdersClient : IOrdersClient
             Measurements = (order.Measurements ?? []).Where(m => m.Name != name)
                 .Append(new MeasurementDto(Guid.NewGuid(), name, valueCm, DateTimeOffset.Now, "Kari N.")).ToList()
         });
+
+    // The signature on the order, like the API: it becomes the initial approval.
+    public Task SignAsync(Guid id, string signerName, string imagePngBase64, decimal? inspectionFee)
+    {
+        var signature = new SignatureDto(Guid.NewGuid(), signerName, DateTimeOffset.Now, "Ordrebekreftelse");
+        return Record(() => Signatures.Add((id, signerName, imagePngBase64, inspectionFee)), id, null, order => order with
+        {
+            Signatures = (order.Signatures ?? []).Append(signature).ToList(),
+            CustomerApprovals = (order.CustomerApprovals ?? []).Append(new CustomerApprovalDto(Guid.NewGuid(), "InitialOrder", "SignedForm", signature.Id.ToString(), order.CurrentAgreedPrice)).ToList()
+        });
+    }
+
+    // Every signature has the same picture in the tests: the smallest PNG.
+    public Task<string> GetSignatureImageAsync(Guid id, Guid signatureId) => Task.FromResult(Examples.SignaturePng);
 
     // The request gets Approved or Rejected. An approved price adjustment is added to the price and the balance.
     private static OrderDto Decide(OrderDto order, Guid requestId, bool approved)

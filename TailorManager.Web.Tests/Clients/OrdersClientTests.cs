@@ -471,4 +471,22 @@ public class OrdersClientTests
         Assert.Equal(Examples.MeasurementName, body.GetProperty("name").GetString());
         Assert.Equal(Examples.MeasurementValue, body.GetProperty("valueCm").GetDecimal());
     }
+
+    [Fact]
+    public async Task SignAsync_Always_PostsTheNameThePictureAndTheFee()
+    {
+        // Arrange
+        var id = Guid.NewGuid();
+        _handler.Respond($"/orders/{id}/signatures", "{}", HttpStatusCode.Created);
+
+        // Act
+        await _client.SignAsync(id, Examples.CustomerName, Examples.SignaturePng, Examples.InspectionFeeAmount);
+
+        // Assert
+        _handler.AssertSent(HttpMethod.Post, $"/orders/{id}/signatures");
+        var body = JsonDocument.Parse(_handler.Bodies.Single()!).RootElement;
+        Assert.Equal(Examples.CustomerName, body.GetProperty("signerName").GetString());
+        Assert.Equal(Examples.SignaturePng, body.GetProperty("imagePngBase64").GetString());
+        Assert.Equal(Examples.InspectionFeeAmount, body.GetProperty("inspectionFee").GetDecimal());
+    }
 }

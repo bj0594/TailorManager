@@ -111,4 +111,8 @@ public class OrdersClient : IOrdersClient
     // A measurement on the order (milestone 3). Both parts can record it.
     public Task RecordMeasurementAsync(Guid id, string name, decimal valueCm) =>
         _http.PostAsJsonAsync($"orders/{id}/measurements", new { name, valueCm }).EnsureSuccessAsync();
+
+    public Task SignAsync(Guid id, string signerName, string imagePngBase64, decimal? inspectionFee) => throw new NotImplementedException();
+
+    public Task<string> GetSignatureImageAsync(Guid id, Guid signatureId) => throw new NotImplementedException();
 }
