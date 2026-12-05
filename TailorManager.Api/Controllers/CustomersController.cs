@@ -46,6 +46,13 @@ public class CustomersController : ControllerBase
     [HttpGet("{customerId}/export")]
     public IActionResult Export(Guid customerId) => Ok(_orders.ExportCustomer(customerId));
 
+    // The right to erasure, as far as the bookkeeping rules allow (milestone 3, Personvern.md).
+    // 409 when an order is not delivered.
+    [Authorize(Roles = Roles.FrontDesk)]
+    [HttpPost("{customerId}/anonymize")]
+    public IActionResult Anonymize(Guid customerId) =>
+        Ok(_orders.AnonymizeCustomer(customerId, _userRepository.GetByUsername(User.Identity!.Name!)!));
+
     // Both parts open the customer, like on the order page.
     [HttpGet("{customerId}")]
     public IActionResult GetById(Guid customerId) => Ok(_service.GetCustomer(customerId));
