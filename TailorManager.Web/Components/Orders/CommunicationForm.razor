@@ -1,10 +1,12 @@
 @inject IOrdersClient Client
 
-@* Records an email or SMS to or from the customer. The customer's written answer to a decision request is recorded here first. *@
+@* Records an email or SMS to or from the customer, or what the customer said in the shop (milestone 3).
+   The customer's answer to a decision request is recorded here first. *@
 <form class="communication" @onsubmit="RecordCommunication">
     <select class="channel" @bind="_channel">
         <option value="Email">Email</option>
         <option value="SMS">SMS</option>
+        <option value="InPerson">In person</option>
     </select>
     <select class="direction" @bind="_direction">
         <option value="Incoming">From the customer</option>
