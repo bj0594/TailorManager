@@ -22,4 +22,21 @@ public class LoggingSendersTests
         Assert.DoesNotContain(Examples.CustomerPhone, line);
         Assert.DoesNotContain(Examples.MessageContent, line);
     }
+
+    [Fact]
+    public async Task LoggingEmailSender_Always_LogsNeitherTheAddressNorTheText()
+    {
+        // Arrange
+        var logger = new ListLogger<LoggingEmailSender>();
+        var sender = new LoggingEmailSender(logger);
+
+        // Act
+        var id = await sender.SendAsync(Examples.CustomerEmail, "Ordre 1001", Examples.MessageContent, Guid.NewGuid());
+
+        // Assert
+        var line = Assert.Single(logger.Lines);
+        Assert.Contains(id, line);
+        Assert.DoesNotContain(Examples.CustomerEmail, line);
+        Assert.DoesNotContain(Examples.MessageContent, line);
+    }
 }
