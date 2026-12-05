@@ -46,4 +46,21 @@ public partial class OrderDetailsPageTests
             Assert.Contains(Examples.InspectionFeeDocumentReference, page.Find("ul.approvals").TextContent);
         });
     }
+
+    [Fact]
+    public void OrderDetailsPage_Signed_ShowsTheSignatureAndTheSignedText()
+    {
+        // Arrange: Anna signed when the order was created
+        var signature = new SignatureDto(Guid.NewGuid(), Examples.CustomerName, DateTimeOffset.Now, "Ordrebekreftelse, ordre 1001");
+        var order = TestDtos.NewOrder() with { Signatures = [signature] };
+
+        // Act
+        var page = RenderOrder(order);
+
+        // Assert: the picture from the API, who signed, and the text they signed
+        page.WaitForAssertion(() =>
+            Assert.Equal($"data:image/png;base64,{Examples.SignaturePng}", page.Find("img.signature").GetAttribute("src")));
+        Assert.Contains(Examples.CustomerName, page.Find(".signatures").TextContent);
+        Assert.Contains("Ordrebekreftelse, ordre 1001", page.Find(".signatures .signed-text").TextContent);
+    }
 }
