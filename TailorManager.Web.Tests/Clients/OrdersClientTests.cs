@@ -454,4 +454,21 @@ public class OrdersClientTests
         var request = _handler.AssertSent(HttpMethod.Get, "/orders");
         Assert.Equal($"?status=ReadyForPickup&readyBefore={Uri.EscapeDataString(readyBefore.ToString("O"))}&assignedTo=me", request.RequestUri!.Query);
     }
+
+    [Fact]
+    public async Task RecordMeasurementAsync_Always_PostsTheNameAndTheValue()
+    {
+        // Arrange
+        var id = Guid.NewGuid();
+        _handler.Respond($"/orders/{id}/measurements", "{}");
+
+        // Act
+        await _client.RecordMeasurementAsync(id, Examples.MeasurementName, Examples.MeasurementValue);
+
+        // Assert
+        _handler.AssertSent(HttpMethod.Post, $"/orders/{id}/measurements");
+        var body = JsonDocument.Parse(_handler.Bodies.Single()!).RootElement;
+        Assert.Equal(Examples.MeasurementName, body.GetProperty("name").GetString());
+        Assert.Equal(Examples.MeasurementValue, body.GetProperty("valueCm").GetDecimal());
+    }
 }

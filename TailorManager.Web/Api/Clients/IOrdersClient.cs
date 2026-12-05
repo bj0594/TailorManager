@@ -27,4 +27,7 @@ public interface IOrdersClient
 
     // channel is "SMS" or "Email".
     Task SendMessageAsync(Guid id, string channel, string content);
+
+    // Milestone 3: a measurement in centimetres. A name the order has already gets the new value.
+    Task RecordMeasurementAsync(Guid id, string name, decimal valueCm);
 }

@@ -29,6 +29,7 @@ public class FakeOrdersClient : IOrdersClient
     public List<(Guid Id, decimal Amount, string DocumentReference)> InspectionFeeAgreements { get; } = [];
     public List<Guid> AssignedIds { get; } = [];
     public List<(Guid Id, string Channel, string Content)> SentMessages { get; } = [];
+    public List<(Guid Id, string Name, decimal ValueCm)> RecordedMeasurements { get; } = [];
 
     // What GET /fittings and GET /orders/summary answer. The tests fill them.
     public List<FittingOverviewDto> Fittings { get; } = [];
@@ -153,6 +154,14 @@ public class FakeOrdersClient : IOrdersClient
             History = (order.History ?? []).Append(new OrderHistoryDto("CommunicationRecorded", message.OccurredAt, "Ola N.", null, message.Id)).ToList()
         });
     }
+
+    // The measurement on the order, replacing one with the same name, like the API.
+    public Task RecordMeasurementAsync(Guid id, string name, decimal valueCm) =>
+        Record(() => RecordedMeasurements.Add((id, name, valueCm)), id, null, order => order with
+        {
+            Measurements = (order.Measurements ?? []).Where(m => m.Name != name)
+                .Append(new MeasurementDto(Guid.NewGuid(), name, valueCm, DateTimeOffset.Now, "Kari N.")).ToList()
+        });
 
     // The request gets Approved or Rejected. An approved price adjustment is added to the price and the balance.
     private static OrderDto Decide(OrderDto order, Guid requestId, bool approved)

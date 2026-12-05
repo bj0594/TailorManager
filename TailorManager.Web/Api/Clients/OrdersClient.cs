@@ -107,4 +107,6 @@ public class OrdersClient : IOrdersClient
 
     public Task MarkDeliveredAsync(Guid id) =>
         _http.PatchAsync($"orders/{id}/delivered", null).EnsureSuccessAsync();
+
+    public Task RecordMeasurementAsync(Guid id, string name, decimal valueCm) => throw new NotImplementedException();
 }
