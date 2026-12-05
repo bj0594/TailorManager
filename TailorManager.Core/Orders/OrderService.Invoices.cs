@@ -45,7 +45,7 @@ public partial class OrderService
     {
         var order = GetOrder(id);
         RequireText(transactionReference, "The transaction reference is required.");
-        var invoice = order.Invoices.First(i => i.Id == invoiceId);
+        var invoice = order.Invoices.FirstOrDefault(i => i.Id == invoiceId) ?? throw new InvoiceNotFoundException(invoiceId);
         if (invoice.Status == InvoiceStatus.Paid)
         {
             throw new InvalidOperationException("The invoice is already paid.");
