@@ -19,6 +19,10 @@ public partial class OrderService
     {
         var customer = _customerRepository.GetById(customerId) ?? throw new CustomerNotFoundException(customerId);
         var orders = _repository.GetAll(new OrderFilter(CustomerId: customerId));
+        if (orders.Any(o => o.Status != OrderStatus.Delivered))
+        {
+            throw new InvalidOperationException("The customer has orders that are not delivered.");
+        }
 
         customer.Name = "Anonymized customer";
         customer.Phone = "";
