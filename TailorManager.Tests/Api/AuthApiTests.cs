@@ -34,6 +34,20 @@ public class AuthApiTests : ApiTestBase
     }
 
     [Fact]
+    public async Task PostAuthRegister_TakenEmail_SaysTheEmailIsRegistered()
+    {
+        // Arrange: the username is the employee's work email
+        var credentials = ApiTestData.RegisterRequest();
+        await _client.PostAsJsonAsync("/auth/register", credentials);
+
+        // Act
+        var response = await _client.PostAsJsonAsync("/auth/register", credentials);
+
+        // Assert
+        Assert.Equal("That email is already registered.", (await response.Content.ReadAsStringAsync()).Trim('"'));
+    }
+
+    [Fact]
     public async Task PostAuthRegister_NewUser_StoresOnlyHash()
     {
         // Act
