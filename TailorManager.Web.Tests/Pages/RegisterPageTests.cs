@@ -52,4 +52,25 @@ public class RegisterPageTests : PageTestContext
         // Assert
         page.WaitForAssertion(() => Assert.Equal("Unknown role: Janitor.", page.Find(".error").TextContent));
     }
+
+    [Fact]
+    public void RegisterPage_LoggedIn_ShowsTheNewEmployeeAndStays()
+    {
+        // Arrange: Kari adds Ola, with his name and his work email
+        _tokens.Token = "token";
+        _tokens.Role = Roles.FrontDesk;
+        _auth.Succeeds = true;
+        var page = Render<RegisterPage>();
+
+        // Act
+        page.Find("#firstName").Change("Ola");
+        page.Find("#lastName").Change("Nordmann");
+        page.Find("#email").Change("ola@tailor.no");
+        page.Find("#password").Change("Secret-123");
+        page.Find("form").Submit();
+
+        // Assert: Kari stays logged in, and sees that Ola can log in
+        page.WaitForAssertion(() => Assert.Contains("Ola Nordmann can now log in with ola@tailor.no", page.Find(".success").TextContent));
+        Assert.DoesNotContain("/login", Services.GetRequiredService<NavigationManager>().Uri);
+    }
 }
