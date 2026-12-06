@@ -60,4 +60,25 @@ public class WorkshopOrdersPageTests : PageTestContext
         // Assert
         page.WaitForAssertion(() => Assert.Contains("Could not load orders", page.Find(".error").TextContent));
     }
+
+    [Fact]
+    public void WorkshopOrdersPage_Always_ShowsATableWithATabPerStatus()
+    {
+        // Arrange
+        _orders.Items.Add(TestDtos.NewOrder() with { Status = "InProgress", AssignedEmployeeName = "Ola N.", DueDate = new DateOnly(2026, 12, 11) });
+
+        // Act
+        var page = Render<WorkshopOrdersPage>();
+
+        // Assert: a tab for every order and one per status, and a row per order with its columns
+        page.WaitForAssertion(() =>
+        {
+            Assert.Equal(8, page.FindAll(".status-tabs button").Count);
+            Assert.Equal(5, page.FindAll("table.orders-table thead th").Count);
+            var row = Assert.Single(page.FindAll("table.orders-table tbody tr")).TextContent;
+            Assert.Contains(Examples.WorkDescription, row);
+            Assert.Contains("Ola N.", row);
+            Assert.Contains("11.12.2026", row);
+        });
+    }
 }
