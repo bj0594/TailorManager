@@ -173,4 +173,16 @@ public partial class OrderDetailsPageTests
         // Assert
         Assert.Contains("New garment", page.Find(".order-number").TextContent);
     }
+
+    [Fact]
+    public void OrderDetailsPage_NoApprovalsOrMessages_HidesTheirHeadings()
+    {
+        // Act: a new order without approvals or messages
+        var page = RenderOrder(TestDtos.NewOrder() with { CustomerApprovals = [], Communications = [] });
+
+        // Assert
+        Assert.Empty(page.FindAll("ul.approvals"));
+        Assert.Empty(page.FindAll("ul.communications"));
+        Assert.DoesNotContain(page.FindAll("h2"), heading => heading.TextContent is "Approvals" or "Communication");
+    }
 }
