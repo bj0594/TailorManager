@@ -153,4 +153,14 @@ public partial class OrderDetailsPageTests
         Assert.NotNull(ready.Find(".order-info details.cancel-order form.cancel"));
         Assert.NotNull(ready.Find("details.paper-form form.initialapproval"));
     }
+
+    [Fact]
+    public void OrderDetailsPage_Status_IsShownInWords()
+    {
+        // Act
+        var page = RenderOrder(TestDtos.NewOrder() with { Status = "WaitingForCustomer" });
+
+        // Assert
+        Assert.Contains("Waiting for customer", page.Find(".status").TextContent);
+    }
 }
