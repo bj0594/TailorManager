@@ -245,6 +245,8 @@ public partial class OrderService
         return Save(order);
     }
 
+    public Order ChangeStatus(Guid id, OrderStatus status, User employee) => throw new NotImplementedException();
+
     // The customer is told the order is ready: a notification request in the history, and an SMS and an email
     // with what is left to pay (§4). MessageService sends them.
     public Order MarkReadyForPickup(Guid id, User employee)
