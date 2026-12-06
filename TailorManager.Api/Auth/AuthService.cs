@@ -24,8 +24,11 @@ public class AuthService
     }
 
     // Throws InvalidOperationException if the username is taken, and ArgumentException if the role is unknown.
+    // The username is the employee's work email on the website (milestone 3), so it is stored without spaces and in
+    // small letters, and the login finds it however it is typed.
     public User Register(string username, string password, string firstName, string lastName, string role)
     {
+        username = Normalize(username);
         if (_users.GetByUsername(username) is not null)
         {
             throw new InvalidOperationException("Username is already taken.");
@@ -52,7 +55,7 @@ public class AuthService
     // Returns a JWT. Throws UnauthorizedAccessException if the username or the password is wrong.
     public string Login(string username, string password)
     {
-        var user = _users.GetByUsername(username);
+        var user = _users.GetByUsername(Normalize(username));
         if (user is null || !_hasher.Verify(password, user.PasswordHash))
         {
             throw new UnauthorizedAccessException("Wrong username or password.");
@@ -60,6 +63,8 @@ public class AuthService
 
         return CreateToken(user);
     }
+
+    private static string Normalize(string username) => username.Trim().ToLowerInvariant();
 
     // Creates the JWT a user gets after logging in. Uses the same Jwt settings as the check in Program.cs.
     private string CreateToken(User user)
