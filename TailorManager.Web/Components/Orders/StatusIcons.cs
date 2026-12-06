@@ -24,4 +24,11 @@ public static class StatusIcons
         "ReadyForPickup" => "Ready for pickup",
         _ => status
     };
+
+    // The order type in words, for the pages ("NewGarment" is "New garment").
+    public static string TypeLabel(string type) => type switch
+    {
+        "NewGarment" => "New garment",
+        _ => type
+    };
 }

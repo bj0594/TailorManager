@@ -21,7 +21,7 @@ else
     <div class="order-page">
         <div class="order-main">
             <header class="order-top card">
-                <p class="order-number">Order @_item.OrderNumber · @_item.Type</p>
+                <p class="order-number">Order @_item.OrderNumber · @StatusIcons.TypeLabel(_item.Type)</p>
                 <h1>@_item.WorkDescription</h1>
             </header>
 
