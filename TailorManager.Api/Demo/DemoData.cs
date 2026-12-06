@@ -9,7 +9,7 @@ namespace TailorManager.Api;
 // there are no employees yet, so it never touches a shop's real data. Turn it off outside a demo.
 public static class DemoData
 {
-    // The password of the demo employees "kari" (FrontDesk) and "ola" (Workshop). It is in the README.
+    // The password of the demo employees kari@tailor.no (FrontDesk) and ola@tailor.no (Workshop). It is in the README.
     public const string Password = "Demo-1234";
 
     // A tiny picture for the demo signature. The website draws real ones.
@@ -23,8 +23,8 @@ public static class DemoData
             return;
         }
         var auth = services.GetRequiredService<AuthService>();
-        var kari = auth.Register("kari", Password, "Kari", "Nordmann", Roles.FrontDesk);
-        var ola = auth.Register("ola", Password, "Ola", "Hansen", Roles.Workshop);
+        var kari = auth.Register("kari@tailor.no", Password, "Kari", "Nordmann", Roles.FrontDesk);
+        var ola = auth.Register("ola@tailor.no", Password, "Ola", "Hansen", Roles.Workshop);
         var customers = services.GetRequiredService<CustomerService>();
         var orders = services.GetRequiredService<OrderService>();
         var today = DateOnly.FromDateTime(DateTime.UtcNow);

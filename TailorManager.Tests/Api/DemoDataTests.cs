@@ -18,7 +18,7 @@ public class DemoDataTests : ApiTestBase
         var client = demo.CreateClient();
 
         // Act
-        var login = await client.PostAsJsonAsync("/auth/login", new { username = "kari", password = DemoData.Password });
+        var login = await client.PostAsJsonAsync("/auth/login", new { username = "kari@tailor.no", password = DemoData.Password });
 
         // Assert: Kari is there, and so are the orders
         login.EnsureSuccessStatusCode();
