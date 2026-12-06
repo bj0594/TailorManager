@@ -176,4 +176,21 @@ public class MainLayoutTests : PageTestContext
         Assert.Equal("register", layout.Find("nav.menu a.add-employee").GetAttribute("href"));
         Assert.NotNull(layout.Find("nav.menu button.logout"));
     }
+
+    [Fact]
+    public void MainLayout_LogOut_ForgetsTheTokenAndGoesToLogin()
+    {
+        // Arrange: Kari leaves the tablet at the counter
+        _tokens.Token = "token";
+        _tokens.Role = Roles.FrontDesk;
+        var layout = Render<MainLayout>(p => p.Add(l => l.Body, "<p>page</p>"));
+
+        // Act
+        layout.Find("button.logout").Click();
+
+        // Assert
+        Assert.Null(_tokens.Token);
+        Assert.Null(_tokens.Role);
+        Assert.EndsWith("/login", Services.GetRequiredService<NavigationManager>().Uri);
+    }
 }
