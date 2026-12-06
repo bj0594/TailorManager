@@ -119,4 +119,22 @@ public partial class OrderDetailsPageTests
         // Assert
         page.WaitForAssertion(() => Assert.Contains((order.Id, "SMS", Examples.MessageContent), _orders.SentMessages));
     }
+
+    [Fact]
+    public void OrderDetailsPage_Timeline_ShowsTheKindAndTheStatusesInWords()
+    {
+        // Arrange
+        var order = TestDtos.NewOrder() with
+        {
+            History = [new("StatusChanged", DateTimeOffset.Now, "Ola N.", null, null, "Submitted", "InProgress")]
+        };
+
+        // Act
+        var page = RenderOrder(order);
+
+        // Assert: words for the employees, not the names in the code
+        var entry = page.Find(".timeline li.StatusChanged");
+        Assert.Equal("Status changed", entry.QuerySelector(".what")!.TextContent);
+        Assert.Contains("Submitted → In progress", entry.TextContent);
+    }
 }
