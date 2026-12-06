@@ -1,365 +1,469 @@
-h1:focus {
-    outline: none;
-}
+/* =================================================================================================================
+   Tailor Manager: the look of the website (milestone 3).
+   One set of colours, sizes and parts, used by every page. Navy and brass from the logo, on a warm, light background.
+   The page titles use the serif from the logo; everything inside the orders uses the plain sans-serif, so the
+   content reads like a tool and not like a poster.
+   ================================================================================================================= */
 
-/* The page: a tailor's workshop. Navy menu, warm cloth background, brass accent */
 :root {
     --navy: #1e2a3a;
-    --navy-light: #2f3e52;
-    --cloth: #f7f3ec;
-    --paper: #ffffff;
-    --thread: #d9d0c1;
-    --ink: #2b2b2b;
+    --navy-hover: #2c3c52;
     --brass: #b08d57;
+    --brass-soft: #f3ece0;
+    --background: #f6f3ee;
+    --surface: #ffffff;
+    --border: #e4ded3;
+    --border-strong: #cfc6b8;
+    --ink: #1f2328;
+    --muted: #6b6f76;
     --danger: #a33a3a;
+    --danger-soft: #fbeaea;
+    --success: #2e6b3f;
+    --success-soft: #e8f3eb;
+    --radius: 12px;
+    --radius-small: 8px;
+    --shadow: 0 1px 2px rgba(16, 24, 40, 0.05), 0 1px 3px rgba(16, 24, 40, 0.04);
+    --sans: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+    --serif: Georgia, "Times New Roman", serif;
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
 }
 
 body {
     margin: 0;
-    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-family: var(--sans);
+    font-size: 15px;
     line-height: 1.5;
     color: var(--ink);
-    background: var(--cloth);
+    background: var(--background);
+}
+
+h1:focus {
+    outline: none;
 }
 
 h1,
-h2 {
-    font-family: Georgia, "Times New Roman", serif;
+h2,
+h3 {
+    margin: 0;
+    color: var(--ink);
+    font-weight: 650;
+    line-height: 1.25;
+}
+
+a {
     color: var(--navy);
-    font-weight: 600;
-}
-
-nav {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 1.25rem;
-    padding: 0.85rem 1.5rem;
-    background: var(--navy);
-    border-bottom: 3px solid var(--brass);
-}
-
-nav a {
-    color: #f1ece3;
-    font-weight: 600;
-    text-decoration: none;
-}
-
-nav a:hover,
-nav a.active {
-    color: var(--brass);
-}
-
-main {
-    max-width: 1100px;
-    margin: 0 auto;
-    padding: 1.5rem;
 }
 
 img {
     max-width: 100%;
 }
 
-/* The order's status on the order page */
-.status {
-    display: inline-block;
-    padding: 0.15rem 0.6rem;
-    font-size: 0.8rem;
+p {
+    margin: 0 0 0.5rem;
+}
+
+ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+/* ---------- The page frame: the menu down the left, and the page ---------- */
+
+.app {
+    display: grid;
+    grid-template-columns: 84px 1fr;
+    min-height: 100vh;
+    /* The rail's colour runs the full height, also on a long page. */
+    background: linear-gradient(to right, var(--navy) 84px, transparent 84px);
+}
+
+nav.menu {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.25rem;
+    padding: 0.9rem 0.5rem;
+    background: var(--navy);
+    overflow-y: auto;
+}
+
+nav.menu .logo {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 0.9rem;
+}
+
+nav.menu .logo img {
+    border-radius: 10px;
+}
+
+nav.menu .menu-item {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.2rem;
+    width: 100%;
+    padding: 0.55rem 0.2rem;
+    font: inherit;
+    font-size: 0.7rem;
     font-weight: 600;
+    line-height: 1.15;
+    text-align: center;
+    color: #d5dbe4;
+    background: none;
+    border: none;
+    border-radius: 10px;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+nav.menu .menu-item:hover {
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.08);
+}
+
+nav.menu .menu-item .icon {
+    font-size: 1.3rem;
+    line-height: 1;
+}
+
+nav.menu .menu-item .count {
+    position: absolute;
+    top: 0.3rem;
+    left: calc(50% + 0.45rem);
+    min-width: 1.2rem;
+    padding: 0 0.3rem;
+    font-size: 0.68rem;
+    line-height: 1.2rem;
+    color: var(--navy);
+    background: var(--brass);
     border-radius: 999px;
-    background: #e8e2d6;
+}
+
+nav.menu .menu-bottom {
+    margin-top: auto;
+    padding-top: 0.75rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+main {
+    min-width: 0;
+    padding: 1.75rem 2rem 3rem;
+}
+
+/* A page title, with a line under it in small letters. */
+.page-header,
+main > h1 {
+    margin-bottom: 1.25rem;
+}
+
+.page-header h1,
+main > h1 {
+    font-family: var(--serif);
+    font-size: 1.85rem;
+    font-weight: 600;
     color: var(--navy);
 }
 
-/* Forms */
-input,
-select,
-textarea {
-    font: inherit;
-    padding: 0.45rem 0.6rem;
-    background: var(--paper);
-    border: 1px solid var(--thread);
-    border-radius: 6px;
+.subtitle {
+    margin: 0.2rem 0 0;
+    color: var(--muted);
 }
 
-input:focus,
-select:focus,
-textarea:focus {
-    outline: 2px solid var(--brass);
-    outline-offset: 1px;
+/* ---------- Cards ---------- */
+
+.card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 1.1rem 1.25rem;
+    margin-bottom: 1.25rem;
 }
 
-/* Buttons, and links that look like buttons */
+/* The title of a card: small capitals, so the content is what stands out. */
+.card > h2,
+.card > h3,
+.card h3 {
+    margin: 0 0 0.75rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+}
+
+/* ---------- Buttons and fields ---------- */
+
 button,
 .button {
-    display: inline-block;
-    padding: 0.5rem 1rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    min-height: 2.4rem;
+    padding: 0.45rem 1rem;
     font: inherit;
     font-weight: 600;
     color: #ffffff;
     background: var(--navy);
-    border: none;
-    border-radius: 6px;
+    border: 1px solid var(--navy);
+    border-radius: var(--radius-small);
     text-decoration: none;
     cursor: pointer;
+    white-space: nowrap;
 }
 
 button:hover,
 .button:hover {
-    background: var(--navy-light);
+    background: var(--navy-hover);
+    border-color: var(--navy-hover);
 }
 
-.button-secondary {
+button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.button-secondary,
+button.button-secondary {
     color: var(--navy);
-    background: transparent;
-    border: 1px solid var(--navy);
+    background: var(--surface);
+    border-color: var(--border-strong);
 }
 
-.button-secondary:hover {
-    color: #ffffff;
+.button-secondary:hover,
+button.button-secondary:hover {
+    background: var(--brass-soft);
+    border-color: var(--brass);
 }
 
-/* Each customer's orders in the search results, one per line */
-.results .orders a {
-    display: block;
-    margin-left: 1rem;
+.button-small,
+button.button-small {
+    min-height: 2rem;
+    padding: 0.25rem 0.7rem;
+    font-size: 0.85rem;
 }
 
-/* Messages from the API, like a wrong password or a rule that stops */
-.error {
-    padding: 0.6rem 0.9rem;
-    color: var(--danger);
-    background: #f8e5e5;
-    border-left: 4px solid var(--danger);
-    border-radius: 4px;
-}
-
-/* Small screens: less space around the content */
-@media (max-width: 600px) {
-    main {
-        padding: 1rem;
-    }
-
-    nav {
-        gap: 0.75rem;
-        padding: 0.75rem 1rem;
-    }
-}
-
-/* Milestone 2: the layout from the mockups (§4, Web pages). */
-
-/* The menu down the left side, with an icon and a name per item, and the page to the right of it. */
-.app {
-    display: grid;
-    grid-template-columns: 13rem 1fr;
-    min-height: 100vh;
-}
-
-.app main {
-    max-width: none;
-    margin: 0;
-}
-
-nav.menu {
-    flex-direction: column;
-    flex-wrap: nowrap;
-    gap: 0.25rem;
-    border-bottom: none;
-    border-right: 3px solid var(--brass);
-}
-
-nav.menu .menu-item {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 0.4rem 0.6rem;
-    border: none;
-    background: none;
-    text-align: left;
+input,
+select,
+textarea {
+    min-height: 2.4rem;
+    padding: 0.4rem 0.65rem;
     font: inherit;
-    cursor: pointer;
-    color: inherit;
-    text-decoration: none;
+    color: var(--ink);
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-small);
 }
 
-nav.menu .menu-item {
-    color: #f1ece3;
-    font-weight: 600;
+input:focus,
+select:focus,
+textarea:focus,
+button:focus-visible,
+summary:focus-visible {
+    outline: 2px solid var(--brass);
+    outline-offset: 1px;
 }
 
-nav.menu .menu-item:hover {
-    color: var(--brass);
-}
-
-nav.menu .count {
-    margin-left: auto;
-    font-weight: bold;
-}
-
-/* A window over the page: new order and new customer. */
-.window-backdrop {
-    position: fixed;
-    inset: 0;
-    background: rgba(0, 0, 0, 0.35);
+label {
     display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 100;
-}
-
-.window {
-    background: white;
-    border-radius: 8px;
-    padding: 1rem 1.5rem;
-    width: min(40rem, 95vw);
-    max-height: 90vh;
-    overflow: auto;
-}
-
-.window header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-}
-
-.window .steps {
-    display: flex;
-    gap: 1rem;
-    padding: 0;
-    list-style: none;
+    flex-direction: column;
+    gap: 0.25rem;
     font-size: 0.85rem;
-    color: #777;
+    font-weight: 600;
+    color: var(--muted);
 }
 
-.window .steps li.current {
-    color: black;
-    font-weight: bold;
+label input,
+label select {
+    font-weight: 400;
 }
 
-.window footer {
+/* The forms in the cards: the fields under each other, the full width of the card. */
+.card form,
+details form {
     display: flex;
-    justify-content: space-between;
-    margin-top: 1rem;
-}
-
-/* The order page: the actions on the left, the order and its timeline in the middle, the details on the right. */
-.order-page {
-    display: grid;
-    grid-template-columns: 14rem 1fr 16rem;
-    gap: 1.5rem;
-    align-items: start;
-}
-
-.order-page nav.actions {
     flex-direction: column;
     gap: 0.5rem;
-    padding: 0;
-    background: none;
-    border: none;
-}
-
-.order-page aside.details {
-    position: sticky;
-    top: 1rem;
-    border-left: 1px solid #ddd;
-    padding-left: 1rem;
-}
-
-.timeline {
-    max-height: 70vh;
-    overflow-y: auto;
-}
-
-.timeline .date {
-    border-bottom: 1px solid #ddd;
-    font-size: 0.9rem;
-    color: #555;
-}
-
-.timeline ul {
-    list-style: none;
-    padding: 0;
-}
-
-.timeline li.entry {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    padding: 0.3rem 0;
-}
-
-.timeline .who,
-.timeline .time {
-    color: #777;
-    font-size: 0.85rem;
-}
-
-.notifications li.unread {
-    font-weight: bold;
-}
-
-/* The signature pad in the new order window (milestone 3): white like paper, and as wide as the window. */
-.signature-pad {
-    display: block;
-    width: 100%;
-    max-width: 600px;
-    height: auto;
-    aspect-ratio: 3 / 1;
-    background: #fff;
-    border: 1px solid #c8c8c8;
-    border-radius: 6px;
     margin: 0.5rem 0;
 }
 
-/* The signature on the order page. */
-img.signature {
-    max-width: 300px;
-    background: #fff;
-    border: 1px solid #e0e0e0;
-    border-radius: 6px;
+.card form input,
+.card form select,
+details form input,
+details form select {
+    width: 100%;
 }
 
-/* ---------------------------------------------------------------------------------------------------------------
-   The look of the mockups (Documentation/mockups, milestone 3): cards with rounded corners and a line under the
-   title, the start pages in two columns, the steps of the new order window down the left, and the timeline as a
-   line with an icon in a circle for each entry. These rules come last, so they win over the ones above.
-   --------------------------------------------------------------------------------------------------------------- */
-
-.card {
-    background: var(--paper);
-    border: 1.5px solid var(--navy);
-    border-radius: 14px;
-    padding: 0.75rem 1rem 1rem;
-    margin-bottom: 1rem;
+/* A choice that opens a form, like "Propose a change to the customer". */
+details {
+    margin: 0.5rem 0;
 }
 
-/* The title of a card, with the line under it like in the mockups. */
-.card > h2,
-.card > h3 {
-    margin: 0 -1rem 0.75rem;
-    padding: 0 1rem 0.4rem;
-    border-bottom: 1.5px solid var(--navy);
-    font-size: 1.05rem;
-}
-
-.card ul {
+details > summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-weight: 600;
+    color: var(--navy);
+    cursor: pointer;
     list-style: none;
-    padding: 0;
-    margin: 0;
 }
 
-.card li {
-    padding: 0.2rem 0;
+details > summary::-webkit-details-marker {
+    display: none;
 }
 
-.card .empty {
-    color: #777;
+details > summary::before {
+    content: "+";
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.2rem;
+    height: 1.2rem;
+    font-size: 0.9rem;
+    color: var(--brass);
+    border: 1px solid var(--brass);
+    border-radius: 50%;
+}
+
+details[open] > summary::before {
+    content: "−";
+}
+
+details[open] {
+    padding: 0.75rem;
+    background: #faf8f4;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-small);
+}
+
+.hint {
+    margin: 0.4rem 0;
+    font-size: 0.85rem;
+    color: var(--muted);
+}
+
+/* ---------- Messages ---------- */
+
+.error,
+.success {
+    padding: 0.65rem 0.9rem;
+    border-radius: var(--radius-small);
+    font-size: 0.92rem;
+}
+
+.error {
+    color: var(--danger);
+    background: var(--danger-soft);
+    border: 1px solid #efc9c9;
+}
+
+.success {
+    color: var(--success);
+    background: var(--success-soft);
+    border: 1px solid #c6e2cd;
+}
+
+.empty,
+.list-empty {
+    margin: 0.25rem 0;
+    color: var(--muted);
     font-style: italic;
 }
 
-/* The start pages: the main cards to the left, the smaller ones to the right, and the queues across the page. */
+/* The status as a small label, with its icon. */
+.status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.15rem 0.65rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--navy);
+    background: var(--brass-soft);
+    border-radius: 999px;
+    white-space: nowrap;
+}
+
+/* ---------- The start page, login and register ---------- */
+
+.auth-page {
+    display: flex;
+    justify-content: center;
+    padding-top: 6vh;
+}
+
+.auth-card {
+    width: min(26rem, 100%);
+    padding: 2rem;
+}
+
+.auth-card h1 {
+    margin-bottom: 1.25rem;
+    font-family: var(--serif);
+    font-size: 1.6rem;
+    color: var(--navy);
+}
+
+.auth-logo {
+    display: block;
+    margin-bottom: 1rem;
+    border-radius: 10px;
+}
+
+.auth-card form {
+    gap: 0.9rem;
+}
+
+.auth-card button[type="submit"] {
+    margin-top: 0.4rem;
+}
+
+.home-hero {
+    max-width: 36rem;
+    margin: 10vh auto 0;
+    text-align: center;
+}
+
+.home-hero .auth-logo {
+    margin: 0 auto 1rem;
+}
+
+.home-hero h1 {
+    font-family: var(--serif);
+    font-size: 2.4rem;
+    color: var(--navy);
+}
+
+.home-hero p {
+    margin: 0.75rem 0 1.5rem;
+    color: var(--muted);
+    font-size: 1.05rem;
+}
+
+.home-hero .actions {
+    display: flex;
+    gap: 0.75rem;
+    justify-content: center;
+}
+
+/* ---------- The start pages ---------- */
+
 .home-grid {
     display: grid;
-    grid-template-columns: 3fr 2fr;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
     gap: 1.25rem;
     align-items: start;
 }
@@ -368,123 +472,256 @@ img.signature {
     grid-column: 1 / -1;
 }
 
+.search-card {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.5rem;
+    align-items: center;
+}
+
+.search-card > h2,
+.search-card > .error,
+.search-card > .empty,
+.search-card > .results {
+    grid-column: 1 / -1;
+}
+
 .search-card input {
-    width: calc(100% - 6rem);
+    width: 100%;
 }
 
-.todays-fittings {
-    min-height: 20rem;
+.results li {
+    padding: 0.6rem 0;
+    border-top: 1px solid var(--border);
+    font-weight: 600;
 }
 
-.queues table {
+.results .orders a {
+    display: block;
+    margin: 0.2rem 0 0 0.75rem;
+    font-weight: 400;
+    text-decoration: none;
+}
+
+.results .orders a:hover {
+    text-decoration: underline;
+}
+
+.todays-fittings li {
+    padding: 0.45rem 0;
+    border-top: 1px solid var(--border);
+}
+
+.todays-fittings li:first-child,
+.results li:first-child {
+    border-top: none;
+}
+
+.todays-fittings a {
+    text-decoration: none;
+}
+
+/* A list of orders: one row per order, the whole row opens it. */
+.order-list li + li {
+    border-top: 1px solid var(--border);
+}
+
+a.order-row {
+    display: grid;
+    grid-template-columns: 3.5rem minmax(0, 1fr) auto;
+    grid-template-areas:
+        "number description status"
+        "number due status";
+    column-gap: 0.75rem;
+    align-items: center;
+    padding: 0.6rem 0.4rem;
+    margin: 0 -0.4rem;
+    color: var(--ink);
+    text-decoration: none;
+    border-radius: var(--radius-small);
+}
+
+a.order-row:hover {
+    background: #faf8f4;
+}
+
+a.order-row .number {
+    grid-area: number;
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    color: var(--muted);
+}
+
+a.order-row .description {
+    grid-area: description;
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+a.order-row .due {
+    grid-area: due;
+    font-size: 0.82rem;
+    color: var(--muted);
+}
+
+a.order-row .status {
+    grid-area: status;
+}
+
+.notifications li {
+    padding: 0.3rem 0;
+}
+
+.notifications button.open {
+    width: 100%;
+    justify-content: flex-start;
+    white-space: normal;
+    text-align: left;
+    font-weight: 400;
+    color: var(--ink);
+    background: none;
+    border: none;
+    padding: 0.35rem 0.4rem;
+}
+
+.notifications li.unread button.open {
+    font-weight: 700;
+}
+
+.notifications button.open::before {
+    content: "";
+    width: 0.5rem;
+    height: 0.5rem;
+    flex: none;
+    background: transparent;
+    border-radius: 50%;
+}
+
+.notifications li.unread button.open::before {
+    background: var(--brass);
+}
+
+.notifications button.open:hover {
+    background: #faf8f4;
+}
+
+/* ---------- Tables ---------- */
+
+.queues table,
+.orders-table {
     width: 100%;
     border-collapse: collapse;
 }
 
 .queues th,
-.queues td {
+.orders-table th {
+    padding: 0.55rem 0.75rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
     text-align: left;
-    padding: 0.35rem 0.5rem;
-    border-bottom: 1px solid var(--thread);
+    color: var(--muted);
+    border-bottom: 1px solid var(--border);
 }
 
-/* The new order window: the steps down the left, ✓ for the done ones and → for the current one, the fields to the right. */
-.window {
-    width: min(56rem, 95vw);
+.queues td,
+.orders-table td {
+    padding: 0.7rem 0.75rem;
+    border-bottom: 1px solid var(--border);
 }
 
-.window-body {
-    display: grid;
-    grid-template-columns: 13rem 1fr;
-    gap: 1.5rem;
-    min-height: 22rem;
+.queues tr:last-child td,
+.orders-table tr:last-child td {
+    border-bottom: none;
 }
 
-.window .steps {
-    display: block;
-    margin: 0;
-    padding: 0 1rem 0 0;
-    border-right: 1.5px solid var(--navy);
-    font-size: 0.95rem;
+.queues a {
+    font-weight: 600;
+    text-decoration: none;
 }
 
-.window .steps li {
-    padding: 0.3rem 0 0.3rem 1.4rem;
-    text-indent: -1.4rem;
+.orders-table {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    border-collapse: separate;
+    border-spacing: 0;
+    overflow: hidden;
 }
 
-.window .steps li::before {
-    display: inline-block;
-    width: 1.4rem;
-    text-indent: 0;
-    content: "";
+.orders-table tbody tr {
+    cursor: pointer;
 }
 
-.window .steps li.done {
-    color: #2e7d32;
+.orders-table tbody tr:hover td {
+    background: #faf8f4;
 }
 
-.window .steps li.done::before {
-    content: "✓";
+.orders-table td:first-child a {
+    font-weight: 700;
+    text-decoration: none;
+    font-variant-numeric: tabular-nums;
 }
 
-.window .steps li.current {
-    color: #d97706;
-    font-weight: bold;
+/* The status tabs over the list of orders. */
+.status-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-bottom: 1.1rem;
 }
 
-.window .steps li.current::before {
-    content: "→";
+.status-tabs .tab {
+    min-height: 2.1rem;
+    padding: 0.3rem 0.85rem;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--navy);
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: 999px;
 }
 
-.step-content label {
-    display: block;
-    margin-bottom: 0.75rem;
+.status-tabs .tab:hover {
+    background: var(--brass-soft);
 }
 
-.step-content input,
-.step-content select {
-    display: block;
-    width: 100%;
-    max-width: 24rem;
-    margin-top: 0.25rem;
+.status-tabs .tab.active {
+    color: #ffffff;
+    background: var(--navy);
+    border-color: var(--navy);
 }
 
-/* The order page: the actions as a compact menu to the left, the order in the middle, the cards to the right. */
+/* ---------- The order page ---------- */
+
 .order-page {
-    grid-template-columns: 13rem 1fr 18rem;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 21rem;
+    gap: 1.5rem;
+    align-items: start;
+    max-width: 1280px;
 }
 
-.order-page nav.actions {
-    display: flex;
-    background: var(--paper);
-    border: 1.5px solid var(--navy);
-    border-radius: 14px;
-    padding: 0.75rem;
-}
-
-.order-page nav.actions form {
-    display: flex;
-    flex-direction: column;
-    gap: 0.3rem;
-    padding-bottom: 0.6rem;
-    border-bottom: 1px solid var(--thread);
-}
-
-.order-page nav.actions input,
-.order-page nav.actions select,
-.order-page nav.actions button {
-    width: 100%;
-    box-sizing: border-box;
+.order-page aside.details {
+    position: sticky;
+    top: 1.5rem;
 }
 
 .order-top .order-number {
-    margin: 0;
-    color: #555;
+    margin: 0 0 0.25rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--muted);
 }
 
 .order-top h1 {
-    margin: 0.2rem 0 0;
+    font-family: var(--sans);
+    font-size: 1.6rem;
+    font-weight: 700;
 }
 
 table.lines {
@@ -494,133 +731,674 @@ table.lines {
 
 table.lines th,
 table.lines td {
+    padding: 0.5rem 0.5rem;
     text-align: left;
-    padding: 0.3rem 0.4rem;
+}
+
+table.lines th:nth-child(n + 2),
+table.lines td:nth-child(n + 2) {
+    text-align: right;
+    white-space: nowrap;
 }
 
 table.lines thead th {
-    border-bottom: 1px solid var(--thread);
-    font-weight: 600;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--muted);
+    border-bottom: 1px solid var(--border);
+}
+
+table.lines tbody td {
+    border-bottom: 1px solid var(--border);
 }
 
 table.lines tfoot td {
-    border-top: 1.5px solid var(--navy);
-    font-weight: bold;
+    padding-top: 0.75rem;
+    font-weight: 700;
 }
 
-/* The row above the timeline: Choose (note, SMS or email) and the text, in one card like the mockup. */
+/* The row above the timeline: a note, an SMS or an email. */
 form.note {
     display: flex;
     gap: 0.5rem;
-    background: var(--paper);
-    border: 1.5px solid var(--navy);
-    border-radius: 14px;
-    padding: 0.6rem;
-    margin-bottom: 1rem;
+    padding: 0.65rem;
+    margin-bottom: 0.5rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
 }
 
 form.note input {
     flex: 1;
+    min-width: 0;
 }
 
-.balance .outstanding-balance {
-    font-size: 1.4rem;
-    font-weight: bold;
+.order-main > details {
+    margin: 0 0 1.25rem;
+}
+
+.order-main > details form.communication {
+    flex-direction: row;
+    flex-wrap: wrap;
+}
+
+.order-main > details form.communication input {
+    flex: 1;
+    min-width: 12rem;
+    width: auto;
+}
+
+.order-main > details form.communication select {
+    width: auto;
+}
+
+/* The cards to the right. */
+aside.details .card p {
+    margin: 0 0 0.45rem;
+}
+
+/* The card's heading already says it, so the words are there for screen readers only. */
+.balance .outstanding-balance .label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+.balance .outstanding-balance strong {
+    display: block;
+    font-size: 1.6rem;
+    font-weight: 700;
     color: var(--navy);
+    font-variant-numeric: tabular-nums;
+}
+
+.balance .current-price,
+.balance .payment {
+    color: var(--muted);
+    font-size: 0.9rem;
+}
+
+.order-info .status {
+    margin-bottom: 0.75rem;
+}
+
+/* The next step for the order, the full width of the card. */
+.order-info > button,
+.balance > button {
+    width: 100%;
+    margin: 0.25rem 0 0.5rem;
+}
+
+.order-info .row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin: 0.5rem 0 0.25rem;
+}
+
+.order-info .row p {
     margin: 0;
 }
 
-.order-page aside.details {
-    border-left: none;
-    padding-left: 0;
+.order-info .due-date,
+.order-info .next-fitting,
+.order-info .assigned,
+.order-info .earlier-order {
+    font-size: 0.92rem;
 }
 
-.order-page aside.details form {
+form.due-date-change {
+    flex-direction: row;
+    margin-top: 0;
+}
+
+form.due-date-change input {
+    flex: 1;
+}
+
+.customer-card .customer {
+    font-weight: 600;
+}
+
+.customer-card .measurements {
+    margin-top: 1rem;
+    padding-top: 0.85rem;
+    border-top: 1px solid var(--border);
+}
+
+.customer-card .measurements li {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.2rem 0;
+    border-bottom: 1px dashed var(--border);
+}
+
+/* A measurement: the name and the centimetres on one line, the button under them. */
+form.measurement {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 4.5rem;
+    gap: 0.4rem;
+    margin-top: 0.6rem;
+}
+
+form.measurement button {
+    grid-column: 1 / -1;
+}
+
+form.edit-customer,
+.customer-privacy {
+    margin-top: 0.5rem;
+}
+
+.customer-privacy {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.3rem;
-    margin: 0.3rem 0 0.6rem;
+    gap: 0.4rem;
 }
 
-.order-page aside.details input {
-    flex: 1;
-    min-width: 6rem;
+/* The buttons for the customer are quiet: they are not the order's next step. */
+button.edit-customer,
+button.export-customer,
+button.anonymize-customer,
+button.cancel,
+button.cancel-anonymize {
+    min-height: 2rem;
+    padding: 0.25rem 0.7rem;
+    font-size: 0.85rem;
+    color: var(--navy);
+    background: var(--surface);
+    border-color: var(--border-strong);
 }
 
-/* The timeline: a line down the left, a date on the line for each day, and the icon of each entry in a circle on it. */
-.timeline ul {
-    border-left: 2px solid var(--navy);
-    margin-left: 1rem;
-    padding-left: 1.25rem;
+button.anonymize-customer,
+button.confirm-anonymize {
+    color: var(--danger);
+    border-color: #e3b9b9;
+    background: var(--surface);
+}
+
+button.confirm-anonymize:hover {
+    color: #ffffff;
+    background: var(--danger);
+}
+
+.confirm-text {
+    width: 100%;
+    font-size: 0.85rem;
+    color: var(--danger);
+}
+
+/* ---------- The timeline ---------- */
+
+.timeline {
+    margin-top: 1.25rem;
+}
+
+.timeline > h2 {
+    margin-bottom: 0.75rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
 }
 
 .timeline .date {
     display: inline-block;
-    border: 1.5px solid var(--navy);
-    border-radius: 8px;
-    padding: 0.1rem 0.6rem;
-    background: var(--paper);
-    margin: 0.75rem 0 0.25rem;
+    margin: 0.5rem 0 0.5rem;
+    padding: 0.15rem 0.7rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--muted);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+}
+
+.timeline ul {
+    margin: 0 0 0.5rem 1.05rem;
+    padding-left: 1.6rem;
+    border-left: 2px solid var(--border);
 }
 
 .timeline li.entry {
     position: relative;
-    align-items: center;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 0.75rem;
+    row-gap: 0.2rem;
+    align-items: baseline;
+    margin-bottom: 0.65rem;
+    padding: 0.65rem 0.85rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-small);
 }
 
 .timeline li.entry .icon {
     position: absolute;
-    left: -2.35rem;
-    width: 1.9rem;
-    height: 1.9rem;
+    top: 0.55rem;
+    left: -2.75rem;
     display: flex;
     align-items: center;
     justify-content: center;
-    border: 1.5px solid var(--navy);
+    width: 2.1rem;
+    height: 2.1rem;
+    font-size: 0.95rem;
+    background: var(--surface);
+    border: 2px solid var(--border);
     border-radius: 50%;
-    background: var(--paper);
 }
 
-.timeline li.entry .details {
-    flex-basis: 100%;
-    background: var(--paper);
-    border: 1px solid var(--thread);
-    border-radius: 8px;
-    padding: 0.4rem 0.6rem;
+.timeline li.entry .what {
+    font-weight: 700;
 }
 
-/* The lists under the timeline (invoices, signatures, approvals, messages) like small cards. */
-ul.invoices,
-ul.signatures,
-ul.approvals,
-ul.communications {
-    list-style: none;
-    padding: 0;
+.timeline li.entry .time {
+    grid-column: 2;
+    grid-row: 1;
+    font-size: 0.8rem;
+    color: var(--muted);
+}
+
+.timeline li.entry .who {
+    grid-column: 1 / -1;
+    font-size: 0.8rem;
+    color: var(--muted);
+}
+
+.timeline li.entry .details,
+.timeline li.entry .decisionrequest,
+.timeline li.entry .fitting {
+    grid-column: 1 / -1;
+    color: var(--ink);
+}
+
+.timeline li.entry button {
+    min-height: 1.9rem;
+    margin: 0.35rem 0.35rem 0 0;
+    padding: 0.2rem 0.7rem;
+    font-size: 0.85rem;
+}
+
+.timeline li.entry button.reject {
+    color: var(--danger);
+    background: var(--surface);
+    border-color: #e3b9b9;
+}
+
+/* The lists under the timeline: invoices, signatures, approvals and messages. */
+.order-main > h2 {
+    margin: 1.5rem 0 0.6rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
 }
 
 ul.invoices > li,
 ul.signatures > li,
 ul.approvals > li,
 ul.communications > li {
-    background: var(--paper);
-    border: 1px solid var(--thread);
-    border-radius: 8px;
-    padding: 0.4rem 0.6rem;
-    margin-bottom: 0.4rem;
+    margin-bottom: 0.5rem;
+    padding: 0.65rem 0.85rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-small);
 }
 
-/* On a narrow screen (a tablet held upright), the columns come under each other. */
-@media (max-width: 900px) {
-    .home-grid,
+form.invoice-payment {
+    flex-direction: row;
+    margin: 0.5rem 0 0;
+}
+
+form.invoice-payment input {
+    flex: 1;
+}
+
+img.signature {
+    display: block;
+    max-width: 280px;
+    margin: 0.4rem 0;
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-small);
+}
+
+.signed-text {
+    font-family: var(--sans);
+    font-size: 0.85rem;
+    white-space: pre-wrap;
+}
+
+/* ---------- The windows: new order and new customer ---------- */
+
+.window-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    background: rgba(20, 27, 38, 0.45);
+}
+
+.window {
+    width: min(40rem, 100%);
+    max-height: 92vh;
+    overflow: auto;
+    padding: 0 1.5rem 1.25rem;
+    background: var(--surface);
+    border-radius: 14px;
+    box-shadow: 0 20px 50px rgba(16, 24, 40, 0.25);
+}
+
+.new-order-window {
+    width: min(58rem, 100%);
+}
+
+.window > header {
+    position: sticky;
+    top: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem 0;
+    margin-bottom: 1rem;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+}
+
+.window > header h2 {
+    font-size: 1.2rem;
+}
+
+.window button.close {
+    min-height: 2rem;
+    width: 2rem;
+    padding: 0;
+    color: var(--muted);
+    background: none;
+    border: none;
+    font-size: 1.1rem;
+}
+
+.window button.close:hover {
+    color: var(--ink);
+    background: #f1eee8;
+}
+
+.window-body {
+    display: grid;
+    grid-template-columns: 13rem minmax(0, 1fr);
+    gap: 1.75rem;
+    min-height: 22rem;
+}
+
+.window .steps {
+    margin: 0;
+    padding: 0 1rem 0 0;
+    border-right: 1px solid var(--border);
+    counter-reset: step;
+}
+
+.window .steps li {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.45rem 0;
+    font-size: 0.9rem;
+    color: var(--muted);
+}
+
+.window .steps li::before {
+    counter-increment: step;
+    content: counter(step);
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    border: 1.5px solid var(--border-strong);
+    border-radius: 50%;
+}
+
+.window .steps li.done {
+    color: var(--success);
+}
+
+.window .steps li.done::before {
+    content: "✓";
+    color: #ffffff;
+    background: var(--success);
+    border-color: var(--success);
+}
+
+.window .steps li.current {
+    color: var(--navy);
+    font-weight: 700;
+}
+
+.window .steps li.current::before {
+    content: "→";
+    color: #ffffff;
+    background: var(--brass);
+    border-color: var(--brass);
+}
+
+.step-content label {
+    margin-bottom: 0.85rem;
+}
+
+.step-content input,
+.step-content select {
+    width: 100%;
+    max-width: 28rem;
+}
+
+.step-content form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    max-width: 28rem;
+}
+
+.step-content table.summary {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.step-content table.summary td {
+    padding: 0.45rem 0.25rem;
+    border-bottom: 1px solid var(--border);
+}
+
+.step-content table.summary td:last-child {
+    text-align: right;
+}
+
+.window footer {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-top: 1.25rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
+}
+
+.window footer .next,
+.window footer .sign {
+    margin-left: auto;
+}
+
+.window footer .previous {
+    color: var(--navy);
+    background: var(--surface);
+    border-color: var(--border-strong);
+}
+
+/* The signature pad: white like paper, with a line to sign on. */
+.signature-pad {
+    display: block;
+    width: 100%;
+    max-width: 600px;
+    height: auto;
+    aspect-ratio: 3 / 1;
+    margin: 0.5rem 0;
+    background: linear-gradient(to top, transparent 22%, var(--border-strong) 22%, var(--border-strong) calc(22% + 1px), transparent calc(22% + 1px)), #ffffff;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-small);
+    touch-action: none;
+}
+
+.confirmation {
+    color: var(--muted);
+    font-size: 0.9rem;
+}
+
+/* The new customer form, in its window and in step 2. */
+.new-customer-window form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+}
+
+/* ---------- The error bar from Blazor ---------- */
+
+#blazor-error-ui {
+    display: none;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 1000;
+    padding: 0.6rem 1.25rem;
+    color: #ffffff;
+    background: var(--danger);
+}
+
+#blazor-error-ui .dismiss {
+    float: right;
+    cursor: pointer;
+}
+
+#blazor-error-ui a {
+    color: #ffffff;
+}
+
+/* ---------- Narrow screens: a tablet held upright, and phones ---------- */
+
+@media (max-width: 1100px) {
     .order-page,
+    .home-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .order-page aside.details {
+        position: static;
+    }
+}
+
+@media (max-width: 760px) {
+    main {
+        padding: 1.25rem 1rem 2rem;
+    }
+
     .window-body {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
     }
 
     .window .steps {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.25rem 0.75rem;
+        padding: 0 0 0.75rem;
         border-right: none;
-        border-bottom: 1.5px solid var(--navy);
-        padding-bottom: 0.5rem;
+        border-bottom: 1px solid var(--border);
     }
 }
 
+/* ---------- The steps of the new order window ---------- */
+
+.step-content > input,
+.step-content > button {
+    margin-bottom: 0.5rem;
+}
+
+.step-content > input {
+    margin-right: 0.4rem;
+}
+
+.chosen-customer {
+    padding: 0.6rem 0.8rem;
+    font-weight: 600;
+    color: var(--success);
+    background: var(--success-soft);
+    border-radius: var(--radius-small);
+}
+
+.step-content ul.customer-results li,
+.step-content ul.products li,
+.step-content ul.lines li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.45rem 0;
+    border-bottom: 1px solid var(--border);
+}
+
+.step-content ul.customer-results button,
+.step-content ul.products button,
+.step-content ul.lines button {
+    min-height: 1.9rem;
+    padding: 0.2rem 0.7rem;
+    font-size: 0.85rem;
+}
+
+.step-content ul.lines button.remove-line {
+    color: var(--danger);
+    background: var(--surface);
+    border-color: #e3b9b9;
+}
+
+.step-content .manual-line {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 0.85rem 0;
+}
+
+.step-content .manual-line input {
+    flex: 1;
+    min-width: 8rem;
+    width: auto;
+}
+
+.step-content button.add-customer {
+    color: var(--navy);
+    background: var(--surface);
+    border-color: var(--border-strong);
+}
+
+/* Clearing the signature is a quiet choice next to the pad. */
+button.clear-signature {
+    min-height: 2rem;
+    padding: 0.25rem 0.7rem;
+    font-size: 0.85rem;
+    color: var(--navy);
+    background: var(--surface);
+    border-color: var(--border-strong);
+}

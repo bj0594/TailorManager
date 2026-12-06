@@ -92,7 +92,7 @@ else
             @* The outstanding payment, like the mockup, with the payment when the order is ready, and the invoices. *@
             <section class="balance card">
                 <h2>Outstanding payment</h2>
-                <p class="outstanding-balance">Outstanding balance: @_item.OutstandingBalance kr</p>
+                <p class="outstanding-balance"><span class="label">Outstanding balance:</span> <strong>@_item.OutstandingBalance kr</strong></p>
                 <p class="current-price">Agreed price: @_item.CurrentAgreedPrice kr</p>
                 <p class="payment">@(_item.IsCovered ? "Covered" : "Payable")</p>
                 @if (Tokens.Role == Roles.FrontDesk)
