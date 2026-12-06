@@ -27,6 +27,23 @@ public partial class OrderDetailsPageTests
     }
 
     [Fact]
+    public void OrderDetailsPage_Approvals_AreShownInWordsWithoutTheSignaturesId()
+    {
+        // Arrange: the order confirmation signed on the tablet, which refers to the signature by its id
+        var signature = new SignatureDto(Guid.NewGuid(), Examples.CustomerName, DateTimeOffset.Now, "The order");
+        var approval = new CustomerApprovalDto(Guid.NewGuid(), "InitialOrder", "SignedForm", signature.Id.ToString(), 650m);
+        var order = TestDtos.NewOrder() with { Signatures = [signature], CustomerApprovals = [approval] };
+
+        // Act
+        var page = RenderOrder(order);
+
+        // Assert
+        var line = Assert.Single(page.FindAll("ul.approvals li")).TextContent;
+        Assert.Contains("The order, signed on the tablet, 650 kr", line);
+        Assert.DoesNotContain(signature.Id.ToString(), line);
+    }
+
+    [Fact]
     public void OrderDetailsPage_RecordInspectionFee_ShowsTheAgreement()
     {
         // Arrange
