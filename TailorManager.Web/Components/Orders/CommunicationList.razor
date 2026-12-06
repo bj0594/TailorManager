@@ -3,7 +3,7 @@
 <ul class="communications">
     @foreach (var message in Order.Communications ?? [])
     {
-        <li>@message.OccurredAt.ToLocalTime().ToString("g"), @message.Channel @message.Direction: @message.Content (@message.Outcome)</li>
+        <li><span class="time">@message.OccurredAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</span> @MessageWords.For(message)</li>
     }
 </ul>
 

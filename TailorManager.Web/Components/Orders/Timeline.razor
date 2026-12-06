@@ -48,8 +48,7 @@
         }
         if (Order.Communications?.FirstOrDefault(c => c.Id == entry.RelatedEntityId) is { } message)
         {
-            var direction = message.Direction == "Incoming" ? "from the customer" : "to the customer";
-            return $"{message.Channel} {direction}: {message.Content} ({message.Outcome})";
+            return MessageWords.For(message);
         }
         return entry.Note;
     }
