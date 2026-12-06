@@ -493,18 +493,16 @@ details[open] {
 .results li {
     padding: 0.6rem 0;
     border-top: 1px solid var(--border);
+}
+
+.results .customer-name {
+    margin: 0 0 0.25rem;
     font-weight: 600;
 }
 
-.results .orders a {
-    display: block;
-    margin: 0.2rem 0 0 0.75rem;
-    font-weight: 400;
-    text-decoration: none;
-}
-
-.results .orders a:hover {
-    text-decoration: underline;
+/* The customer's orders, as the same rows as the order lists. */
+.results .orders {
+    padding-left: 0.4rem;
 }
 
 .todays-fittings li {
