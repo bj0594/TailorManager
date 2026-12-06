@@ -1400,3 +1400,10 @@ button.clear-signature {
     background: var(--surface);
     border-color: var(--border-strong);
 }
+
+ul.communications .time {
+    margin-right: 0.5rem;
+    font-size: 0.85rem;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+}
