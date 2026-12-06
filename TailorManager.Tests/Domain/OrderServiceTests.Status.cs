@@ -35,4 +35,18 @@ public partial class OrderServiceTests
         Assert.Throws<InvalidOrderStatusException>(() => _service.ChangeStatus(delivered.Id, OrderStatus.InProgress, _app.Employee));
         Assert.Equal(OrderStatus.InProgress, _service.GetOrder(order.Id).Status);
     }
+
+    [Fact]
+    public void ChangeStatus_ToReadyForPickup_TellsTheCustomer()
+    {
+        // Arrange: the fitting showed that the garment is done
+        var order = _service.ScheduleFitting(_app.AddOrderInProgress().Id, new DateTimeOffset(2026, 11, 10, 10, 0, 0, TimeSpan.Zero), _app.Employee);
+
+        // Act
+        var result = _service.ChangeStatus(order.Id, OrderStatus.ReadyForPickup, _app.Employee);
+
+        // Assert: like Ready for pickup, the customer gets the message, and the order is on the pickup lists
+        Assert.Equal(_app.Clock.GetUtcNow(), result.ReadyForPickupAt);
+        Assert.Contains(result.Communications, c => c.Channel == CommunicationChannel.SMS && c.Content.Contains("klar"));
+    }
 }
