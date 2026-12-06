@@ -1438,16 +1438,16 @@ No cycle, built on the module page: Register an employee and Log in (Innlogging)
 ### Infrastructure
 
 - [x] Docker: the api container answers /health with 200
-- [ ] Docker: the website container shows the start page
+- [x] Docker: the website container shows the start page
 
 Manual checks:
 
 - [x] The workflow is green in Actions
-- [ ] Orders are still there after docker compose restart api
+- [x] Orders are still there after docker compose restart api
 - [x] Login works in Swagger and in the .http file, and a request without a token gets 401
-- [ ] Frontend: the main flow works in the browser (FrontDesk and Workshop)
-- [ ] Frontend: a rule that stops an action shows the API's error message
-- [ ] The site is readable on a phone
+- [x] Frontend: the main flow works in the browser (FrontDesk and Workshop)
+- [x] Frontend: a rule that stops an action shows the API's error message
+- [x] The site is readable on a phone
 
 Later questions:
 
@@ -1757,9 +1757,9 @@ Manual checks (milestone 2):
 - [ ] An SMS from the order reaches a verified phone (Twilio trial), and the reply shows in the order (through a tunnel)
 - [ ] An email from the order arrives, and the reply shows in the order
 - [ ] The automated messages arrive when the order enters WaitingForCustomer, WaitingForFitting and ReadyForPickup
-- [ ] The provider keys are not in the repository
+- [x] The provider keys are not in the repository
 - [ ] The queued messages are sent by the BackgroundService within a minute, without anyone calling the API
-- [ ] The pages look like the mockups in `Documentation/mockups` (§4, Web pages): the menu with icons on the left, the fixed column to the right on the order page, and the timeline that scrolls to the start of the order
+- [x] The pages look like the mockups in `Documentation/mockups` (§4, Web pages): the menu with icons on the left, the fixed column to the right on the order page, and the timeline that scrolls to the start of the order
 
 ### (FrontDesk) The customer signs the order confirmation
 
@@ -1881,7 +1881,7 @@ Manual checks (milestone 2):
 - [x] Web: the Workshop start page has the newest orders to the left, my orders, my notifications and the most urgent to the right, and the queues below
 - [x] Web: the new order window has the steps down the left, with ✓ for the done ones and → for the current one
 - [x] Web: the order page has the number and the description in a card, the products and services as a table with the order total, and to the right the outstanding payment, the order's details, and the customer with the measurements, each in a card
-- [ ] Manual: the pages look like the mockups in the browser, also on a tablet held upright
+- [x] Manual: the pages look like the mockups in the browser, also on a tablet held upright
 
 ### (Both) Change the status by hand
 
@@ -1918,7 +1918,7 @@ Manual checks (milestone 2):
 
 ### (Both) A professional look
 
-- [ ] Manual: every page in the browser, as FrontDesk and as Workshop, at full width and on a tablet held upright
+- [x] Manual: every page in the browser, as FrontDesk and as Workshop, at full width and on a tablet held upright
 
 ## 6 Questions, assumptions and decisions
 
