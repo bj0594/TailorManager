@@ -64,7 +64,7 @@ public partial class OrderDetailsPageTests
         page.WaitForAssertion(() =>
         {
             Assert.Contains((order.Id, "WaitingForCustomer"), _orders.StatusChanges);
-            Assert.Contains("WaitingForCustomer", page.Find(".status").TextContent);
+            Assert.Contains("Waiting for customer", page.Find(".status").TextContent);
         });
     }
 }

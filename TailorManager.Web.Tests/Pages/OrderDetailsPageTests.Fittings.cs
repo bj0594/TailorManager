@@ -24,7 +24,7 @@ public partial class OrderDetailsPageTests
         page.WaitForAssertion(() =>
         {
             Assert.Contains((order.Id, scheduledAt), _orders.ScheduledFittings);
-            Assert.Contains("WaitingForFitting", page.Find(".status").TextContent);
+            Assert.Contains("Waiting for fitting", page.Find(".status").TextContent);
             Assert.Single(page.FindAll(".timeline li.FittingScheduled"));
         });
     }

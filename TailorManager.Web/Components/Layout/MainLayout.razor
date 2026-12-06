@@ -28,7 +28,7 @@
         {
             <a class="menu-item" href="workshop/orders/@queue.Status">
                 <span class="icon">@StatusIcons.For(queue.Status)</span>
-                <span class="name">@queue.Status</span>
+                <span class="name">@StatusIcons.Label(queue.Status)</span>
                 <span class="count">@(queue.Payable + queue.Covered)</span>
             </a>
         }

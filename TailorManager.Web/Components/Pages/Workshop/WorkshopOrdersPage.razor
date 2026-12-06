@@ -37,7 +37,7 @@ else
                 <tr class="order-row" @onclick="() => Open(order)">
                     <td><a href="orders/@order.Id">@order.OrderNumber</a></td>
                     <td>@order.WorkDescription</td>
-                    <td><span class="status">@StatusIcons.For(order.Status) @order.Status</span></td>
+                    <td><span class="status">@StatusIcons.For(order.Status) @StatusIcons.Label(order.Status)</span></td>
                     <td>@(order.DueDate?.ToString("dd.MM.yyyy") ?? "–")</td>
                     <td>@(order.AssignedEmployeeName ?? "–")</td>
                 </tr>

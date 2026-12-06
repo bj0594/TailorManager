@@ -65,7 +65,7 @@ public class WorkshopHomePageTests : PageTestContext
         page.WaitForAssertion(() =>
         {
             var row = page.Find(".queues tr.queue");
-            Assert.Contains("InProgress", row.TextContent);
+            Assert.Contains("In progress", row.TextContent);
             Assert.Equal("2", row.QuerySelector(".payable")!.TextContent);
             Assert.Equal("1", row.QuerySelector(".covered")!.TextContent);
         });

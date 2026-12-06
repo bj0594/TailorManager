@@ -56,7 +56,7 @@ public partial class OrderDetailsPageTests : PageTestContext
         page.WaitForAssertion(() =>
         {
             Assert.Contains(order.Id, _orders.StartIds);
-            Assert.Contains("InProgress", page.Find(".status").TextContent);
+            Assert.Contains("In progress", page.Find(".status").TextContent);
         });
     }
 
@@ -139,7 +139,7 @@ public partial class OrderDetailsPageTests : PageTestContext
         page.WaitForAssertion(() =>
         {
             Assert.Contains(order.Id, _orders.ReadyForPickupIds);
-            Assert.Contains("ReadyForPickup", page.Find(".status").TextContent);
+            Assert.Contains("Ready for pickup", page.Find(".status").TextContent);
         });
     }
 

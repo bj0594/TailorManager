@@ -55,7 +55,7 @@ public partial class OrderDetailsPageTests
 
         // Assert
         var details = page.Find("aside.details");
-        Assert.Contains("WaitingForFitting", details.QuerySelector(".status")!.TextContent);
+        Assert.Contains("Waiting for fitting", details.QuerySelector(".status")!.TextContent);
         Assert.Contains("Ola N.", details.QuerySelector(".assigned")!.TextContent);
         Assert.Contains("07.12.2026", details.QuerySelector(".due-date")!.TextContent);
         var customer = details.QuerySelector(".customer")!.TextContent;

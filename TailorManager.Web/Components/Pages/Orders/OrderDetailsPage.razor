@@ -115,7 +115,7 @@ else
             @* The order: the status and the next step, who has it, the due date and the fittings. *@
             <section class="order-info card">
                 <h2>Order</h2>
-                <p class="status">Status: @StatusIcons.For(_item.Status) @_item.Status</p>
+                <p class="status">Status: @StatusIcons.For(_item.Status) @StatusIcons.Label(_item.Status)</p>
                 @if (Tokens.Role == Roles.Workshop)
                 {
                     if (Is("Submitted"))

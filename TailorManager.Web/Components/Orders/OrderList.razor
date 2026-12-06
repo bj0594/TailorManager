@@ -12,7 +12,7 @@
                 <span class="number">@order.OrderNumber</span>
                 <span class="description">@order.WorkDescription</span>
                 <span class="due">@(order.DueDate is { } due ? "Due " + due.ToString("dd.MM.yyyy") : "")</span>
-                <span class="status">@StatusIcons.For(order.Status) @order.Status</span>
+                <span class="status">@StatusIcons.For(order.Status) @StatusIcons.Label(order.Status)</span>
             </a>
         </li>
     }

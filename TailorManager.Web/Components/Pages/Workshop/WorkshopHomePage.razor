@@ -49,7 +49,7 @@
                 @foreach (var queue in _queues)
                 {
                     <tr class="queue">
-                        <td><a href="workshop/orders/@queue.Status">@StatusIcons.For(queue.Status) @queue.Status</a></td>
+                        <td><a href="workshop/orders/@queue.Status">@StatusIcons.For(queue.Status) @StatusIcons.Label(queue.Status)</a></td>
                         <td class="payable">@queue.Payable</td>
                         <td class="covered">@queue.Covered</td>
                     </tr>

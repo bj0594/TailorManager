@@ -6,7 +6,7 @@
     <select @bind="_status">
         @foreach (var status in Statuses.Where(s => s != Order.Status))
         {
-            <option value="@status">@status</option>
+            <option value="@status">@StatusIcons.Label(status)</option>
         }
     </select>
     <button type="submit" class="button-secondary">Change status</button>

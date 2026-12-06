@@ -23,7 +23,7 @@ public partial class OrderDetailsPageTests
         page.WaitForAssertion(() =>
         {
             Assert.Contains((order.Id, Examples.ProposedWorkChange, (decimal?)Examples.ProposedPriceAdjustment), _orders.DecisionRequests);
-            Assert.Contains("WaitingForCustomer", page.Find(".status").TextContent);
+            Assert.Contains("Waiting for customer", page.Find(".status").TextContent);
         });
     }
 
