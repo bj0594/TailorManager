@@ -31,7 +31,7 @@ public class AuthService
         username = Normalize(username);
         if (_users.GetByUsername(username) is not null)
         {
-            throw new InvalidOperationException("Username is already taken.");
+            throw new InvalidOperationException("That email is already registered.");
         }
 
         if (!KnownRoles.Contains(role))

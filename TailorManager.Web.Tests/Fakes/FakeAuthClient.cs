@@ -6,7 +6,7 @@ namespace TailorManager.Web.Tests;
 public class FakeAuthClient : IAuthClient
 {
     public bool Succeeds { get; set; }
-    public string Error { get; set; } = "Username is already taken.";
+    public string Error { get; set; } = "That email is already registered.";
 
     public Task<bool> LoginAsync(string username, string password) => Task.FromResult(Succeeds);
     public Task<string?> RegisterAsync(string username, string password, string firstName, string lastName, string role) => Task.FromResult<string?>(Succeeds ? null : Error);

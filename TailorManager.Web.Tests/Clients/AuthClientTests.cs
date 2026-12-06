@@ -62,13 +62,13 @@ public class AuthClientTests
     public async Task RegisterAsync_UsernameTaken_ReturnsTheMessage()
     {
         // Arrange
-        _handler.Respond("/auth/register", "Username is already taken.", HttpStatusCode.Conflict);
+        _handler.Respond("/auth/register", "That email is already registered.", HttpStatusCode.Conflict);
 
         // Act
         var error = await _auth.RegisterAsync("anna", "Secret-123", "Anna", "Hansen", Roles.FrontDesk);
 
         // Assert
-        Assert.Equal("Username is already taken.", error);
+        Assert.Equal("That email is already registered.", error);
     }
 
     [Fact]
