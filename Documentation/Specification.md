@@ -1905,6 +1905,8 @@ Manual checks (milestone 2):
 - [x] Web: the FrontDesk search shows each customer's orders as the same rows
 - [x] Web: the status, the order type, the timeline, the messages and the approvals are in words ("Waiting for customer", "New garment", "In person from the customer", "The order, signed on the tablet")
 - [x] Web: the lists of approvals and messages are hidden when there are none
+- [x] Web: the list for a status has the status in words as its heading
+- [x] Web: a customer without email is shown as "name, phone", with no empty comma
 
 ### (Both) Log in with the work email
 
