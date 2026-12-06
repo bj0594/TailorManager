@@ -35,6 +35,7 @@ public class FakeOrdersClient : IOrdersClient
     public List<(Guid Id, Guid InvoiceId, string TransactionReference)> InvoicePayments { get; } = [];
     public List<(Guid Id, string Reason)> Cancellations { get; } = [];
     public List<(Guid Id, DateOnly? DueDate)> DueDateChanges { get; } = [];
+    public List<(Guid Id, string Status)> StatusChanges { get; } = [];
 
     // What GET /fittings and GET /orders/summary answer. The tests fill them.
     public List<FittingOverviewDto> Fittings { get; } = [];
@@ -197,6 +198,8 @@ public class FakeOrdersClient : IOrdersClient
             Invoices = (order.Invoices ?? []).Select(i => i.Id == invoiceId ? i with { Status = "Paid", PaidAt = DateTimeOffset.Now } : i).ToList(),
             OutstandingBalance = order.OutstandingBalance - (order.Invoices ?? []).Single(i => i.Id == invoiceId).Amount
         });
+
+    public Task ChangeStatusAsync(Guid id, string status) => Record(() => StatusChanges.Add((id, status)), id, status);
 
     public Task CancelOrderAsync(Guid id, string reason) => Record(() => Cancellations.Add((id, reason)), id, "Cancelled");
 

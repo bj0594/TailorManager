@@ -132,6 +132,8 @@ public class OrdersClient : IOrdersClient
     public Task ChangeDueDateAsync(Guid id, DateOnly? dueDate) =>
         _http.PatchAsJsonAsync($"orders/{id}/due-date", new { dueDate }).EnsureSuccessAsync();
 
+    public Task ChangeStatusAsync(Guid id, string status) => throw new NotImplementedException();
+
     public Task RegisterInvoicePaymentAsync(Guid id, Guid invoiceId, string transactionReference) =>
         _http.PostAsJsonAsync($"orders/{id}/invoices/{invoiceId}/payments", new { transactionReference }).EnsureSuccessAsync();
 }

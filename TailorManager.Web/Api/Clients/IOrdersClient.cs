@@ -44,4 +44,7 @@ public interface IOrdersClient
     // Milestone 3: the customer cancels (FrontDesk), and a new due date or none (both parts).
     Task CancelOrderAsync(Guid id, string reason);
     Task ChangeDueDateAsync(Guid id, DateOnly? dueDate);
+
+    // Milestone 3: the status set by hand, like "WaitingForCustomer" (both parts).
+    Task ChangeStatusAsync(Guid id, string status);
 }

@@ -569,4 +569,19 @@ public class OrdersClientTests
         _handler.AssertSent(HttpMethod.Patch, $"/orders/{id}/due-date");
         Assert.Equal("2026-12-11", JsonDocument.Parse(_handler.Bodies.Single()!).RootElement.GetProperty("dueDate").GetString());
     }
+
+    [Fact]
+    public async Task ChangeStatusAsync_Always_PatchesTheStatus()
+    {
+        // Arrange
+        var id = Guid.NewGuid();
+        _handler.Respond($"/orders/{id}/status", "{}");
+
+        // Act
+        await _client.ChangeStatusAsync(id, "WaitingForCustomer");
+
+        // Assert
+        _handler.AssertSent(HttpMethod.Patch, $"/orders/{id}/status");
+        Assert.Equal("WaitingForCustomer", JsonDocument.Parse(_handler.Bodies.Single()!).RootElement.GetProperty("status").GetString());
+    }
 }
