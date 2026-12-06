@@ -1,5 +1,6 @@
 using Bunit;
 using TailorManager.Web.Api;
+using TailorManager.Web.Components.Pages.Orders;
 
 namespace TailorManager.Web.Tests;
 
@@ -105,5 +106,20 @@ public partial class OrderDetailsPageTests
             Assert.Contains(order.CustomerId, _customers.Anonymized);
             Assert.Contains("Anonymized customer", page.Find(".customer").TextContent);
         });
+    }
+
+    [Fact]
+    public void OrderDetailsPage_CustomerWithoutEmail_ShowsNoEmptyComma()
+    {
+        // Arrange: a customer with only a name and a phone (milestone 3)
+        var order = TestDtos.NewOrder();
+        _orders.Items.Add(order);
+        _customers.Items.Add(TestDtos.NewCustomer() with { Id = order.CustomerId, Email = "", Address = "" });
+
+        // Act
+        var page = Render<OrderDetailsPage>(p => p.Add(x => x.Id, order.Id));
+
+        // Assert
+        page.WaitForAssertion(() => Assert.Equal($"{Examples.CustomerName}, {Examples.CustomerPhone}", page.Find(".customer").TextContent.Trim()));
     }
 }
