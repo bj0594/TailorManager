@@ -10,7 +10,7 @@
             {
                 <li class="entry @entry.Type">
                     <span class="icon">@Icon(entry.Type)</span>
-                    <span class="what">@entry.Type</span>
+                    <span class="what">@Words(entry.Type)</span>
                     @if (Order.CustomerDecisionRequests?.FirstOrDefault(r => r.Id == entry.RelatedEntityId) is { } request)
                     {
                         <DecisionRequestItem Order="Order" Request="request" Run="Run" />
@@ -44,7 +44,7 @@
     {
         if (entry.FromStatus is not null && entry.ToStatus is not null)
         {
-            return $"{entry.FromStatus} → {entry.ToStatus}";
+            return $"{StatusIcons.Label(entry.FromStatus ?? "")} → {StatusIcons.Label(entry.ToStatus ?? "")}";
         }
         if (Order.Communications?.FirstOrDefault(c => c.Id == entry.RelatedEntityId) is { } message)
         {
@@ -75,4 +75,8 @@
         "CustomerAnonymized" => "🕶️",
         _ => "•"
     };
+
+    // The kind of entry in words: "StatusChanged" becomes "Status changed".
+    private static string Words(string type) =>
+        string.Concat(type.Select((c, i) => i > 0 && char.IsUpper(c) ? " " + char.ToLowerInvariant(c) : c.ToString()));
 }

@@ -27,7 +27,7 @@ public partial class OrderDetailsPageTests
         var page = RenderOrder(order);
 
         // Assert
-        Assert.Contains("Submitted → InProgress", page.Find(".timeline li.StatusChanged").TextContent);
+        Assert.Contains("Submitted → In progress", page.Find(".timeline li.StatusChanged").TextContent);
         Assert.Contains(Examples.WorkNote, page.Find(".timeline li.WorkNoteAdded").TextContent);
         var message = page.Find(".timeline li.CommunicationRecorded").TextContent;
         Assert.Contains("SMS", message);
