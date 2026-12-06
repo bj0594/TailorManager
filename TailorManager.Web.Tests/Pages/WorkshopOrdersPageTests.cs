@@ -23,6 +23,16 @@ public class WorkshopOrdersPageTests : PageTestContext
     }
 
     [Fact]
+    public void WorkshopOrdersPage_StatusFromTheMenu_HasTheStatusInWordsAsTheHeading()
+    {
+        // Act: the menu item opens /workshop/orders/WaitingForCustomer
+        var page = Render<WorkshopOrdersPage>(p => p.Add(x => x.Status, "WaitingForCustomer"));
+
+        // Assert
+        Assert.Equal("Waiting for customer", page.Find("h1").TextContent);
+    }
+
+    [Fact]
     public void WorkshopOrdersPage_StatusFromTheMenu_ShowsThoseOrders()
     {
         // Arrange
