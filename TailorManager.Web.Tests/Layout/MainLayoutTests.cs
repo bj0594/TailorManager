@@ -158,4 +158,22 @@ public class MainLayoutTests : PageTestContext
         // Assert
         Assert.EndsWith("/workshop/orders", navigation.Uri);
     }
+
+    [Theory]
+    [InlineData(Roles.FrontDesk, "front-desk")]
+    [InlineData(Roles.Workshop, "workshop")]
+    public void MainLayout_LoggedIn_TheLogoLeadsHomeWithoutAHomeItem(string role, string home)
+    {
+        // Arrange
+        _tokens.Role = role;
+
+        // Act
+        var layout = Render<MainLayout>(p => p.Add(l => l.Body, "<p>page</p>"));
+
+        // Assert: the logo is the way home, and at the bottom are a new employee and log out
+        Assert.Equal(home, layout.Find("nav.menu a.logo").GetAttribute("href"));
+        Assert.DoesNotContain(layout.FindAll("nav.menu .menu-item .name"), n => n.TextContent.Trim() == "Home");
+        Assert.Equal("register", layout.Find("nav.menu a.add-employee").GetAttribute("href"));
+        Assert.NotNull(layout.Find("nav.menu button.logout"));
+    }
 }
