@@ -1,8 +1,20 @@
-@* A list of orders, each with its number and a link to its page. Used by WorkshopOrdersPage and the start pages. *@
-<ul>
+@* A list of orders, each a row that opens its page: the number, the description, the due date and the status.
+   Used by the start pages. *@
+@if (Orders.Count == 0)
+{
+    <p class="list-empty">No orders</p>
+}
+<ul class="order-list">
     @foreach (var order in Orders)
     {
-        <li><a href="orders/@order.Id">@order.OrderNumber @order.WorkDescription (@order.Status)</a></li>
+        <li>
+            <a class="order-row" href="orders/@order.Id">
+                <span class="number">@order.OrderNumber</span>
+                <span class="description">@order.WorkDescription</span>
+                <span class="due">@(order.DueDate is { } due ? "Due " + due.ToString("dd.MM.yyyy") : "")</span>
+                <span class="status">@StatusIcons.For(order.Status) @order.Status</span>
+            </a>
+        </li>
     }
 </ul>
 
