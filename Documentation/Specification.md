@@ -2014,6 +2014,7 @@ Assumptions:
 - Decision (milestone 3): an employee can set an open status by hand, because the real work does not always follow the arrows (a fitting that was not needed, an order put back). Delivered and Cancelled keep their own actions, because they need the payment or a reason.
 - Decision (milestone 3): the order page has no menu of actions. Each action is next to what it changes, and the forms that are seldom used open from a line with ⊕, so the page shows the order first.
 - Decision (milestone 3): the menu is a narrow rail with the logo as the way home. The serif is only used for page titles; the cards, tables and orders use a plain sans-serif.
+- Decision (milestone 3): a class that grew past about a thousand lines is split by feature with `partial` (`OrderService.Payments.cs`, `OrderServiceTests.Payments.cs`), because its parts share the same fields and helpers. The files of such a class are in a folder with the class's name, so every folder is one thing: a feature, or one class in parts. Splitting them into separate classes is a later refactoring, not needed for the milestone.
 
 Limitations:
 
