@@ -431,6 +431,8 @@ stateDiagram-v2
     Cancelled --> [*]
 ```
 
+Milestone 3: an employee can also set any open status by hand (Submitted, InProgress, WaitingForCustomer, WaitingForFitting, ReadyForPickup), for the cases the arrows do not cover, like a fitting that was not needed. Delivered and Cancelled still need the payment or a reason, and the change is in the history like every other status change.
+
 ### Architecture
 
 Every part of the system as it runs with Docker Compose. Solid arrows are requests, dotted arrows are dependencies. Start order (depends_on): db, then api when db is healthy, then web. The providers and the webhooks are milestone 2. Locally, the providers reach the webhooks through a tunnel (ngrok or Visual Studio dev tunnels).
@@ -494,7 +496,7 @@ sequenceDiagram
 
 ### Pages and navigation
 
-Milestone 2. Every page but Home, login and register has a menu down the left side, with an icon and a name for each item. A customer has no page of its own: the search on the FrontDesk start page shows the matching customers, each with its orders, and an order number opens the order. New order and New customer open a window over the page.
+Milestone 2. Every page but Home, login and register has a menu down the left side, with an icon and a name for each item. Milestone 3: the logo at the top of the menu leads to the start page for the part, so there is no Home item, and New employee and Log out are at the bottom of the menu. The Workshop list for a status has a tab per status, so every list is one click away. A customer has no page of its own: the search on the FrontDesk start page shows the matching customers, each with its orders, and an order number opens the order. New order and New customer open a window over the page.
 
 ```mermaid
 flowchart LR
@@ -511,6 +513,9 @@ flowchart LR
     wshome -- "menu: one icon per status" --> wsorders["/workshop/orders/{status}<br/>WorkshopOrdersPage"]
     wshome -- "newest, my orders, urgent, a notification" --> order
     wsorders -- "clicks an order" --> order
+    wsorders -- "a tab: another status, or all" --> wsorders
+    fdhome -- "menu: New employee" --> register
+    wshome -- "the logo" --> wshome
     fdhome -- "nothing matches" --> nomatch[/Shows: No customers found/]
     fdhome -- "the API fails" --> error[/Shows: Could not load customers/]
     wsorders -- "the list is empty" --> empty[/Shows: No orders yet/]
@@ -1737,7 +1742,7 @@ The same rules as above: one heading per function, the main flow first, then log
 
 - [x] Web: the top shows the order number, the description and the outstanding balance, and the products and services with their totals
 - [x] Web: the column to the right shows the status, the assigned employee, the due date, the customer, the earlier order, the next fitting, and payable or covered
-- [x] Web: the menu on the left only shows the actions for the logged-in part that the status allows
+- [x] Web: only the actions for the logged-in part that the status allows are shown (milestone 3: each where it belongs, see «Each action where it belongs»)
 - [x] Web: Take order is shown for Workshop
 
 ### (Both) The timeline
@@ -1878,6 +1883,41 @@ Manual checks (milestone 2):
 - [x] Web: the order page has the number and the description in a card, the products and services as a table with the order total, and to the right the outstanding payment, the order's details, and the customer with the measurements, each in a card
 - [ ] Manual: the pages look like the mockups in the browser, also on a tablet held upright
 
+### (Both) Change the status by hand
+
+- [x] Core: an open status is set, with a StatusChanged history entry, and ReadyForPickup tells the customer
+- [x] Core: Delivered, Cancelled, the same status, or a closed order fails
+- [x] API: PATCH /orders/{orderId}/status → 200 OK, for both parts
+- [x] Web client: ChangeStatusAsync patches /orders/{orderId}/status
+- [x] Web: "Change the status by hand" in the order card sends the status and shows it
+
+### (Both) Each action where it belongs
+
+- [x] Web: the order page has two columns and no menu of actions: the next step for the status and the status change in the order card, the payment, delivery and invoices in the payment card, the proposal under the products, and the customer's answer and the paper form under the timeline
+- [x] Web: "Record the customer's answer" is its own choice, for both parts
+
+### (Both) The menu, the start pages and the lists
+
+- [x] Web: the logo leads to the start page for the part, and there is no Home item
+- [x] Web: New employee and Log out are at the bottom of the menu, and Log out forgets the token
+- [x] Web: the order lists on the start pages show each order as a row with the number, the description, the due date and the status
+- [x] Web: the Workshop list for a status is a table with a tab per status
+- [x] Web: the FrontDesk search shows each customer's orders as the same rows
+- [x] Web: the status, the order type, the timeline, the messages and the approvals are in words ("Waiting for customer", "New garment", "In person from the customer", "The order, signed on the tablet")
+- [x] Web: the lists of approvals and messages are hidden when there are none
+
+### (Both) Log in with the work email
+
+- [x] API: the email is found however it is typed (spaces, capital letters)
+- [x] API: a second registration with the same email → 409 "That email is already registered."
+- [x] Web: New employee asks for the first name, the last name, the work email, the password and the part, and stays on the page with a confirmation
+- [x] Web: the login asks for the work email
+- [x] API: the demo employees are kari@tailor.no and ola@tailor.no
+
+### (Both) A professional look
+
+- [ ] Manual: every page in the browser, as FrontDesk and as Workshop, at full width and on a tablet held upright
+
 ## 6 Questions, assumptions and decisions
 
 Decisions:
@@ -1966,8 +2006,12 @@ Assumptions:
 - Decision (milestone 3): both parts send messages to the customer and record what the customer says, because at a small shop the counter talks to the customer as much as the workshop. What the customer says in the shop is a communication with the channel InPerson, and can approve a change.
 - Decision (milestone 3): FrontDesk cancels an order with a reason. Money already paid is refunded outside the system, and a cancellation fee is Later.
 - Decision (milestone 3): Docker Compose starts with demo data (Demo__SeedData), only when the database has no employees. DEMO_DATA=false turns it off.
-- Decision (milestone 3): the pages follow the mockups (cards, two columns, the steps down the left, the timeline as a line). The parts the mockups do not have (the actions, the signature, the invoices, the measurements) are in the same style. Below 900 px wide, the columns come under each other, for a tablet held upright.
+- Decision (milestone 3): the pages follow the mockups (cards, two columns, the steps down the left, the timeline as a line). The parts the mockups do not have (the actions, the signature, the invoices, the measurements) are in the same style. Below 1100 px wide, the columns come under each other, for a tablet held upright.
 - Decision (milestone 3): registration is closed. The first employee registers without a token, and every later one is registered by a logged-in employee (Auth:OpenRegistration=true opens it, for the tests).
+- Decision (milestone 3): employees log in with their work email, not a username, as a workplace does. The email is the username in the API, stored in small letters, so the API and the database did not change.
+- Decision (milestone 3): an employee can set an open status by hand, because the real work does not always follow the arrows (a fitting that was not needed, an order put back). Delivered and Cancelled keep their own actions, because they need the payment or a reason.
+- Decision (milestone 3): the order page has no menu of actions. Each action is next to what it changes, and the forms that are seldom used open from a line with ⊕, so the page shows the order first.
+- Decision (milestone 3): the menu is a narrow rail with the logo as the way home. The serif is only used for page titles; the cards, tables and orders use a plain sans-serif.
 
 Limitations:
 

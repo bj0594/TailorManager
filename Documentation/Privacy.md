@@ -14,7 +14,7 @@ and the shop is responsible for the agreements, routines and assessments in the 
 | Signature (PNG) and the text the customer signed | `Signatures` | prove what the customer agreed to | contract (b), legitimate interest (f) |
 | SMS and email, with address and text | `Communications` | contact about the order, the customer's written answers | contract (b) |
 | Invoices and payments | `Invoices`, `Payments` | accounting | legal obligation (c, the Norwegian Bookkeeping Act) |
-| Employees: username, name, role, password hash | `Users` | login, and who did what in the history | legitimate interest (f) |
+| Employees: work email (the username), name, role, password hash | `Users` | login, and who did what in the history | legitimate interest (f) |
 
 Data minimisation (art. 5): only the name and the phone number are required. The email and the address are only stored when the customer gives them, and a customer without an email address only gets SMS.
 

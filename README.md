@@ -78,9 +78,9 @@ dotnet ef migrations add <MigrationName> --project TailorManager.Infrastructure 
 
 ## Log in
 
-Registration is closed (milestone 3): the very first employee registers without a token, and after that a logged-in employee registers the others (on `/register` in the website, or with the token in Scalar).
+Registration is closed (milestone 3): the very first employee registers without a token, and after that a logged-in employee registers the others (New employee at the bottom of the menu in the website, or with the token in Scalar). Employees log in with their work email; the API calls it `username`, and finds it however it is typed.
 
-1. Register: `POST /auth/register` with `{ "username": "<username>", "password": "<password>", "firstName": "<first name>", "lastName": "<last name>", "role": "FrontDesk" }`. The role is `FrontDesk` or `Workshop`.
+1. Register: `POST /auth/register` with `{ "username": "<work email>", "password": "<password>", "firstName": "<first name>", "lastName": "<last name>", "role": "FrontDesk" }`. The role is `FrontDesk` or `Workshop`.
 2. Log in: `POST /auth/login` with the same body, and copy `token` from the response.
 3. Send the token with each request: in Scalar, click Authorize and paste it. In the `.http` file, the FrontDesk requests use `Authorization: Bearer {{login.response.body.$.token}}`, and the Workshop requests `{{workshopLogin.response.body.$.token}}`.
 
@@ -129,7 +129,7 @@ In Docker Compose it is the environment variable `Invoice__AccountNumber`. The s
 
 ## Run the website
 
-With Docker Compose, the website runs on `http://localhost:5100` (table above). Register on the start page, log in, and the menu shows the pages for your part (FrontDesk or Workshop).
+With Docker Compose, the website runs on `http://localhost:5100` (table above). Log in with a work email (the demo employees above), and the menu shows the pages for your part (FrontDesk or Workshop). The logo at the top of the menu leads back to the start page, and Log out is at the bottom.
 
 To run it with `dotnet run` instead, start the API first (Docker Compose or `dotnet run`), and from the repository root:
 

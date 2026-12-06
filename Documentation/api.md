@@ -15,16 +15,18 @@ Response: 200 OK + Healthy
 Errors: 503 Service Unavailable + Unhealthy (a dependency does not answer)
 
 POST /auth/register
-Request: { "username": "kari", "password": "Secret-123", "firstName": "Kari", "lastName": "Nordmann", "role": "FrontDesk" }
-Response: 201 Created + { "id": "2c1f4a7e-9d3b-4e8a-b6f5-1a2b3c4d5e6f", "username": "kari" }
+Request: { "username": "kari@tailor.no", "password": "Secret-123", "firstName": "Kari", "lastName": "Nordmann", "role": "FrontDesk" }
+Response: 201 Created + { "id": "2c1f4a7e-9d3b-4e8a-b6f5-1a2b3c4d5e6f", "username": "kari@tailor.no" }
+Note: the username is the employee's work email (milestone 3). It is stored trimmed and in small letters.
 Errors: 400 Bad Request + validation problem (a field is missing or empty)
         400 Bad Request + "Unknown role: …" (role is not FrontDesk or Workshop)
         401 Unauthorized + "Log in to register an employee." (no token, and there are employees already; milestone 3)
-        409 Conflict + "Username is already taken."
+        409 Conflict + "That email is already registered."
 
 POST /auth/login
-Request: { "username": "kari", "password": "Secret-123" }
+Request: { "username": "kari@tailor.no", "password": "Secret-123" }
 Response: 200 OK + { "token": "eyJ…" }
+Note: the email is found however it is typed ("Kari@Tailor.no " logs in too).
 Errors: 401 Unauthorized (wrong username or password)
 
 GET /auth/me
@@ -223,6 +225,16 @@ Response: 200 OK + the order, with the entry in "communications" and a Communica
 Errors: 401 Unauthorized (no valid token)
         400 Bad Request (empty content, "The customer has no email address.", or channel InPerson)
         404 Not Found (order does not exist)
+
+PATCH /orders/{orderId}/status
+Auth: Bearer token (FrontDesk, Workshop; milestone 3)
+Request: { "status": "WaitingForFitting" }
+Response: 200 OK + the order, with the new "status" and a StatusChanged entry in "history"
+Also: to ReadyForPickup, the customer is told as with PATCH /orders/{orderId}/ready-for-pickup
+Errors: 401 Unauthorized (no valid token)
+        400 Bad Request ("An order is delivered when it is paid, and cancelled with a reason.", or "The order already has that status.")
+        404 Not Found (order does not exist)
+        409 Conflict (the order is delivered or cancelled)
 
 PATCH /orders/{orderId}/ready-for-pickup
 Auth: Bearer token (Workshop)
