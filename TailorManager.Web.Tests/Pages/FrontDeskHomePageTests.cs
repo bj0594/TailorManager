@@ -50,6 +50,28 @@ public class FrontDeskHomePageTests : PageTestContext
     }
 
     [Fact]
+    public void FrontDeskHomePage_SearchResults_ShowEachOrderAsARowWithTheStatusInWords()
+    {
+        // Arrange: an order in progress for the customer
+        var customer = TestDtos.NewCustomer();
+        _customers.Items.Add(customer);
+        _orders.Items.Add(TestDtos.NewOrder(customer.Id) with { Status = "InProgress" });
+        var page = Render<FrontDeskHomePage>();
+
+        // Act
+        page.Find("#search").Change(Examples.CustomerName);
+        page.Find("#search-button").Click();
+
+        // Assert
+        page.WaitForAssertion(() =>
+        {
+            var row = page.Find(".results .orders a.order-row");
+            Assert.Contains(Examples.WorkDescription, row.QuerySelector(".description")!.TextContent);
+            Assert.Contains("In progress", row.QuerySelector(".status")!.TextContent);
+        });
+    }
+
+    [Fact]
     public void FrontDeskHomePage_SearchWithoutMatches_ShowsNoCustomersFound()
     {
         // Arrange
