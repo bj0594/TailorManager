@@ -73,15 +73,15 @@ public partial class OrderDetailsPageTests
         // Act and assert: Workshop, on an order in progress
         _tokens.Role = Roles.Workshop;
         var inProgress = RenderOrder(TestDtos.NewOrder() with { Status = "InProgress" });
-        Assert.NotEmpty(inProgress.FindAll("nav.actions button.readyforpickup"));
-        Assert.NotEmpty(inProgress.FindAll("nav.actions form.decisionrequest"));
-        Assert.NotEmpty(inProgress.FindAll("nav.actions form.fitting"));
+        Assert.NotEmpty(inProgress.FindAll(".order-info button.readyforpickup"));
+        Assert.NotEmpty(inProgress.FindAll(".products form.decisionrequest"));
+        Assert.NotEmpty(inProgress.FindAll(".order-info form.fitting"));
         Assert.Empty(inProgress.FindAll("button.start"));
 
         // Act and assert: FrontDesk, on a submitted order
         _tokens.Role = Roles.FrontDesk;
         var submitted = RenderOrder(TestDtos.NewOrder());
-        Assert.NotEmpty(submitted.FindAll("nav.actions form.initialapproval"));
+        Assert.NotEmpty(submitted.FindAll("details.paper-form form.initialapproval"));
         Assert.Empty(submitted.FindAll("form.payment"));
         Assert.Empty(submitted.FindAll("button.deliver"));
     }
@@ -95,7 +95,7 @@ public partial class OrderDetailsPageTests
         var page = RenderOrder(order);
 
         // Act
-        page.Find("nav.actions button.take").Click();
+        page.Find(".order-info button.take").Click();
 
         // Assert
         page.WaitForAssertion(() =>

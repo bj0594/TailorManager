@@ -12,11 +12,7 @@
         <option value="Incoming">From the customer</option>
         <option value="Outgoing">To the customer</option>
     </select>
-    <select class="messageoutcome" @bind="_outcome">
-        <option value="">Received or sent</option>
-        <option value="Failed">Failed</option>
-    </select>
-    <input class="content" @bind="_content" placeholder="Message" />
+    <input class="content" @bind="_content" placeholder="What the customer said" />
     <button type="submit">Record</button>
 </form>
 

@@ -15,58 +15,13 @@ else if (_item is null)
 }
 else
 {
-    @* Like the mockup (order-page.png): the order in the middle with the timeline, and the cards on the right. The actions
-       the status allows are a compact menu on the left (the mockup has the app menu there, which is in MainLayout). *@
+    @* Like the mockup (order-page.png): the order and the timeline to the left, and the cards to the right. Each action is
+       where it belongs: the status buttons with the status, the payment with the balance, a proposed change with the
+       products, and the customer's answer with the messages. Only what the role and the status allow is shown (§4). *@
     <div class="order-page">
-        @* The menu on the left: the actions for the logged-in part that the status allows (§4, Order status). *@
-        <nav class="actions">
-            @if (Tokens.Role == Roles.Workshop)
-            {
-                if (!IsClosed())
-                {
-                    <button class="take" @onclick="TakeOrder">Take the order</button>
-                }
-                if (Is("Submitted"))
-                {
-                    <button class="start" @onclick="StartWork">Start</button>
-                }
-                if (Is("InProgress"))
-                {
-                    <button class="readyforpickup" @onclick="MarkReadyForPickup">Ready for pickup</button>
-                }
-                if (Is("InProgress", "WaitingForCustomer"))
-                {
-                    <DecisionRequestForm Order="_item" Run="Run" />
-                }
-                if (Is("InProgress", "WaitingForFitting"))
-                {
-                    <FittingForm Order="_item" Run="Run" ShowError="ShowError" />
-                }
-                <CommunicationForm Order="_item" Run="Run" />
-            }
-
-            @if (Tokens.Role == Roles.FrontDesk)
-            {
-                if (Is("ReadyForPickup"))
-                {
-                    <PaymentForm Order="_item" Run="Run" />
-                    <button class="deliver" @onclick="MarkDelivered">Deliver</button>
-                }
-                <InitialApprovalForm Order="_item" Run="Run" />
-                <InspectionFeeForm Order="_item" Run="Run" />
-                if (!IsClosed())
-                {
-                    <InvoiceForm Order="_item" Run="Run" ShowError="ShowError" />
-                    <CancelForm Order="_item" Run="Run" />
-                }
-            }
-        </nav>
-
         <div class="order-main">
-            @* Like the mockup (Documentation/mockups/order-page.png): the number and the description at the top,
-               and the products and services as a table. *@
             <header class="order-top card">
-                <p class="order-number">Order @_item.OrderNumber</p>
+                <p class="order-number">Order @_item.OrderNumber · @_item.Type</p>
                 <h1>@_item.WorkDescription</h1>
             </header>
 
@@ -91,6 +46,14 @@ else
                         <tr><td colspan="3">Order total</td><td>@((_item.Lines ?? []).Sum(l => l.LineTotal)) kr</td></tr>
                     </tfoot>
                 </table>
+                @if (Tokens.Role == Roles.Workshop && Is("InProgress", "WaitingForCustomer"))
+                {
+                    <details class="propose-change">
+                        <summary>Propose a change to the customer</summary>
+                        <p class="hint">The customer answers by SMS, email or in the shop, and the answer approves or rejects it in the timeline.</p>
+                        <DecisionRequestForm Order="_item" Run="Run" />
+                    </details>
+                }
             </section>
 
             @if (_error is not null)
@@ -100,30 +63,86 @@ else
 
             @* Both parts send SMS and email to the customer (milestone 3). Notes are only for the workshop. *@
             <WorkNoteForm Order="_item" Run="Run" ShowError="ShowError" NotesAllowed="Tokens.Role == Roles.Workshop" />
+            @if (!IsClosed())
+            {
+                <details class="record-answer">
+                    <summary>Record the customer's answer</summary>
+                    <p class="hint">What the customer said by email, SMS or in the shop. An answer can approve a proposed change in the timeline.</p>
+                    <CommunicationForm Order="_item" Run="Run" />
+                </details>
+            }
             <Timeline Order="_item" Run="Run" />
             <InvoiceList Order="_item" Run="Run" />
             <SignatureList Order="_item" />
             <ApprovalList Order="_item" />
+            @if (Tokens.Role == Roles.FrontDesk)
+            {
+                <details class="paper-form">
+                    <summary>Record a signed paper form</summary>
+                    <p class="hint">When the customer signed on paper instead of the tablet.</p>
+                    <InitialApprovalForm Order="_item" Run="Run" />
+                    <InspectionFeeForm Order="_item" Run="Run" />
+                </details>
+            }
             <CommunicationList Order="_item" />
         </div>
 
         @* The column to the right, fixed while the timeline scrolls (§4, Web pages). *@
         <aside class="details">
-            @* The outstanding payment in its own card, like the mockup, with the agreed price and whether it is payable. *@
+            @* The outstanding payment, like the mockup, with the payment when the order is ready, and the invoices. *@
             <section class="balance card">
                 <h2>Outstanding payment</h2>
                 <p class="outstanding-balance">Outstanding balance: @_item.OutstandingBalance kr</p>
                 <p class="current-price">Agreed price: @_item.CurrentAgreedPrice kr</p>
                 <p class="payment">@(_item.IsCovered ? "Covered" : "Payable")</p>
+                @if (Tokens.Role == Roles.FrontDesk)
+                {
+                    if (Is("ReadyForPickup"))
+                    {
+                        <PaymentForm Order="_item" Run="Run" />
+                        <button class="deliver" @onclick="MarkDelivered">Deliver</button>
+                    }
+                    if (!IsClosed())
+                    {
+                        <details class="send-invoice">
+                            <summary>Send an invoice for part of the price</summary>
+                            <InvoiceForm Order="_item" Run="Run" ShowError="ShowError" />
+                        </details>
+                    }
+                }
             </section>
 
+            @* The order: the status and the next step, who has it, the due date and the fittings. *@
             <section class="order-info card">
+                <h2>Order</h2>
                 <p class="status">Status: @StatusIcons.For(_item.Status) @_item.Status</p>
+                @if (Tokens.Role == Roles.Workshop)
+                {
+                    if (Is("Submitted"))
+                    {
+                        <button class="start" @onclick="StartWork">Start the work</button>
+                    }
+                    if (Is("InProgress"))
+                    {
+                        <button class="readyforpickup" @onclick="MarkReadyForPickup">Ready for pickup</button>
+                    }
+                }
                 @if (!IsClosed())
                 {
-                    <StatusForm Order="_item" Run="Run" />
+                    <details class="change-status">
+                        <summary>Change the status by hand</summary>
+                        <StatusForm Order="_item" Run="Run" />
+                    </details>
                 }
-                <p class="assigned">Employee: @(_item.AssignedEmployeeName ?? "Nobody yet")</p>
+
+                <div class="row">
+                    <p class="assigned">Employee: @(_item.AssignedEmployeeName ?? "Nobody yet")</p>
+                    @if (Tokens.Role == Roles.Workshop && !IsClosed())
+                    {
+                        <button class="take button-small" @onclick="TakeOrder">Take the order</button>
+                    }
+                </div>
+
                 <p class="due-date">Due: @(_item.DueDate?.ToString("dd.MM.yyyy") ?? "No due date")</p>
                 @if (!IsClosed())
                 {
@@ -133,7 +152,23 @@ else
                 {
                     <p class="earlier-order">Earlier order: <a href="orders/@earlierId">open</a></p>
                 }
+
                 <p class="next-fitting">Next fitting: @(NextFitting()?.ScheduledAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm") ?? "None")</p>
+                @if (Tokens.Role == Roles.Workshop && Is("InProgress", "WaitingForFitting"))
+                {
+                    <details class="schedule-fitting">
+                        <summary>Schedule a fitting</summary>
+                        <FittingForm Order="_item" Run="Run" ShowError="ShowError" />
+                    </details>
+                }
+
+                @if (Tokens.Role == Roles.FrontDesk && !IsClosed())
+                {
+                    <details class="cancel-order">
+                        <summary>Cancel the order</summary>
+                        <CancelForm Order="_item" Run="Run" />
+                    </details>
+                }
             </section>
 
             @* The customer, and the customer's measurements in the same card (milestone 3). *@
