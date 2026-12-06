@@ -41,7 +41,7 @@ public class MainLayoutTests : PageTestContext
     }
 
     [Fact]
-    public void MainLayout_FrontDesk_ShowsHomeNewOrderAndNewCustomerWithIcons()
+    public void MainLayout_FrontDesk_ShowsNewOrderNewCustomerNewEmployeeAndLogOutWithIcons()
     {
         // Arrange
         _tokens.Role = Roles.FrontDesk;
@@ -49,9 +49,9 @@ public class MainLayoutTests : PageTestContext
         // Act
         var layout = Render<MainLayout>(p => p.Add(l => l.Body, "<p>page</p>"));
 
-        // Assert: down the left side, an icon and a name per item
+        // Assert: down the left side, an icon and a name per item (the logo is the way home)
         var items = layout.FindAll("nav.menu .menu-item");
-        Assert.Equal(new[] { "Home", "New order", "New customer" }, items.Select(i => i.QuerySelector(".name")!.TextContent.Trim()));
+        Assert.Equal(new[] { "New order", "New customer", "New employee", "Log out" }, items.Select(i => i.QuerySelector(".name")!.TextContent.Trim()));
         Assert.All(items, item => Assert.NotNull(item.QuerySelector(".icon")));
     }
 
@@ -67,14 +67,14 @@ public class MainLayoutTests : PageTestContext
         // Act
         var layout = Render<MainLayout>(p => p.Add(l => l.Body, "<p>page</p>"));
 
-        // Assert: Home, and one item per status that opens its list, with the payable and covered orders together
+        // Assert: the logo home, and one item per status that opens its list, with the payable and covered orders together
         layout.WaitForAssertion(() =>
         {
             var submitted = layout.Find("nav.menu a[href='workshop/orders/Submitted']");
             Assert.Equal("3", submitted.QuerySelector(".count")!.TextContent);
             Assert.NotNull(submitted.QuerySelector(".icon"));
             Assert.Equal("4", layout.Find("nav.menu a[href='workshop/orders/InProgress'] .count").TextContent);
-            Assert.NotNull(layout.Find("nav.menu a[href='workshop']"));
+            Assert.NotNull(layout.Find("nav.menu a.logo[href='workshop']"));
         });
     }
 

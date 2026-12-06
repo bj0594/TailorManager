@@ -5,19 +5,25 @@
 
 <PageTitle>Tailor Manager</PageTitle>
 
-@* The menu down the left side, with an icon and a name per item, for the logged-in part (§4, Web pages). *@
+@* The menu down the left side, with an icon and a name per item, for the logged-in part (§4, Web pages). The logo leads home. *@
 <div class="app">
 <nav class="menu">
-    <img src="icon.png" alt="" width="32" height="32" />
+    @* The logo is the way home: the start page of the logged-in part. *@
+    @if (Tokens.Role is { } role)
+    {
+        <a class="logo" href="@(role == Roles.Workshop ? "workshop" : "front-desk")" title="Home"><img src="icon.png" alt="Tailor Manager" width="36" height="36" /></a>
+    }
+    else
+    {
+        <span class="logo"><img src="icon.png" alt="Tailor Manager" width="36" height="36" /></span>
+    }
     @if (Tokens.Role == Roles.FrontDesk)
     {
-        <a class="menu-item" href="front-desk"><span class="icon">🏠</span><span class="name">Home</span></a>
         <button class="menu-item new-order" @onclick="() => _window = Window.NewOrder"><span class="icon">🧵</span><span class="name">New order</span></button>
         <button class="menu-item new-customer" @onclick="() => _window = Window.NewCustomer"><span class="icon">👤</span><span class="name">New customer</span></button>
     }
     else if (Tokens.Role == Roles.Workshop)
     {
-        <a class="menu-item" href="workshop"><span class="icon">🏠</span><span class="name">Home</span></a>
         @foreach (var queue in _queues)
         {
             <a class="menu-item" href="workshop/orders/@queue.Status">
@@ -26,6 +32,14 @@
                 <span class="count">@(queue.Payable + queue.Covered)</span>
             </a>
         }
+    }
+    @if (Tokens.Role is not null)
+    {
+        @* At the bottom: a new employee (registration needs a logged-in employee), and log out. *@
+        <div class="menu-bottom">
+            <a class="menu-item add-employee" href="register"><span class="icon">➕</span><span class="name">New employee</span></a>
+            <button class="menu-item logout" @onclick="LogOut"><span class="icon">↩</span><span class="name">Log out</span></button>
+        </div>
     }
 </nav>
 
@@ -56,6 +70,14 @@ else if (_window == Window.NewOrder)
     private Window _window = Window.None;
 
     private void CloseWindow() => _window = Window.None;
+
+    // Forgets the token in this tab, and goes to the login page.
+    private void LogOut()
+    {
+        Tokens.Token = null;
+        Tokens.Role = null;
+        Navigation.NavigateTo("/login");
+    }
 
     // The Workshop menu's statuses and the number of orders in each (GET /orders/summary).
     private List<StatusCountDto> _queues = [];
