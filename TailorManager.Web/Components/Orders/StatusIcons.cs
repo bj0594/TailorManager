@@ -1,6 +1,6 @@
 namespace TailorManager.Web.Components.Orders;
 
-// One icon per status, the same in the menu, the lists and the order page.
+// One icon and one name in words per status, the same in the menu, the lists and the order page.
 public static class StatusIcons
 {
     public static string For(string status) => status switch
@@ -15,5 +15,13 @@ public static class StatusIcons
         _ => "•"
     };
 
-    public static string Label(string status) => throw new NotImplementedException();
+    // The status in words, for the pages. The API's name ("WaitingForCustomer") stays in the addresses and the code.
+    public static string Label(string status) => status switch
+    {
+        "InProgress" => "In progress",
+        "WaitingForCustomer" => "Waiting for customer",
+        "WaitingForFitting" => "Waiting for fitting",
+        "ReadyForPickup" => "Ready for pickup",
+        _ => status
+    };
 }
