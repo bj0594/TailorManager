@@ -156,6 +156,11 @@ public class OrdersController : ControllerBase
     public IActionResult Cancel(Guid orderId, CancelOrderRequest request) =>
         Ok(_service.CancelOrder(orderId, request.Reason, CurrentEmployee()));
 
+    // Both parts set the status by hand (milestone 3). Delivered and Cancelled have their own actions.
+    [HttpPatch("{orderId}/status")]
+    public IActionResult ChangeStatus(Guid orderId, ChangeStatusRequest request) =>
+        Ok(_service.ChangeStatus(orderId, request.Status, CurrentEmployee()));
+
     // Both parts change the due date (milestone 3).
     [HttpPatch("{orderId}/due-date")]
     public IActionResult ChangeDueDate(Guid orderId, ChangeDueDateRequest request) =>
