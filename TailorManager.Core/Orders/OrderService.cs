@@ -245,7 +245,14 @@ public partial class OrderService
         return Save(order);
     }
 
-    public Order ChangeStatus(Guid id, OrderStatus status, User employee) => throw new NotImplementedException();
+    // The status set by hand (milestone 3), when the flow does not fit, like an order that waits for fabric.
+    // Every change is in the history, with who did it.
+    public Order ChangeStatus(Guid id, OrderStatus status, User employee)
+    {
+        var order = GetOrder(id);
+        MoveTo(order, status, employee);
+        return Save(order);
+    }
 
     // The customer is told the order is ready: a notification request in the history, and an SMS and an email
     // with what is left to pay (§4). MessageService sends them.
