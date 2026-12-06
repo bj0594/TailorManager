@@ -260,6 +260,10 @@ public partial class OrderService
             throw new ArgumentException("The order already has that status.");
         }
         MoveTo(order, status, employee);
+        if (status == OrderStatus.ReadyForPickup)
+        {
+            TellReadyForPickup(order, employee);
+        }
         return Save(order);
     }
 
@@ -270,10 +274,16 @@ public partial class OrderService
         var order = GetOrder(id);
         RequireStatus(order, "The order is not in progress.", OrderStatus.InProgress);
         MoveTo(order, OrderStatus.ReadyForPickup, employee);
+        TellReadyForPickup(order, employee);
+        return Save(order);
+    }
+
+    // The time the order became ready (for the pickup lists), and the message to the customer.
+    private void TellReadyForPickup(Order order, User employee)
+    {
         order.ReadyForPickupAt = _clock.GetUtcNow();
         AddHistory(order, employee, ActivityType.NotificationRequested);
         QueueToCustomer(order, customer => MessageTexts.ReadyForPickup(customer, order), employee);
-        return Save(order);
     }
 
     // The status rules in §4: the action is only allowed in the given statuses.
