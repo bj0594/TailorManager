@@ -250,6 +250,15 @@ public partial class OrderService
     public Order ChangeStatus(Guid id, OrderStatus status, User employee)
     {
         var order = GetOrder(id);
+        RequireNotClosed(order);
+        if (status is OrderStatus.Delivered or OrderStatus.Cancelled)
+        {
+            throw new ArgumentException("An order is delivered when it is paid, and cancelled with a reason.");
+        }
+        if (status == order.Status)
+        {
+            throw new ArgumentException("The order already has that status.");
+        }
         MoveTo(order, status, employee);
         return Save(order);
     }
