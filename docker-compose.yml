@@ -1,5 +1,5 @@
 # Locally: docker compose up. The passwords have local defaults, and a .env file next to this one (see .env.example,
-# never committed) gives real ones. Outside a local machine, set them in .env, and Jwt__Key too (Personvern.md).
+# never committed) gives real ones. Outside a local machine, set them in .env, and Jwt__Key too (Privacy.md).
 services:
   db:
     image: postgres:17

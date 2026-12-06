@@ -42,12 +42,12 @@ public class CustomersController : ControllerBase
     public IActionResult Update(Guid customerId, UpdateCustomerRequest request) =>
         Ok(_service.UpdateCustomer(customerId, request.Name, request.Phone, request.Email, request.Address));
 
-    // Everything stored about the customer, for the right of access (milestone 3, Personvern.md).
+    // Everything stored about the customer, for the right of access (milestone 3, Privacy.md).
     [Authorize(Roles = Roles.FrontDesk)]
     [HttpGet("{customerId}/export")]
     public IActionResult Export(Guid customerId) => Ok(_orders.ExportCustomer(customerId));
 
-    // The right to erasure, as far as the bookkeeping rules allow (milestone 3, Personvern.md).
+    // The right to erasure, as far as the bookkeeping rules allow (milestone 3, Privacy.md).
     // 409 when an order is not delivered.
     [Authorize(Roles = Roles.FrontDesk)]
     [HttpPost("{customerId}/anonymize")]

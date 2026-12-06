@@ -37,7 +37,7 @@ docker compose up --build -d
 | pgAdmin | `http://localhost:5050` |
 | PostgreSQL | `localhost:5432` |
 
-The passwords have local defaults. For anything but your own machine, copy `.env.example` to `.env` (it is never committed) and set real ones (Documentation/Personvern.md).
+The passwords have local defaults. For anything but your own machine, copy `.env.example` to `.env` (it is never committed) and set real ones (Documentation/Privacy.md).
 
 `docker compose ps` shows the status, and the API is ready when it shows `(healthy)`. Stop everything with `docker compose down`. `docker compose down -v` also deletes the database.
 
@@ -158,5 +158,5 @@ The long test classes are split like `OrderService`: `OrderServiceTests.Payments
 
 - [Specification](Documentation/Specification.md): requirements, flow, interface, test list and decisions
 - [API contract](Documentation/api.md): endpoints, requests, responses and status codes
-- [Personvern](Documentation/Personvern.md): the personal data, the customer's rights, the security, and what the shop must do (GDPR)
+- [Privacy](Documentation/Privacy.md): the personal data, the customer's rights, the security, and what the shop must do (GDPR)
 - [Mockups](Documentation/mockups): the sketches of the start pages, the new order window and the order page, made in Excalidraw. They are shown in the specification (§4, Web pages)

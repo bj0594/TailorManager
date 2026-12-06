@@ -1,6 +1,6 @@
 namespace TailorManager.Core;
 
-// The customer's rights to their personal data (milestone 3, Personvern.md). They are here, and not in CustomerService,
+// The customer's rights to their personal data (milestone 3, Privacy.md). They are here, and not in CustomerService,
 // because they need the customer's orders too.
 public partial class OrderService
 {
@@ -12,7 +12,7 @@ public partial class OrderService
         return new CustomerExport(customer, orders, _clock.GetUtcNow());
     }
 
-    // The right to erasure, as far as the bookkeeping rules allow (Personvern.md): the name, the contact details,
+    // The right to erasure, as far as the bookkeeping rules allow (Privacy.md): the name, the contact details,
     // the measurements, the signatures and the message texts are removed, and the amounts, the invoices and the payments
     // are kept. A queued message is not sent. Every order gets a history line, so it shows who did it and when.
     public Customer AnonymizeCustomer(Guid customerId, User employee)

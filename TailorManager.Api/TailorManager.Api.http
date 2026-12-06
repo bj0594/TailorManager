@@ -158,7 +158,7 @@ Content-Type: application/json
 PATCH {{host}}/orders/{{order.response.body.$.id}}/delivered
 Authorization: Bearer {{login.response.body.$.token}}
 
-# Milestone 3: the signature, the measurements, a deposit invoice, and the customer's rights (Personvern.md).
+# Milestone 3: the signature, the measurements, a deposit invoice, and the customer's rights (Privacy.md).
 # Send them before the payment above, while the order is not delivered.
 
 ### FrontDesk: Anna signs the order confirmation (the smallest PNG; the website sends the drawing from the tablet)

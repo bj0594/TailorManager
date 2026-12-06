@@ -1962,7 +1962,7 @@ Assumptions:
 - Decision (milestone 3): the customer signs on a tablet at the counter, in the browser with a canvas. The order is created when the customer has signed, and the signature replaces the paper form in the window (the paper form can still be recorded on the order page).
 - Decision (milestone 3): the measurements belong to the order, not the customer, because the size can change from one garment to the next. The latest value for a name counts.
 - Decision (milestone 3): a partial invoice has one description and one amount, and is sent by email through the same queue as the other messages. The account number is a setting (Invoice:AccountNumber). The invoices do not change the agreed price: they split what is left to pay.
-- Decision (milestone 3): personal data is handled as described in Personvern.md: the export is the right of access, the correction the right to rectification, and the anonymization the right to erasure, limited by the bookkeeping rules.
+- Decision (milestone 3): personal data is handled as described in Privacy.md: the export is the right of access, the correction the right to rectification, and the anonymization the right to erasure, limited by the bookkeeping rules.
 - Decision (milestone 3): both parts send messages to the customer and record what the customer says, because at a small shop the counter talks to the customer as much as the workshop. What the customer says in the shop is a communication with the channel InPerson, and can approve a change.
 - Decision (milestone 3): FrontDesk cancels an order with a reason. Money already paid is refunded outside the system, and a cancellation fee is Later.
 - Decision (milestone 3): Docker Compose starts with demo data (Demo__SeedData), only when the database has no employees. DEMO_DATA=false turns it off.
@@ -1984,6 +1984,6 @@ Questions:
 - Question: how is the inspection fee calculated? (the shop)
 - Question: which payment terminal is used, and how does it report confirmed payments? (the shop)
 - Question: can a customer say no to SMS or email, and should the order remember it? (the shop)
-- Question: how long are customers and orders kept, and how is a customer deleted? (the shop, GDPR) Milestone 3 has the anonymization; when it is done, and how long the bookkeeping must be kept, is the shop's decision (Personvern.md).
+- Question: how long are customers and orders kept, and how is a customer deleted? (the shop, GDPR) Milestone 3 has the anonymization; when it is done, and how long the bookkeeping must be kept, is the shop's decision (Privacy.md).
 - Question: must a customer have an email address and a postal address? Fewer required details is less personal data (the shop, GDPR). Milestone 3: no, only the name and the phone number.
 - Question: which products and services, at which prices, should the list have? (the shop; the list in §4 is examples)

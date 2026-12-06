@@ -61,7 +61,7 @@ public static class MessageTexts
     // The subject of the invoice email.
     public static string InvoiceSubject(Invoice invoice) => $"Faktura {invoice.InvoiceNumber}";
 
-    // What the customer is told about personal data when signing (Documentation/Personvern.md).
+    // What the customer is told about personal data when signing (Documentation/Privacy.md).
     public const string PrivacyNotice =
         "Personvern: Vi lagrer navn, kontaktopplysninger, mål og signatur for å utføre og dokumentere ordren, og sender deg SMS og e-post om den. " +
         "Opplysningene deles bare med leverandørene som sender meldingene. Du kan be om innsyn, retting og sletting. " +

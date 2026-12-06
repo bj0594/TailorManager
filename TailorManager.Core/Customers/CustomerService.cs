@@ -24,7 +24,7 @@ public class CustomerService
     public List<Customer> FindCustomers(string? searchTerm) =>
         string.IsNullOrWhiteSpace(searchTerm) ? _repository.GetAll() : _repository.Find(searchTerm).ToList();
 
-    // The customer's details corrected (§5, Correct a customer's details): the right to rectification (Personvern.md).
+    // The customer's details corrected (§5, Correct a customer's details): the right to rectification (Privacy.md).
     public Customer UpdateCustomer(Guid id, string name, string phone, string email, string address)
     {
         var customer = GetCustomer(id);
