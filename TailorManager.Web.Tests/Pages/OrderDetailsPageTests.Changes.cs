@@ -47,4 +47,24 @@ public partial class OrderDetailsPageTests
             Assert.Contains("11.12.2026", page.Find(".due-date").TextContent);
         });
     }
+
+    [Fact]
+    public void OrderDetailsPage_ChangeStatusByHand_SendsItAndShowsIt()
+    {
+        // Arrange: the work waits for the customer, and Ola sets the status himself
+        _tokens.Role = Roles.Workshop;
+        var order = TestDtos.NewOrder() with { Status = "InProgress" };
+        var page = RenderOrder(order);
+
+        // Act
+        page.Find("form.status-change select").Change("WaitingForCustomer");
+        page.Find("form.status-change").Submit();
+
+        // Assert
+        page.WaitForAssertion(() =>
+        {
+            Assert.Contains((order.Id, "WaitingForCustomer"), _orders.StatusChanges);
+            Assert.Contains("WaitingForCustomer", page.Find(".status").TextContent);
+        });
+    }
 }
