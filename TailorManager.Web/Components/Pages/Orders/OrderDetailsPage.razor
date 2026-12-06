@@ -174,7 +174,7 @@ else
             @* The customer, and the customer's measurements in the same card (milestone 3). *@
             <section class="customer-card card">
                 <h2>Customer</h2>
-                <p class="customer">@_customer?.Name, @_customer?.Phone, @_customer?.Email</p>
+                <p class="customer">@CustomerLine()</p>
                 @if (Tokens.Role == Roles.FrontDesk && _customer is not null)
                 {
                     <CustomerEditForm Customer="_customer" OnSaved="CustomerSaved" OnError="ShowError" />
@@ -207,6 +207,10 @@ else
 
     private OrderDto? _item;
     private CustomerDto? _customer;
+
+    // "Name, phone, email": the email only when the customer has one (milestone 3: name and phone are enough).
+    private string CustomerLine() =>
+        _customer is null ? "" : string.Join(", ", new[] { _customer.Name, _customer.Phone, _customer.Email }.Where(part => !string.IsNullOrWhiteSpace(part)));
     private string? _error;
 
     // True when the API answers 404 for the id in the address.
