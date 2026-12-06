@@ -1,11 +1,14 @@
 @* The customer's written agreements on the order: the signed form, the inspection fee and approved changes, in words. *@
-<h2>Approvals</h2>
-<ul class="approvals">
-    @foreach (var approval in Order.CustomerApprovals ?? [])
-    {
-        <li>@Describe(approval)</li>
-    }
-</ul>
+@if ((Order.CustomerApprovals ?? []).Count > 0)
+{
+    <h2>Approvals</h2>
+    <ul class="approvals">
+        @foreach (var approval in Order.CustomerApprovals!)
+        {
+            <li>@Describe(approval)</li>
+        }
+    </ul>
+}
 
 @code {
     [Parameter, EditorRequired] public OrderDto Order { get; set; } = default!;

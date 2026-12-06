@@ -1,11 +1,14 @@
 @* The emails and SMS to and from the customer, also the ones that failed. *@
-<h2>Communication</h2>
-<ul class="communications">
-    @foreach (var message in Order.Communications ?? [])
-    {
-        <li><span class="time">@message.OccurredAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</span> @MessageWords.For(message)</li>
-    }
-</ul>
+@if ((Order.Communications ?? []).Count > 0)
+{
+    <h2>Communication</h2>
+    <ul class="communications">
+        @foreach (var message in Order.Communications!)
+        {
+            <li><span class="time">@message.OccurredAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</span> @MessageWords.For(message)</li>
+        }
+    </ul>
+}
 
 @code {
     [Parameter, EditorRequired] public OrderDto Order { get; set; } = default!;
