@@ -34,4 +34,19 @@ public partial class OrdersApiTests
         // Assert
         Assert.Equal(dueDate, (await response.ReadOrderAsync()).DueDate);
     }
+
+    [Fact]
+    public async Task PatchOrdersStatus_EitherPart_ReturnsOkWithTheStatus()
+    {
+        // Arrange
+        var frontDesk = await _factory.LogInAsFrontDeskAsync();
+        var workshop = await _factory.LogInAsWorkshopAsync();
+        var order = await frontDesk.CreateOrderInProgressAsync(workshop);
+
+        // Act: the work waits for the customer
+        var response = await frontDesk.ChangeStatusAsync(order.Id, "WaitingForCustomer");
+
+        // Assert
+        Assert.Equal("WaitingForCustomer", (await response.ReadOrderAsync()).Status);
+    }
 }

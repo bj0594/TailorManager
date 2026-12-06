@@ -127,6 +127,10 @@ public static partial class ApiTestData
     public static Task<HttpResponseMessage> ChangeDueDateAsync(this HttpClient client, Guid orderId, DateOnly? dueDate) =>
         client.PatchAsJsonAsync($"/orders/{orderId}/due-date", new { dueDate });
 
+    // The status set by hand (milestone 3). Both parts can.
+    public static Task<HttpResponseMessage> ChangeStatusAsync(this HttpClient client, Guid orderId, string status) =>
+        client.PatchAsJsonAsync($"/orders/{orderId}/status", new { status });
+
     // The answer as an OrderResponse, after checking it is 200 OK: var body = await response.ReadOrderAsync();
     public static async Task<OrderResponse> ReadOrderAsync(this HttpResponseMessage response)
     {
