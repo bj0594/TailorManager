@@ -1,12 +1,36 @@
-@* The customer's written agreements on the order: the signed form, the inspection fee and approved changes. *@
+@* The customer's written agreements on the order: the signed form, the inspection fee and approved changes, in words. *@
 <h2>Approvals</h2>
 <ul class="approvals">
     @foreach (var approval in Order.CustomerApprovals ?? [])
     {
-        <li>@approval.Scope, @approval.Method @approval.DocumentReference (@approval.ApprovedAmount)</li>
+        <li>@Describe(approval)</li>
     }
 </ul>
 
 @code {
     [Parameter, EditorRequired] public OrderDto Order { get; set; } = default!;
+
+    // "The order, signed on the tablet, 650 kr". A signature on the tablet is named as such, not by its id.
+    private string Describe(CustomerApprovalDto approval)
+    {
+        var what = approval.Scope switch
+        {
+            "InitialOrder" => "The order",
+            "WorkChange" => "A change of the work",
+            "InspectionFee" => "The inspection fee",
+            _ => approval.Scope
+        };
+        var onTheTablet = (Order.Signatures ?? []).Any(s => s.Id.ToString() == approval.DocumentReference);
+        var how = approval.Method switch
+        {
+            "SignedForm" when onTheTablet => "signed on the tablet",
+            "SignedForm" => $"signed paper form {approval.DocumentReference}",
+            "Email" => "by email",
+            "SMS" => "by SMS",
+            "InPerson" => "in person",
+            _ => approval.Method
+        };
+        var amount = approval.ApprovedAmount is { } value ? $", {value} kr" : "";
+        return $"{what}, {how}{amount}";
+    }
 }
