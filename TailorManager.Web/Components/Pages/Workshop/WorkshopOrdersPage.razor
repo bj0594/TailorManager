@@ -1,20 +1,21 @@
 @page "/workshop/orders"
 @page "/workshop/orders/{Status}"
 @inject IOrdersClient Client
+@inject NavigationManager Navigation
 
-@* Every order, filtered by status (GET /orders?status=). Each one links to its order page. *@
-<h1>Orders</h1>
+@* Every order, or the orders with one status (GET /orders?status=), as a table. A tab per status, and the menu opens a
+   status with its address. A row opens the order. *@
+<header class="page-header">
+    <h1>@(_search == "" ? "All orders" : _search)</h1>
+    <p class="subtitle">@_items.Count @(_items.Count == 1 ? "order" : "orders")</p>
+</header>
 
-<select id="status" @bind="_search">
-    <option value="">All</option>
-    <option value="Submitted">Submitted</option>
-    <option value="InProgress">InProgress</option>
-    <option value="WaitingForCustomer">WaitingForCustomer</option>
-    <option value="WaitingForFitting">WaitingForFitting</option>
-    <option value="ReadyForPickup">ReadyForPickup</option>
-    <option value="Delivered">Delivered</option>
-</select>
-<button id="search-button" @onclick="Search">Search</button>
+<div class="status-tabs">
+    @foreach (var (value, label) in Tabs)
+    {
+        <button class="tab @(value == _search ? "active" : "")" data-status="@value" @onclick="() => Show(value)">@label</button>
+    }
+</div>
 
 @if (_error is not null)
 {
@@ -24,8 +25,26 @@ else if (_items.Count == 0)
 {
     <p class="empty">No orders yet</p>
 }
-
-<OrderList Orders="_items" />
+else
+{
+    <table class="orders-table">
+        <thead>
+            <tr><th>Order</th><th>Description</th><th>Status</th><th>Due</th><th>Employee</th></tr>
+        </thead>
+        <tbody>
+            @foreach (var order in _items)
+            {
+                <tr class="order-row" @onclick="() => Open(order)">
+                    <td><a href="orders/@order.Id">@order.OrderNumber</a></td>
+                    <td>@order.WorkDescription</td>
+                    <td><span class="status">@StatusIcons.For(order.Status) @order.Status</span></td>
+                    <td>@(order.DueDate?.ToString("dd.MM.yyyy") ?? "–")</td>
+                    <td>@(order.AssignedEmployeeName ?? "–")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
 
 @code {
     // The status from the menu (/workshop/orders/{Status}), or null on /workshop/orders.
@@ -42,6 +61,22 @@ else if (_items.Count == 0)
     {
         _search = Status ?? "";
         await Search();
+    }
+
+    // "" is every order. The rest are the statuses, in the order of the flow.
+    private static readonly (string Value, string Label)[] Tabs =
+    [
+        ("", "All"), ("Submitted", "Submitted"), ("InProgress", "In progress"), ("WaitingForCustomer", "Waiting for customer"),
+        ("WaitingForFitting", "Waiting for fitting"), ("ReadyForPickup", "Ready for pickup"), ("Delivered", "Delivered"), ("Cancelled", "Cancelled")
+    ];
+
+    // The whole row opens the order, not only the number.
+    private void Open(OrderDto order) => Navigation.NavigateTo($"orders/{order.Id}");
+
+    private Task Show(string status)
+    {
+        _search = status;
+        return Search();
     }
 
     // An API that does not answer gives HttpRequestException: the page says so instead of crashing.

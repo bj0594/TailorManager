@@ -15,12 +15,11 @@ public class WorkshopOrdersPageTests : PageTestContext
         var page = Render<WorkshopOrdersPage>();
 
         // Act
-        page.Find("#status").Change("InProgress");
-        page.Find("#search-button").Click();
+        page.Find(".status-tabs button[data-status='InProgress']").Click();
 
         // Assert
         page.WaitForAssertion(() =>
-            Assert.Contains(Examples.WorkDescription, Assert.Single(page.FindAll("li")).TextContent));
+            Assert.Contains(Examples.WorkDescription, Assert.Single(page.FindAll("tbody tr")).TextContent));
     }
 
     [Fact]
@@ -35,7 +34,7 @@ public class WorkshopOrdersPageTests : PageTestContext
 
         // Assert
         page.WaitForAssertion(() =>
-            Assert.Contains(Examples.WorkDescription, Assert.Single(page.FindAll("li")).TextContent));
+            Assert.Contains(Examples.WorkDescription, Assert.Single(page.FindAll("tbody tr")).TextContent));
     }
 
     [Fact]
