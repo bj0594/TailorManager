@@ -163,4 +163,14 @@ public partial class OrderDetailsPageTests
         // Assert
         Assert.Contains("Waiting for customer", page.Find(".status").TextContent);
     }
+
+    [Fact]
+    public void OrderDetailsPage_Type_IsShownInWords()
+    {
+        // Act
+        var page = RenderOrder(TestDtos.NewOrder() with { Type = "NewGarment" });
+
+        // Assert
+        Assert.Contains("New garment", page.Find(".order-number").TextContent);
+    }
 }
