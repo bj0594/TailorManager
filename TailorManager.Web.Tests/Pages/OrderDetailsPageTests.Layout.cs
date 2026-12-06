@@ -129,4 +129,28 @@ public partial class OrderDetailsPageTests
         Assert.NotNull(page.Find("aside.details .customer-card.card .customer"));
         Assert.NotNull(page.Find("aside.details .customer-card.card .measurements"));
     }
+
+    [Fact]
+    public void OrderDetailsPage_Layout_TwoColumnsWithEachActionWhereItBelongs()
+    {
+        // Act and assert: Workshop, on an order in progress. No menu of its own: each action is with what it changes
+        _tokens.Role = Roles.Workshop;
+        var inProgress = RenderOrder(TestDtos.NewOrder() with { Status = "InProgress" });
+        Assert.Empty(inProgress.FindAll("nav.actions"));
+        Assert.NotNull(inProgress.Find(".order-info button.readyforpickup"));
+        Assert.NotNull(inProgress.Find(".order-info button.take"));
+        Assert.NotNull(inProgress.Find(".order-info details.change-status form.status-change"));
+        Assert.NotNull(inProgress.Find(".order-info details.schedule-fitting form.fitting"));
+        Assert.NotNull(inProgress.Find(".products details.propose-change form.decisionrequest"));
+        Assert.NotNull(inProgress.Find("details.record-answer form.communication"));
+
+        // Act and assert: FrontDesk, on an order ready for pickup. The payment is with the balance
+        _tokens.Role = Roles.FrontDesk;
+        var ready = RenderOrder(TestDtos.NewOrder() with { Status = "ReadyForPickup" });
+        Assert.NotNull(ready.Find(".balance form.payment"));
+        Assert.NotNull(ready.Find(".balance button.deliver"));
+        Assert.NotNull(ready.Find(".balance details.send-invoice form.invoice"));
+        Assert.NotNull(ready.Find(".order-info details.cancel-order form.cancel"));
+        Assert.NotNull(ready.Find("details.paper-form form.initialapproval"));
+    }
 }
