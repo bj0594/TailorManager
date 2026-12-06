@@ -14,4 +14,6 @@ public static class StatusIcons
         "Cancelled" => "❌",
         _ => "•"
     };
+
+    public static string Label(string status) => throw new NotImplementedException();
 }
