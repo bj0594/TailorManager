@@ -105,4 +105,24 @@ public class WorkshopHomePageTests : PageTestContext
         Assert.NotNull(page.Find(".home-side .urgent.card"));
         Assert.NotNull(page.Find(".home-wide .queues.card"));
     }
+
+    [Fact]
+    public void WorkshopHomePage_OrderLists_ShowTheNumberTheDescriptionTheDueDateAndTheStatus()
+    {
+        // Arrange
+        _orders.Items.Add(TestDtos.NewOrder() with { OrderNumber = Examples.FirstOrderNumber, DueDate = new DateOnly(2026, 12, 11) });
+
+        // Act
+        var page = Render<WorkshopHomePage>();
+
+        // Assert: each order is a row that opens it, with its parts in their own places
+        page.WaitForAssertion(() =>
+        {
+            var row = page.Find(".newest a.order-row");
+            Assert.Equal("1001", row.QuerySelector(".number")!.TextContent);
+            Assert.Equal(Examples.WorkDescription, row.QuerySelector(".description")!.TextContent);
+            Assert.Contains("11.12.2026", row.QuerySelector(".due")!.TextContent);
+            Assert.Contains("Submitted", row.QuerySelector(".status")!.TextContent);
+        });
+    }
 }
