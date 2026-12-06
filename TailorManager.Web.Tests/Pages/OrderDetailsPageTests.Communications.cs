@@ -46,6 +46,22 @@ public partial class OrderDetailsPageTests
     }
 
     [Fact]
+    public void OrderDetailsPage_Communications_AreShownInWords()
+    {
+        // Arrange: what the customer said at the counter
+        var answer = new CommunicationDto(Guid.NewGuid(), "InPerson", "Incoming", "Customer", Examples.CommunicationContent, "Received", DateTimeOffset.Now);
+        var order = TestDtos.NewOrder() with { Status = "WaitingForCustomer", Communications = [answer] };
+
+        // Act
+        var page = RenderOrder(order);
+
+        // Assert
+        var line = Assert.Single(page.FindAll("ul.communications li")).TextContent;
+        Assert.Contains("In person from the customer", line);
+        Assert.DoesNotContain("InPerson", line);
+    }
+
+    [Fact]
     public void OrderDetailsPage_RecordCommunicationInPerson_SendsTheChannel()
     {
         // Arrange: Anna answers at the fitting
