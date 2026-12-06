@@ -119,6 +119,10 @@ else
 
             <section class="order-info card">
                 <p class="status">Status: @StatusIcons.For(_item.Status) @_item.Status</p>
+                @if (!IsClosed())
+                {
+                    <StatusForm Order="_item" Run="Run" />
+                }
                 <p class="assigned">Employee: @(_item.AssignedEmployeeName ?? "Nobody yet")</p>
                 <p class="due-date">Due: @(_item.DueDate?.ToString("dd.MM.yyyy") ?? "No due date")</p>
                 @if (!IsClosed())

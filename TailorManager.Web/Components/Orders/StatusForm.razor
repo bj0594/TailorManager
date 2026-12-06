@@ -1,0 +1,35 @@
+@inject IOrdersClient Client
+
+@* The status set by hand (milestone 3), when the flow does not fit, like work that waits for fabric. Delivered (when it
+   is paid) and Cancelled (with a reason) have their own actions, so they are not in the list. *@
+<form class="status-change" @onsubmit="Change">
+    <select @bind="_status">
+        @foreach (var status in Statuses.Where(s => s != Order.Status))
+        {
+            <option value="@status">@status</option>
+        }
+    </select>
+    <button type="submit" class="button-secondary">Change status</button>
+</form>
+
+@code {
+    [Parameter, EditorRequired] public OrderDto Order { get; set; } = default!;
+
+    // The page's Run: sends the action, reads the order again, and shows the API's message when it says no.
+    [Parameter, EditorRequired] public Func<Func<Task>, Task<bool>> Run { get; set; } = default!;
+
+    private static readonly string[] Statuses = ["Submitted", "InProgress", "WaitingForCustomer", "WaitingForFitting", "ReadyForPickup"];
+
+    private string _status = "";
+
+    // The first status in the list that the order does not have, so the select is never empty.
+    protected override void OnParametersSet()
+    {
+        if (_status == "" || _status == Order.Status)
+        {
+            _status = Statuses.First(s => s != Order.Status);
+        }
+    }
+
+    private Task Change() => Run(() => Client.ChangeStatusAsync(Order.Id, _status));
+}
