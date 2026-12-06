@@ -1,27 +1,39 @@
 @page "/register"
 @inject IAuthClient Auth
 @inject NavigationManager Navigation
+@inject TokenStore Tokens
 
-@* A new employee, for FrontDesk or Workshop. The API's message is shown when it says no, like a taken username. *@
+@* A new employee, for FrontDesk or Workshop (milestone 3: a logged-in employee adds the others, and only the very first
+   registers without one). The work email is what the employee logs in with: no username to make up.
+   The API's message is shown when it says no, like an email that is taken. *@
+<div class="auth-page">
+    <div class="auth-card card">
+        <h1>@(Tokens.IsLoggedIn ? "New employee" : "Register")</h1>
+        <form @onsubmit="Register">
+            <label>First name <input id="firstName" @bind="_firstName" autocomplete="given-name" /></label>
+            <label>Last name <input id="lastName" @bind="_lastName" autocomplete="family-name" /></label>
+            <label>Work email <input id="email" type="email" @bind="_username" autocomplete="off" /></label>
+            <label>Password <input id="password" @bind="_password" type="password" autocomplete="new-password" /></label>
+            <label>
+                Part
+                <select id="role" @bind="_role">
+                    <option value="@Roles.FrontDesk">Front desk</option>
+                    <option value="@Roles.Workshop">Workshop</option>
+                </select>
+            </label>
+            <button type="submit">@(Tokens.IsLoggedIn ? "Add the employee" : "Register")</button>
+        </form>
 
-<h1>Register</h1>
-
-<form @onsubmit="Register">
-    <input id="username" @bind="_username" placeholder="Username" />
-    <input id="password" @bind="_password" type="password" placeholder="Password" />
-    <input id="firstName" @bind="_firstName" placeholder="First name" />
-    <input id="lastName" @bind="_lastName" placeholder="Last name" />
-    <select id="role" @bind="_role">
-        <option value="@Roles.FrontDesk">Front desk</option>
-        <option value="@Roles.Workshop">Workshop</option>
-    </select>
-    <button type="submit">Register</button>
-</form>
-
-@if (_error is not null)
-{
-    <p class="error">@_error</p>
-}
+        @if (_error is not null)
+        {
+            <p class="error">@_error</p>
+        }
+        @if (_added is not null)
+        {
+            <p class="success">@_added</p>
+        }
+    </div>
+</div>
 
 @code {
     private string _username = "";
@@ -31,12 +43,24 @@
     private string _role = Roles.FrontDesk;
     private string? _error;
 
+    // The employee that was just added, for the logged-in employee who stays on the page.
+    private string? _added;
+
+    // The first employee goes to the login page. A logged-in employee stays, and can add the next one.
     private async Task Register()
     {
-        _error = await Auth.RegisterAsync(_username, _password, _firstName, _lastName, _role);
-        if (_error is null)
+        _added = null;
+        _error = await Auth.RegisterAsync(_username.Trim(), _password, _firstName, _lastName, _role);
+        if (_error is not null)
+        {
+            return;
+        }
+        if (!Tokens.IsLoggedIn)
         {
             Navigation.NavigateTo("/login");
+            return;
         }
+        _added = $"{_firstName} {_lastName} can now log in with {_username.Trim()}.";
+        _firstName = _lastName = _username = _password = "";
     }
 }

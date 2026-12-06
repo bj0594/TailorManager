@@ -3,20 +3,24 @@
 @inject NavigationManager Navigation
 @inject TokenStore Tokens
 
-@* Logs in, and sends FrontDesk to the search and Workshop to the order list (§4, the web pages). *@
+@* Logs in with the work email, and sends FrontDesk and Workshop to their start pages (§4, the web pages). *@
 
-<h1>Log in</h1>
+<div class="auth-page">
+    <div class="auth-card card">
+        <img class="auth-logo" src="icon.png" alt="" width="48" height="48" />
+        <h1>Log in</h1>
+        <form @onsubmit="LogIn">
+            <label>Work email <input id="email" type="email" @bind="_username" autocomplete="username" /></label>
+            <label>Password <input id="password" @bind="_password" type="password" autocomplete="current-password" /></label>
+            <button type="submit">Log in</button>
+        </form>
 
-<form @onsubmit="LogIn">
-    <input id="username" @bind="_username" placeholder="Username" />
-    <input id="password" @bind="_password" type="password" placeholder="Password" />
-    <button type="submit">Log in</button>
-</form>
-
-@if (_failed)
-{
-    <p class="error">Wrong username or password.</p>
-}
+        @if (_failed)
+        {
+            <p class="error">Wrong email or password.</p>
+        }
+    </div>
+</div>
 
 @code {
     private string _username = "";
