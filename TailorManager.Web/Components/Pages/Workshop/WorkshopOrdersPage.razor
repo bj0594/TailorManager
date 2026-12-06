@@ -6,7 +6,7 @@
 @* Every order, or the orders with one status (GET /orders?status=), as a table. A tab per status, and the menu opens a
    status with its address. A row opens the order. *@
 <header class="page-header">
-    <h1>@(_search == "" ? "All orders" : _search)</h1>
+    <h1>@(_search == "" ? "All orders" : StatusIcons.Label(_search))</h1>
     <p class="subtitle">@_items.Count @(_items.Count == 1 ? "order" : "orders")</p>
 </header>
 
