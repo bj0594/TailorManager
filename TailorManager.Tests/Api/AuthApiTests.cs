@@ -178,4 +178,17 @@ public class AuthApiTests : ApiTestBase
         // Assert
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
     }
+
+    [Fact]
+    public async Task PostAuthLogin_EmailInOtherCase_ReturnsOk()
+    {
+        // Arrange: Kari is registered with her work email, with capitals (milestone 3: the email is what she logs in with)
+        await _client.PostAsJsonAsync("/auth/register", ApiTestData.RegisterRequest(" Kari.Nordmann@Tailor.no"));
+
+        // Act: she types it in small letters on the tablet
+        var response = await _client.PostAsJsonAsync("/auth/login", new { username = "kari.nordmann@tailor.no", password = Examples.Password });
+
+        // Assert
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+    }
 }
