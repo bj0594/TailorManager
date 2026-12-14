@@ -19,7 +19,7 @@ public class DemoCustomersClient : ICustomersClient
         throw new NotImplementedException();
 
     public Task<CustomerDto> AddCustomerAsync(string name, string phone, string email, string address) =>
-        throw new NotImplementedException();
+        DemoApi.Answer<CustomerDto>(() => _shop.Customers.AddCustomer(name, phone, email, address));
 
     public Task<CustomerDto> GetCustomerAsync(Guid id) =>
         throw new NotImplementedException();
