@@ -58,4 +58,18 @@ public class DemoAuthClientTests : DemoTestBase
         Assert.False(loggedIn);
         Assert.Null(_tokens.Token);
     }
+
+    [Fact]
+    public async Task RegisterAsync_NewEmployee_StoresOnlyTheHash()
+    {
+        // Arrange
+        LogIn(_kari);
+
+        // Act
+        await _client.RegisterAsync("per@tailor.no", "Secret-123", "Per", "Berg", Roles.Workshop);
+
+        // Assert
+        var stored = _shop.Users.GetByUsername("per@tailor.no")!.PasswordHash;
+        Assert.DoesNotContain("Secret-123", stored);
+    }
 }
