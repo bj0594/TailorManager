@@ -16,14 +16,14 @@ services:
       interval: 5s
       timeout: 3s
       retries: 10
+  # The website on http://localhost:5100. nginx sends it to the browser, and it calls the API from there,
+  # on http://localhost:8080 (ApiBaseUrl in TailorManager.Web/wwwroot/appsettings.json). The API allows it (CORS).
   web:
     build:
       context: .
       dockerfile: TailorManager.Web/Dockerfile
-    environment:
-      ApiBaseUrl: http://api:8080/
     ports:
-      - "5100:8080"
+      - "5100:80"
     depends_on:
       api:
         condition: service_healthy
