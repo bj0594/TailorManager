@@ -15,11 +15,24 @@ public class DemoAuthClient : IAuthClient
         _tokens = tokens;
     }
 
-    public Task<bool> LoginAsync(string username, string password) => throw new NotImplementedException();
+    public Task<bool> LoginAsync(string username, string password)
+    {
+        var user = _shop.Users.GetByUsername(username);
+        if (user is null)
+        {
+            return Task.FromResult(false);
+        }
+
+        // There is no JWT in the demo. The token is the username, which DemoShop.Employee finds the employee by.
+        _tokens.Token = user.Username;
+        _tokens.Role = user.Role;
+        return Task.FromResult(true);
+    }
 
     // null is no error, like AuthClient.
     public Task<string?> RegisterAsync(string username, string password, string firstName, string lastName, string role)
     {
+        _shop.Users.Add(new User { Id = Guid.NewGuid(), Username = username, PasswordHash = password, FirstName = firstName, LastName = lastName, Role = role });
         return Task.FromResult<string?>(null);
     }
 }
