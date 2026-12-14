@@ -34,6 +34,12 @@ public class DemoAuthClient : IAuthClient
     // null is no error, like AuthClient.
     public Task<string?> RegisterAsync(string username, string password, string firstName, string lastName, string role)
     {
+        username = Normalize(username);
+        if (_shop.Users.GetByUsername(username) is not null)
+        {
+            return Task.FromResult<string?>("That email is already registered.");
+        }
+
         _shop.Users.Add(new User { Id = Guid.NewGuid(), Username = username, PasswordHash = Hash(password), FirstName = firstName, LastName = lastName, Role = role });
         return Task.FromResult<string?>(null);
     }
