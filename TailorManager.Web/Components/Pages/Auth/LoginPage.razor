@@ -32,7 +32,8 @@
         _failed = !await Auth.LoginAsync(_username, _password);
         if (!_failed)
         {
-            Navigation.NavigateTo(Tokens.Role == Roles.Workshop ? "/workshop" : "/front-desk");
+            // No slash first, so the address stays under the base href (/TailorManager/ on GitHub Pages).
+            Navigation.NavigateTo(Tokens.Role == Roles.Workshop ? "workshop" : "front-desk");
         }
     }
 }
