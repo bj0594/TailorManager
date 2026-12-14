@@ -87,4 +87,18 @@ public class DemoAuthClientTests : DemoTestBase
         // Assert
         Assert.True(loggedIn);
     }
+
+    [Fact]
+    public async Task RegisterAsync_TakenEmail_ReturnsTheMessage()
+    {
+        // Arrange
+        LogIn(_kari);
+        await _client.RegisterAsync("per@tailor.no", "Secret-123", "Per", "Berg", Roles.Workshop);
+
+        // Act
+        var error = await _client.RegisterAsync(" Per@Tailor.no", "Other-456", "Per", "Olsen", Roles.FrontDesk);
+
+        // Assert
+        Assert.Equal("That email is already registered.", error);
+    }
 }
