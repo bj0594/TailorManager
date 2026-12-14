@@ -1,4 +1,5 @@
 using Bunit;
+using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
 using TailorManager.Web.Api;
 
@@ -25,5 +26,13 @@ public abstract class PageTestContext : BunitContext
         Services.AddSingleton<IProductsClient>(_products);
         Services.AddSingleton<INotificationsClient>(_notifications);
         Services.AddSingleton(_tokens);
+    }
+
+    // The website under /TailorManager/, as on GitHub Pages (BasePathNavigationManager). Call it before Render.
+    protected BasePathNavigationManager UseBasePath()
+    {
+        var navigation = new BasePathNavigationManager();
+        Services.AddSingleton<NavigationManager>(navigation);
+        return navigation;
     }
 }

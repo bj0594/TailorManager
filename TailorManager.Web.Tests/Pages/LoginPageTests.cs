@@ -29,14 +29,14 @@ public class LoginPageTests : PageTestContext
         // Arrange
         _auth.Succeeds = true;
         _tokens.Role = Roles.Workshop;
+        var navigation = UseBasePath();
         var page = Render<LoginPage>();
 
         // Act
         page.Find("form").Submit();
 
         // Assert
-        var navigation = Services.GetRequiredService<NavigationManager>();
-        page.WaitForAssertion(() => Assert.EndsWith("/workshop", navigation.Uri));
+        page.WaitForAssertion(() => Assert.Equal(BasePathNavigationManager.AppBaseUri + "workshop", navigation.Uri));
     }
 
     [Fact]
