@@ -1,0 +1,28 @@
+using System.Net;
+using System.Text.Json;
+using TailorManager.Web.Demo;
+
+namespace TailorManager.Web.Tests;
+
+// The customers without the API, through CustomerService and OrderService in the demo shop. Kari is logged in.
+public class DemoCustomersClientTests : DemoTestBase
+{
+    private readonly DemoCustomersClient _client;
+
+    public DemoCustomersClientTests()
+    {
+        _client = new DemoCustomersClient(_shop, _tokens);
+        LogIn(_kari);
+    }
+
+    [Fact]
+    public async Task AddCustomerAsync_NewCustomer_ReturnsIt()
+    {
+        // Act
+        var customer = await _client.AddCustomerAsync("Anna Hansen", "98765432", "anna@example.com", "Storgata 1, 0155 Oslo");
+
+        // Assert
+        Assert.Equal("Anna Hansen", customer.Name);
+        Assert.Equal(customer.Id, Assert.Single(_shop.Customers.FindCustomers(null)).Id);
+    }
+}

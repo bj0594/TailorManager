@@ -1,0 +1,35 @@
+using TailorManager.Core;
+using TailorManager.Web.Api;
+
+namespace TailorManager.Web.Demo;
+
+// The customers without the API, for the live demo. Each method calls Core like the action in CustomersController does.
+public class DemoCustomersClient : ICustomersClient
+{
+    private readonly DemoShop _shop;
+    private readonly TokenStore _tokens;
+
+    public DemoCustomersClient(DemoShop shop, TokenStore tokens)
+    {
+        _shop = shop;
+        _tokens = tokens;
+    }
+
+    public Task<List<CustomerDto>> FindCustomersAsync(string? searchTerm = null) =>
+        throw new NotImplementedException();
+
+    public Task<CustomerDto> AddCustomerAsync(string name, string phone, string email, string address) =>
+        throw new NotImplementedException();
+
+    public Task<CustomerDto> GetCustomerAsync(Guid id) =>
+        throw new NotImplementedException();
+
+    public Task<CustomerDto> UpdateCustomerAsync(Guid id, string name, string phone, string email, string address) =>
+        throw new NotImplementedException();
+
+    public Task<string> ExportCustomerAsync(Guid id) =>
+        throw new NotImplementedException();
+
+    public Task<CustomerDto> AnonymizeCustomerAsync(Guid id) =>
+        throw new NotImplementedException();
+}
