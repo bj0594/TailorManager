@@ -133,14 +133,14 @@ public class MainLayoutTests : PageTestContext
     public void MainLayout_LoggedOutOnAPage_GoesToLogin()
     {
         // Arrange: nobody is logged in, and the address is the workshop's order list
-        var navigation = Services.GetRequiredService<NavigationManager>();
-        navigation.NavigateTo("/workshop/orders");
+        var navigation = UseBasePath();
+        navigation.NavigateTo("workshop/orders");
 
         // Act
         Render<MainLayout>(p => p.Add(l => l.Body, "<p>page</p>"));
 
         // Assert
-        Assert.EndsWith("/login", navigation.Uri);
+        Assert.Equal(BasePathNavigationManager.AppBaseUri + "login", navigation.Uri);
     }
 
     [Fact]
