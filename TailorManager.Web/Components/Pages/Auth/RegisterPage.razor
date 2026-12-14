@@ -57,7 +57,7 @@
         }
         if (!Tokens.IsLoggedIn)
         {
-            Navigation.NavigateTo("/login");
+            Navigation.NavigateTo("login");
             return;
         }
         _added = $"{_firstName} {_lastName} can now log in with {_username.Trim()}.";
