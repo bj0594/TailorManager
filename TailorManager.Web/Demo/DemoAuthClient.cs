@@ -19,7 +19,7 @@ public class DemoAuthClient : IAuthClient
 
     public Task<bool> LoginAsync(string username, string password)
     {
-        var user = _shop.Users.GetByUsername(username);
+        var user = _shop.Users.GetByUsername(Normalize(username));
         if (user is null || user.PasswordHash != Hash(password))
         {
             return Task.FromResult(false);
@@ -37,6 +37,9 @@ public class DemoAuthClient : IAuthClient
         _shop.Users.Add(new User { Id = Guid.NewGuid(), Username = username, PasswordHash = Hash(password), FirstName = firstName, LastName = lastName, Role = role });
         return Task.FromResult<string?>(null);
     }
+
+    // The email without spaces and in small letters, like AuthService stores it.
+    private static string Normalize(string username) => username.Trim().ToLowerInvariant();
 
     // SHA-256 is enough here, because the demo employees only live in this tab. The API uses PasswordHasher.
     public static string Hash(string password) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(password)));
