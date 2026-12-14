@@ -1,3 +1,5 @@
+using System.Security.Cryptography;
+using System.Text;
 using TailorManager.Core;
 using TailorManager.Web.Api;
 
@@ -18,7 +20,7 @@ public class DemoAuthClient : IAuthClient
     public Task<bool> LoginAsync(string username, string password)
     {
         var user = _shop.Users.GetByUsername(username);
-        if (user is null || user.PasswordHash != password)
+        if (user is null || user.PasswordHash != Hash(password))
         {
             return Task.FromResult(false);
         }
@@ -32,7 +34,10 @@ public class DemoAuthClient : IAuthClient
     // null is no error, like AuthClient.
     public Task<string?> RegisterAsync(string username, string password, string firstName, string lastName, string role)
     {
-        _shop.Users.Add(new User { Id = Guid.NewGuid(), Username = username, PasswordHash = password, FirstName = firstName, LastName = lastName, Role = role });
+        _shop.Users.Add(new User { Id = Guid.NewGuid(), Username = username, PasswordHash = Hash(password), FirstName = firstName, LastName = lastName, Role = role });
         return Task.FromResult<string?>(null);
     }
+
+    // SHA-256 is enough here, because the demo employees only live in this tab. The API uses PasswordHasher.
+    public static string Hash(string password) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(password)));
 }
