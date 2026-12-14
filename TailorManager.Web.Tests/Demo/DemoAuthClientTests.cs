@@ -42,4 +42,20 @@ public class DemoAuthClientTests : DemoTestBase
         Assert.Equal("per@tailor.no", _tokens.Token);
         Assert.Equal(Roles.Workshop, _tokens.Role);
     }
+
+    [Fact]
+    public async Task LoginAsync_WrongPassword_ReturnsFalse()
+    {
+        // Arrange
+        LogIn(_kari);
+        await _client.RegisterAsync("per@tailor.no", "Secret-123", "Per", "Berg", Roles.Workshop);
+        _tokens.Token = null;
+
+        // Act
+        var loggedIn = await _client.LoginAsync("per@tailor.no", "wrong");
+
+        // Assert
+        Assert.False(loggedIn);
+        Assert.Null(_tokens.Token);
+    }
 }
