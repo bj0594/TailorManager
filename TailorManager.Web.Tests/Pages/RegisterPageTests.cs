@@ -28,14 +28,14 @@ public class RegisterPageTests : PageTestContext
     {
         // Arrange
         _auth.Succeeds = true;
+        var navigation = UseBasePath();
         var page = Render<RegisterPage>();
 
         // Act
         page.Find("form").Submit();
 
         // Assert
-        var navigation = Services.GetRequiredService<NavigationManager>();
-        page.WaitForAssertion(() => Assert.EndsWith("/login", navigation.Uri));
+        page.WaitForAssertion(() => Assert.Equal(BasePathNavigationManager.AppBaseUri + "login", navigation.Uri));
     }
 
     [Fact]
