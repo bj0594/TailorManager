@@ -45,13 +45,13 @@ public class LoginPageTests : PageTestContext
         // Arrange
         _auth.Succeeds = true;
         _tokens.Role = Roles.FrontDesk;
+        var navigation = UseBasePath();
         var page = Render<LoginPage>();
 
         // Act
         page.Find("form").Submit();
 
         // Assert
-        var navigation = Services.GetRequiredService<NavigationManager>();
-        page.WaitForAssertion(() => Assert.EndsWith("/front-desk", navigation.Uri));
+        page.WaitForAssertion(() => Assert.Equal(BasePathNavigationManager.AppBaseUri + "front-desk", navigation.Uri));
     }
 }
