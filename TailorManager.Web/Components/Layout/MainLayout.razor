@@ -89,7 +89,7 @@ else if (_window == Window.NewOrder)
         var page = Navigation.ToBaseRelativePath(Navigation.Uri).Split('?', '#')[0].TrimEnd('/');
         if (!Tokens.IsLoggedIn && !OpenPages.Contains(page))
         {
-            Navigation.NavigateTo("/login");
+            Navigation.NavigateTo("login");
             return;
         }
         if (Tokens.IsLoggedIn && Tokens.Role == Roles.Workshop)
