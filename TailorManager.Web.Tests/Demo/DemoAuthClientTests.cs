@@ -72,4 +72,19 @@ public class DemoAuthClientTests : DemoTestBase
         var stored = _shop.Users.GetByUsername("per@tailor.no")!.PasswordHash;
         Assert.DoesNotContain("Secret-123", stored);
     }
+
+    [Fact]
+    public async Task LoginAsync_EmailWithCapitalsAndSpaces_LogsIn()
+    {
+        // Arrange
+        LogIn(_kari);
+        await _client.RegisterAsync("per@tailor.no", "Secret-123", "Per", "Berg", Roles.Workshop);
+        _tokens.Token = null;
+
+        // Act
+        var loggedIn = await _client.LoginAsync(" Per@Tailor.no ", "Secret-123");
+
+        // Assert
+        Assert.True(loggedIn);
+    }
 }
