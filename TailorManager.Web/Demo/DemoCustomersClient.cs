@@ -16,7 +16,7 @@ public class DemoCustomersClient : ICustomersClient
     }
 
     public Task<List<CustomerDto>> FindCustomersAsync(string? searchTerm = null) =>
-        throw new NotImplementedException();
+        DemoApi.Answer<List<CustomerDto>>(() => _shop.Customers.FindCustomers(searchTerm));
 
     public Task<CustomerDto> AddCustomerAsync(string name, string phone, string email, string address) =>
         DemoApi.Answer<CustomerDto>(() => _shop.Customers.AddCustomer(name, phone, email, address));
