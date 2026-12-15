@@ -14,5 +14,5 @@ public class DemoProductsClient : IProductsClient
     }
 
     public Task<List<ProductDto>> ListProductsAsync(string? orderType = null) =>
-        throw new NotImplementedException();
+        DemoApi.Answer<List<ProductDto>>(() => _shop.Products.ListProducts(orderType is null ? null : Enum.Parse<OrderType>(orderType)));
 }
