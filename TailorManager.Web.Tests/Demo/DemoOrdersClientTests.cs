@@ -100,4 +100,19 @@ public class DemoOrdersClientTests : DemoTestBase
         // Assert
         Assert.Equal("Shorten the skirt", Assert.Single(found.Lines!).Description);
     }
+
+    [Fact]
+    public async Task CreateOrderAsync_ManualLine_IsSubmitted()
+    {
+        // Arrange
+        var anna = AddCustomer();
+        LogIn(_kari);
+
+        // Act
+        var order = await _client.CreateOrderAsync(anna.Id, "Repair", "Shorten the skirt 3 cm", [new NewOrderLineInput(null, "Shorten the skirt", 1, 650m)]);
+
+        // Assert
+        Assert.Equal("Submitted", order.Status);
+        Assert.Equal(650m, order.InitialAgreedPrice);
+    }
 }
