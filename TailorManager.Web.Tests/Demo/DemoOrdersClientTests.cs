@@ -372,4 +372,18 @@ public class DemoOrdersClientTests : DemoTestBase
         // Assert
         Assert.Equal(Png, image);
     }
+
+    [Fact]
+    public async Task SendInvoiceAsync_PartOfThePrice_IsSent()
+    {
+        // Arrange
+        var order = AddOrder();
+        LogIn(_kari);
+
+        // Act
+        await _client.SendInvoiceAsync(order.Id, "Deposit", 300m, Today.AddDays(14));
+
+        // Assert
+        Assert.Equal(300m, Assert.Single(Reload(order).Invoices).Amount);
+    }
 }
