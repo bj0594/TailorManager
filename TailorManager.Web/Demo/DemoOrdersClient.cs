@@ -75,7 +75,7 @@ public class DemoOrdersClient : IOrdersClient
         }, Employee));
 
     public Task RecordInitialApprovalAsync(Guid id, string method, string? documentReference) =>
-        throw new NotImplementedException();
+        DemoApi.Run(() => _shop.Orders.RecordInitialApproval(id, Enum.Parse<ApprovalMethod>(method), documentReference, Employee));
 
     public Task RecordInspectionFeeAgreementAsync(Guid id, decimal amount, string documentReference) =>
         throw new NotImplementedException();
