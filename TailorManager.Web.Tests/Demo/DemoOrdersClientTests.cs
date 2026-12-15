@@ -386,4 +386,20 @@ public class DemoOrdersClientTests : DemoTestBase
         // Assert
         Assert.Equal(300m, Assert.Single(Reload(order).Invoices).Amount);
     }
+
+    [Fact]
+    public async Task RegisterInvoicePaymentAsync_SentInvoice_IsPaid()
+    {
+        // Arrange
+        var order = AddOrder();
+        _shop.Orders.SendInvoice(order.Id, "Deposit", 300m, Today.AddDays(14), DemoShop.AccountNumber, _kari);
+        var invoice = Reload(order).Invoices.Single();
+        LogIn(_kari);
+
+        // Act
+        await _client.RegisterInvoicePaymentAsync(order.Id, invoice.Id, "TX-2001");
+
+        // Assert
+        Assert.Equal(InvoiceStatus.Paid, Reload(order).Invoices.Single().Status);
+    }
 }
