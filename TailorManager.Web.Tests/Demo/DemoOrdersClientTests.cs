@@ -257,4 +257,18 @@ public class DemoOrdersClientTests : DemoTestBase
         // Assert
         Assert.Equal("FORM-1001", Assert.Single(Reload(order).CustomerApprovals).DocumentReference);
     }
+
+    [Fact]
+    public async Task RecordInspectionFeeAgreementAsync_Amount_IsRecorded()
+    {
+        // Arrange
+        var order = AddOrder();
+        LogIn(_kari);
+
+        // Act
+        await _client.RecordInspectionFeeAgreementAsync(order.Id, 500m, "FORM-1001");
+
+        // Assert
+        Assert.Equal(500m, Assert.Single(Reload(order).CustomerApprovals).ApprovedAmount);
+    }
 }
