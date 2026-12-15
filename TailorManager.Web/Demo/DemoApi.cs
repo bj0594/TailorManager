@@ -1,15 +1,37 @@
+using System.Net;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
 namespace TailorManager.Web.Demo;
 
 // What the API does around each call, for the demo clients: the answer becomes the JSON the API sends, and is read back
-// into the DTO like the real clients read it, so the pages get the same fields.
+// into the DTO like the real clients read it, so the pages get the same fields. An error from Core becomes the
+// HttpRequestException the real clients throw (DomainExceptionFilter in the API, EnsureSuccessAsync in the website).
 public static class DemoApi
 {
     // The API's JSON: camelCase, and the enums as text (Program.cs in the API).
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web) { Converters = { new JsonStringEnumConverter() } };
 
     public static Task<T> Answer<T>(Func<object> action) =>
-        Task.FromResult(JsonSerializer.Deserialize<T>(JsonSerializer.Serialize(action(), Json), Json)!);
+        Value(() => JsonSerializer.Deserialize<T>(JsonSerializer.Serialize(action(), Json), Json)!);
+
+    // Runs the call, and turns an error from Core into the status code and the message the API answers with.
+    public static Task<T> Value<T>(Func<T> action)
+    {
+        try
+        {
+            return Task.FromResult(action());
+        }
+        catch (Exception ex) when (StatusFor(ex) is not null)
+        {
+            throw new HttpRequestException(ex.Message, null, StatusFor(ex));
+        }
+    }
+
+    // The same status codes as DomainExceptionFilter in the API.
+    private static HttpStatusCode? StatusFor(Exception ex) => ex switch
+    {
+        ArgumentException => HttpStatusCode.BadRequest,
+        _ => null
+    };
 }
