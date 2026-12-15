@@ -73,4 +73,17 @@ public class DemoOrdersClientTests : DemoTestBase
         // Assert
         Assert.Equal(order.Id, found.Id);
     }
+
+    [Fact]
+    public async Task GetOrderByNumberAsync_Unknown_ThrowsNotFound()
+    {
+        // Arrange
+        LogIn(_kari);
+
+        // Act
+        var ex = await Assert.ThrowsAsync<HttpRequestException>(() => _client.GetOrderByNumberAsync(9999));
+
+        // Assert
+        Assert.Equal(HttpStatusCode.NotFound, ex.StatusCode);
+    }
 }
