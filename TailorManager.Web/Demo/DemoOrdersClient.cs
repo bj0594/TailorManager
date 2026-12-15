@@ -81,7 +81,7 @@ public class DemoOrdersClient : IOrdersClient
         DemoApi.Run(() => _shop.Orders.RecordInspectionFeeAgreement(id, amount, documentReference, Employee));
 
     public Task RegisterPaymentAsync(Guid id, decimal amount, string transactionReference) =>
-        throw new NotImplementedException();
+        DemoApi.Run(() => _shop.Orders.RegisterPayment(id, amount, transactionReference, Employee));
 
     public Task MarkDeliveredAsync(Guid id) =>
         throw new NotImplementedException();
