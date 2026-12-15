@@ -199,4 +199,18 @@ public class DemoOrdersClientTests : DemoTestBase
         Assert.Equal(OrderStatus.InProgress, after.Status);
         Assert.Equal(950m, after.CurrentAgreedPrice);
     }
+
+    [Fact]
+    public async Task ScheduleFittingAsync_InProgress_WaitsForTheFitting()
+    {
+        // Arrange
+        var order = AddStartedOrder();
+        LogIn(_ola);
+
+        // Act
+        await _client.ScheduleFittingAsync(order.Id, DateTimeOffset.UtcNow.AddDays(1));
+
+        // Assert
+        Assert.Equal(OrderStatus.WaitingForFitting, Reload(order).Status);
+    }
 }
