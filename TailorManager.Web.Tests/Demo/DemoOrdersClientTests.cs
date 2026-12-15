@@ -243,4 +243,18 @@ public class DemoOrdersClientTests : DemoTestBase
         // Assert
         Assert.Contains(Reload(order).Communications, c => c.Content == "Yes, go ahead." && c.Direction == CommunicationDirection.Incoming);
     }
+
+    [Fact]
+    public async Task RecordInitialApprovalAsync_SignedForm_IsRecorded()
+    {
+        // Arrange
+        var order = AddOrder();
+        LogIn(_kari);
+
+        // Act
+        await _client.RecordInitialApprovalAsync(order.Id, "SignedForm", "FORM-1001");
+
+        // Assert
+        Assert.Equal("FORM-1001", Assert.Single(Reload(order).CustomerApprovals).DocumentReference);
+    }
 }
