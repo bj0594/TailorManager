@@ -43,6 +43,7 @@ public static class DemoApi
     // The same status codes as DomainExceptionFilter in the API.
     private static HttpStatusCode? StatusFor(Exception ex) => ex switch
     {
+        KeyNotFoundException => HttpStatusCode.NotFound,
         InvalidOperationException => HttpStatusCode.Conflict,
         ArgumentException => HttpStatusCode.BadRequest,
         _ => null
