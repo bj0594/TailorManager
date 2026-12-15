@@ -15,8 +15,11 @@ public class DemoNotificationsClient : INotificationsClient
         _tokens = tokens;
     }
 
+    // The logged-in employee, who the history shows.
+    private User Employee => _shop.Employee(_tokens);
+
     public Task<List<NotificationDto>> ListNotificationsAsync() =>
-        throw new NotImplementedException();
+        DemoApi.Answer<List<NotificationDto>>(() => _shop.Notifications.ListNotifications(Employee));
 
     public Task MarkReadAsync(Guid id) =>
         throw new NotImplementedException();
