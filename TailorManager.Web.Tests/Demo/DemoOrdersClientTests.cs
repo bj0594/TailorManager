@@ -129,4 +129,18 @@ public class DemoOrdersClientTests : DemoTestBase
         // Assert
         Assert.Equal(OrderStatus.InProgress, Reload(order).Status);
     }
+
+    [Fact]
+    public async Task AddWorkNoteAsync_InProgress_IsInTheHistory()
+    {
+        // Arrange
+        var order = AddStartedOrder();
+        LogIn(_ola);
+
+        // Act
+        await _client.AddWorkNoteAsync(order.Id, "The hem is pinned.");
+
+        // Assert
+        Assert.Contains(Reload(order).History, h => h.Type == ActivityType.WorkNoteAdded && h.Note == "The hem is pinned.");
+    }
 }
