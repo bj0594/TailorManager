@@ -30,4 +30,19 @@ public class DemoOrdersClientTests : DemoTestBase
         // Assert
         Assert.Equal(started.Id, Assert.Single(orders).Id);
     }
+
+    [Fact]
+    public async Task ListFittingsAsync_FittingToday_ReturnsIt()
+    {
+        // Arrange
+        var order = AddStartedOrder();
+        _shop.Orders.ScheduleFitting(order.Id, DateTimeOffset.UtcNow.AddHours(2), _ola);
+        LogIn(_kari);
+
+        // Act
+        var fittings = await _client.ListFittingsAsync(DateTimeOffset.UtcNow, DateTimeOffset.UtcNow.AddDays(1));
+
+        // Assert
+        Assert.Equal(order.OrderNumber, Assert.Single(fittings).OrderNumber);
+    }
 }
