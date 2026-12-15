@@ -11,10 +11,42 @@ public static class DemoData
     public const string WorkshopEmail = "ola@tailor.no";
     public const string Password = "Demo-1234";
 
+    // A tiny picture for the demo signatures. The website draws real ones.
+    private const string SignaturePng = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==";
+
     public static void Fill(DemoShop shop)
     {
-        AddEmployee(shop, FrontDeskEmail, "Kari", "Nordmann", Roles.FrontDesk);
-        AddEmployee(shop, WorkshopEmail, "Ola", "Hansen", Roles.Workshop);
+        var kari = AddEmployee(shop, FrontDeskEmail, "Kari", "Nordmann", Roles.FrontDesk);
+        var ola = AddEmployee(shop, WorkshopEmail, "Ola", "Hansen", Roles.Workshop);
+        var customers = shop.Customers;
+        var orders = shop.Orders;
+        var today = DateOnly.FromDateTime(DateTime.UtcNow);
+
+        // A new bunad: signed, measured, a deposit invoice, and in the workshop.
+        var anna = customers.AddCustomer("Anna Hansen", "98765432", "anna@example.com", "Storgata 1, 0155 Oslo");
+        var bunad = orders.AddOrder(anna.Id, OrderType.NewGarment, "Østlandsk bunad, rød, med skjorte",
+            [new NewOrderLine(ProductCatalog.BunadShirt.Id, null, 1, null), new NewOrderLine(null, "Bunad, sydd etter mål", 1, 18000m)],
+            null, today.AddDays(42), kari);
+        orders.RecordSignature(bunad.Id, anna.Name, SignaturePng, null, kari);
+        orders.RecordMeasurement(bunad.Id, "Brystvidde", 92m, kari);
+        orders.RecordMeasurement(bunad.Id, "Livvidde", 76m, kari);
+        orders.RecordMeasurement(bunad.Id, "Hoftevidde", 98m, kari);
+        orders.SendInvoice(bunad.Id, "Forskudd stoff", 5000m, today.AddDays(14), DemoShop.AccountNumber, kari);
+        orders.StartOrder(bunad.Id, ola);
+
+        // A repair that is ready for pickup, for a customer with only a phone number.
+        var per = customers.AddCustomer("Per Olsen", "41234567", "", "");
+        var repair = orders.AddOrder(per.Id, OrderType.Repair, "Sy i sølvknapper på vesten",
+            [new NewOrderLine(ProductCatalog.SewOnSilverButtons.Id, null, 1, null)], null, null, kari);
+        orders.RecordSignature(repair.Id, per.Name, SignaturePng, null, kari);
+        orders.StartOrder(repair.Id, ola);
+        orders.MarkReadyForPickup(repair.Id, ola);
+
+        // A new repair at the counter, waiting for the workshop.
+        var ingrid = customers.AddCustomer("Ingrid Berg", "92345678", "ingrid@example.com", "Kirkeveien 5, 0368 Oslo");
+        var hem = orders.AddOrder(ingrid.Id, OrderType.Repair, "Legg opp skjørtet 3 cm",
+            [new NewOrderLine(null, "Legge opp bunadskjørt", 1, 650m)], null, today.AddDays(7), kari);
+        orders.RecordSignature(hem.Id, ingrid.Name, SignaturePng, null, kari);
     }
 
     private static User AddEmployee(DemoShop shop, string email, string firstName, string lastName, string role)
