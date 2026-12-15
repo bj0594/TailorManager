@@ -25,7 +25,7 @@ public class DemoCustomersClient : ICustomersClient
         DemoApi.Answer<CustomerDto>(() => _shop.Customers.GetCustomer(id));
 
     public Task<CustomerDto> UpdateCustomerAsync(Guid id, string name, string phone, string email, string address) =>
-        throw new NotImplementedException();
+        DemoApi.Answer<CustomerDto>(() => _shop.Customers.UpdateCustomer(id, name, phone, email, address));
 
     public Task<string> ExportCustomerAsync(Guid id) =>
         throw new NotImplementedException();
