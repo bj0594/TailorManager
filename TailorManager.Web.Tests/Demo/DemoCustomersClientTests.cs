@@ -63,4 +63,18 @@ public class DemoCustomersClientTests : DemoTestBase
         // Assert
         Assert.Equal("98765432", customer.Phone);
     }
+
+    [Fact]
+    public async Task UpdateCustomerAsync_NewPhone_ReturnsIt()
+    {
+        // Arrange
+        var anna = AddCustomer();
+
+        // Act
+        var customer = await _client.UpdateCustomerAsync(anna.Id, anna.Name, "99887766", anna.Email, anna.Address);
+
+        // Assert
+        Assert.Equal("99887766", customer.Phone);
+        Assert.Equal("99887766", _shop.Customers.GetCustomer(anna.Id).Phone);
+    }
 }
