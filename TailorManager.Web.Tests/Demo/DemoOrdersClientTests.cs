@@ -115,4 +115,18 @@ public class DemoOrdersClientTests : DemoTestBase
         Assert.Equal("Submitted", order.Status);
         Assert.Equal(650m, order.InitialAgreedPrice);
     }
+
+    [Fact]
+    public async Task StartWorkAsync_Submitted_IsInProgress()
+    {
+        // Arrange
+        var order = AddOrder();
+        LogIn(_ola);
+
+        // Act
+        await _client.StartWorkAsync(order.Id);
+
+        // Assert
+        Assert.Equal(OrderStatus.InProgress, Reload(order).Status);
+    }
 }
