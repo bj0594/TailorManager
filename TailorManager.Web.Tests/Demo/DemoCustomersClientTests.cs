@@ -36,4 +36,18 @@ public class DemoCustomersClientTests : DemoTestBase
         Assert.Equal(HttpStatusCode.BadRequest, ex.StatusCode);
         Assert.Equal("The name is required.", ex.Message);
     }
+
+    [Fact]
+    public async Task FindCustomersAsync_SearchTerm_ReturnsTheMatch()
+    {
+        // Arrange
+        AddCustomer();
+        var per = _shop.Customers.AddCustomer("Per Olsen", "41234567", "", "");
+
+        // Act
+        var customers = await _client.FindCustomersAsync("Per Olsen");
+
+        // Assert
+        Assert.Equal(per.Id, Assert.Single(customers).Id);
+    }
 }
