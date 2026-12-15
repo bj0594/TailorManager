@@ -113,7 +113,7 @@ public class DemoOrdersClient : IOrdersClient
         DemoApi.Run(() => _shop.Orders.CancelOrder(id, reason, Employee));
 
     public Task ChangeDueDateAsync(Guid id, DateOnly? dueDate) =>
-        throw new NotImplementedException();
+        DemoApi.Run(() => _shop.Orders.ChangeDueDate(id, dueDate, Employee));
 
     public Task ChangeStatusAsync(Guid id, string status) =>
         throw new NotImplementedException();
