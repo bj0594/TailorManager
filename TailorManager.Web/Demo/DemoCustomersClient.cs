@@ -15,6 +15,9 @@ public class DemoCustomersClient : ICustomersClient
         _tokens = tokens;
     }
 
+    // The logged-in employee, who the history shows.
+    private User Employee => _shop.Employee(_tokens);
+
     public Task<List<CustomerDto>> FindCustomersAsync(string? searchTerm = null) =>
         DemoApi.Answer<List<CustomerDto>>(() => _shop.Customers.FindCustomers(searchTerm));
 
@@ -31,5 +34,5 @@ public class DemoCustomersClient : ICustomersClient
         DemoApi.AnswerText(() => _shop.Orders.ExportCustomer(id));
 
     public Task<CustomerDto> AnonymizeCustomerAsync(Guid id) =>
-        throw new NotImplementedException();
+        DemoApi.Answer<CustomerDto>(() => _shop.Orders.AnonymizeCustomer(id, Employee));
 }
