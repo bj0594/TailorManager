@@ -286,4 +286,19 @@ public class DemoOrdersClientTests : DemoTestBase
         // Assert
         Assert.Equal(OrderStatus.Delivered, Reload(order).Status);
     }
+
+    [Fact]
+    public async Task MarkDeliveredAsync_NothingToPay_IsDelivered()
+    {
+        // Arrange
+        var order = AddStartedOrder(price: 0m);
+        _shop.Orders.MarkReadyForPickup(order.Id, _ola);
+        LogIn(_kari);
+
+        // Act
+        await _client.MarkDeliveredAsync(order.Id);
+
+        // Assert
+        Assert.Equal(OrderStatus.Delivered, Reload(order).Status);
+    }
 }
