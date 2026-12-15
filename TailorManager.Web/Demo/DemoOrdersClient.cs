@@ -36,7 +36,7 @@ public class DemoOrdersClient : IOrdersClient
         DemoApi.Answer<OrderDto>(() => _shop.Orders.GetOrderByNumber(orderNumber));
 
     public Task<OrderDto> GetOrderAsync(Guid id) =>
-        throw new NotImplementedException();
+        DemoApi.Answer<OrderDto>(() => _shop.Orders.GetOrder(id));
 
     public Task<OrderDto> CreateOrderAsync(Guid customerId, string type, string workDescription, IReadOnlyList<NewOrderLineInput> lines, Guid? relatedOrderId = null, DateOnly? dueDate = null) =>
         throw new NotImplementedException();
