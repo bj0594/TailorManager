@@ -15,6 +15,10 @@ public static class DemoApi
     public static Task<T> Answer<T>(Func<object> action) =>
         Value(() => JsonSerializer.Deserialize<T>(JsonSerializer.Serialize(action(), Json), Json)!);
 
+    // The answer as the text the API sends, like the export of a customer.
+    public static Task<string> AnswerText(Func<object> action) =>
+        Value(() => JsonSerializer.Serialize(action(), Json));
+
     // Runs the call, and turns an error from Core into the status code and the message the API answers with.
     public static Task<T> Value<T>(Func<T> action)
     {
