@@ -93,4 +93,17 @@ public class DemoCustomersClientTests : DemoTestBase
         Assert.Equal("Anna Hansen", export.RootElement.GetProperty("customer").GetProperty("name").GetString());
         Assert.Equal(1, export.RootElement.GetProperty("orders").GetArrayLength());
     }
+
+    [Fact]
+    public async Task AnonymizeCustomerAsync_NoOpenOrders_RemovesTheName()
+    {
+        // Arrange
+        var anna = AddCustomer();
+
+        // Act
+        var customer = await _client.AnonymizeCustomerAsync(anna.Id);
+
+        // Assert
+        Assert.Equal("Anonymized customer", customer.Name);
+    }
 }
