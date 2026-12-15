@@ -30,7 +30,7 @@ public class DemoOrdersClient : IOrdersClient
         DemoApi.Answer<List<FittingOverviewDto>>(() => _shop.Orders.ListFittings(from.ToUniversalTime(), to.ToUniversalTime()));
 
     public Task<List<StatusCountDto>> GetQueueSummaryAsync() =>
-        throw new NotImplementedException();
+        DemoApi.Answer<List<StatusCountDto>>(() => _shop.Orders.GetQueueSummary());
 
     public Task<OrderDto> GetOrderByNumberAsync(int orderNumber) =>
         throw new NotImplementedException();
