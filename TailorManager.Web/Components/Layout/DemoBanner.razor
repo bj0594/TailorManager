@@ -1,8 +1,12 @@
 @using TailorManager.Web.Demo
 @inject DemoMode Demo
 
-<aside class="demo-banner">
-    <strong>Live demo.</strong>
-    Log in as <code>@DemoData.FrontDeskEmail</code> (front desk) or <code>@DemoData.WorkshopEmail</code> (workshop), with the password <code>@DemoData.Password</code>.
-    Everything stays in this browser tab, and reloading the page starts the demo over.
-</aside>
+@* Only in the live demo, where the employees in DemoData exist. *@
+@if (Demo.IsOn)
+{
+    <aside class="demo-banner">
+        <strong>Live demo.</strong>
+        Log in as <code>@DemoData.FrontDeskEmail</code> (front desk) or <code>@DemoData.WorkshopEmail</code> (workshop), with the password <code>@DemoData.Password</code>.
+        Everything stays in this browser tab, and reloading the page starts the demo over.
+    </aside>
+}
