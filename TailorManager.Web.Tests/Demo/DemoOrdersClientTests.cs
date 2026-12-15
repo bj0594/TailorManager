@@ -143,4 +143,18 @@ public class DemoOrdersClientTests : DemoTestBase
         // Assert
         Assert.Contains(Reload(order).History, h => h.Type == ActivityType.WorkNoteAdded && h.Note == "The hem is pinned.");
     }
+
+    [Fact]
+    public async Task MarkReadyForPickupAsync_InProgress_IsReady()
+    {
+        // Arrange
+        var order = AddStartedOrder();
+        LogIn(_ola);
+
+        // Act
+        await _client.MarkReadyForPickupAsync(order.Id);
+
+        // Assert
+        Assert.Equal(OrderStatus.ReadyForPickup, Reload(order).Status);
+    }
 }
