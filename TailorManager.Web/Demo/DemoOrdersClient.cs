@@ -43,7 +43,7 @@ public class DemoOrdersClient : IOrdersClient
             lines.Select(l => new NewOrderLine(l.ProductId, l.Description, l.Quantity, l.UnitPrice)).ToList(), relatedOrderId, dueDate, Employee));
 
     public Task StartWorkAsync(Guid id) =>
-        throw new NotImplementedException();
+        DemoApi.Run(() => _shop.Orders.StartOrder(id, Employee));
 
     public Task AddWorkNoteAsync(Guid id, string note) =>
         throw new NotImplementedException();
