@@ -416,4 +416,19 @@ public class DemoOrdersClientTests : DemoTestBase
         // Assert
         Assert.Equal(OrderStatus.Cancelled, Reload(order).Status);
     }
+
+    [Fact]
+    public async Task ChangeDueDateAsync_NewDate_IsSet()
+    {
+        // Arrange
+        var order = AddOrder();
+        var dueDate = Today.AddDays(7);
+        LogIn(_kari);
+
+        // Act
+        await _client.ChangeDueDateAsync(order.Id, dueDate);
+
+        // Assert
+        Assert.Equal(dueDate, Reload(order).DueDate);
+    }
 }
