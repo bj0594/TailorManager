@@ -24,4 +24,18 @@ public class DemoDataTests
         // Assert
         Assert.True(loggedIn);
     }
+
+    [Fact]
+    public void Fill_Orders_OneInEachPartOfTheFlow()
+    {
+        // Act
+        DemoData.Fill(_shop);
+
+        // Assert
+        var orders = _shop.Orders.ListOrders();
+        Assert.Equal(3, orders.Count);
+        Assert.Contains(orders, o => o.Status == OrderStatus.InProgress);
+        Assert.Contains(orders, o => o.Status == OrderStatus.ReadyForPickup);
+        Assert.Contains(orders, o => o.Status == OrderStatus.Submitted);
+    }
 }
