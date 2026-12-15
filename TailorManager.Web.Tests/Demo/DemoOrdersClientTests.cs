@@ -271,4 +271,19 @@ public class DemoOrdersClientTests : DemoTestBase
         // Assert
         Assert.Equal(500m, Assert.Single(Reload(order).CustomerApprovals).ApprovedAmount);
     }
+
+    [Fact]
+    public async Task RegisterPaymentAsync_FullAmount_IsDelivered()
+    {
+        // Arrange
+        var order = AddStartedOrder();
+        _shop.Orders.MarkReadyForPickup(order.Id, _ola);
+        LogIn(_kari);
+
+        // Act
+        await _client.RegisterPaymentAsync(order.Id, 650m, "TX-1001");
+
+        // Assert
+        Assert.Equal(OrderStatus.Delivered, Reload(order).Status);
+    }
 }
