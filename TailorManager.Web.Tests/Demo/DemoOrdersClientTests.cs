@@ -45,4 +45,18 @@ public class DemoOrdersClientTests : DemoTestBase
         // Assert
         Assert.Equal(order.OrderNumber, Assert.Single(fittings).OrderNumber);
     }
+
+    [Fact]
+    public async Task GetQueueSummaryAsync_OneSubmitted_CountsIt()
+    {
+        // Arrange
+        AddOrder();
+        LogIn(_ola);
+
+        // Act
+        var queues = await _client.GetQueueSummaryAsync();
+
+        // Assert
+        Assert.Equal(1, queues.Single(q => q.Status == "Submitted").Payable);
+    }
 }
