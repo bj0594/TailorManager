@@ -86,4 +86,18 @@ public class DemoOrdersClientTests : DemoTestBase
         // Assert
         Assert.Equal(HttpStatusCode.NotFound, ex.StatusCode);
     }
+
+    [Fact]
+    public async Task GetOrderAsync_Known_ReturnsItWithTheLines()
+    {
+        // Arrange
+        var order = AddOrder();
+        LogIn(_ola);
+
+        // Act
+        var found = await _client.GetOrderAsync(order.Id);
+
+        // Assert
+        Assert.Equal("Shorten the skirt", Assert.Single(found.Lines!).Description);
+    }
 }
