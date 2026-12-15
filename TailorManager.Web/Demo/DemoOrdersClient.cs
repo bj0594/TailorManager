@@ -46,7 +46,7 @@ public class DemoOrdersClient : IOrdersClient
         DemoApi.Run(() => _shop.Orders.StartOrder(id, Employee));
 
     public Task AddWorkNoteAsync(Guid id, string note) =>
-        throw new NotImplementedException();
+        DemoApi.Run(() => _shop.Orders.AddWorkNote(id, note, Employee));
 
     public Task MarkReadyForPickupAsync(Guid id) =>
         throw new NotImplementedException();
