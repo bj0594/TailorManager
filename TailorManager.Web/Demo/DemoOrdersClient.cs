@@ -27,7 +27,7 @@ public class DemoOrdersClient : IOrdersClient
             assignedToMe ? Employee.Id : null)));
 
     public Task<List<FittingOverviewDto>> ListFittingsAsync(DateTimeOffset from, DateTimeOffset to) =>
-        throw new NotImplementedException();
+        DemoApi.Answer<List<FittingOverviewDto>>(() => _shop.Orders.ListFittings(from.ToUniversalTime(), to.ToUniversalTime()));
 
     public Task<List<StatusCountDto>> GetQueueSummaryAsync() =>
         throw new NotImplementedException();
