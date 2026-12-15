@@ -315,4 +315,18 @@ public class DemoOrdersClientTests : DemoTestBase
         // Assert
         Assert.Equal(_ola.Id, Reload(order).AssignedEmployeeId);
     }
+
+    [Fact]
+    public async Task SendMessageAsync_Sms_IsQueued()
+    {
+        // Arrange
+        var order = AddOrder();
+        LogIn(_kari);
+
+        // Act
+        await _client.SendMessageAsync(order.Id, "SMS", "Your skirt is ready on Friday.");
+
+        // Assert
+        Assert.Contains(Reload(order).Communications, c => c.Content == "Your skirt is ready on Friday." && c.Outcome == CommunicationOutcome.Queued);
+    }
 }
