@@ -157,4 +157,18 @@ public class DemoOrdersClientTests : DemoTestBase
         // Assert
         Assert.Equal(OrderStatus.ReadyForPickup, Reload(order).Status);
     }
+
+    [Fact]
+    public async Task RequestCustomerDecisionAsync_InProgress_WaitsForTheCustomer()
+    {
+        // Arrange
+        var order = AddStartedOrder();
+        LogIn(_ola);
+
+        // Act
+        await _client.RequestCustomerDecisionAsync(order.Id, "Add a lining", 300m);
+
+        // Assert
+        Assert.Equal(OrderStatus.WaitingForCustomer, Reload(order).Status);
+    }
 }
