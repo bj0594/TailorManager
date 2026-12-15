@@ -19,6 +19,14 @@ public static class DemoApi
     public static Task<string> AnswerText(Func<object> action) =>
         Value(() => JsonSerializer.Serialize(action(), Json));
 
+    // A call whose answer the client does not read.
+    public static Task Run(Action action) =>
+        Value(() =>
+        {
+            action();
+            return true;
+        });
+
     // Runs the call, and turns an error from Core into the status code and the message the API answers with.
     public static Task<T> Value<T>(Func<T> action)
     {

@@ -22,5 +22,5 @@ public class DemoNotificationsClient : INotificationsClient
         DemoApi.Answer<List<NotificationDto>>(() => _shop.Notifications.ListNotifications(Employee));
 
     public Task MarkReadAsync(Guid id) =>
-        throw new NotImplementedException();
+        DemoApi.Run(() => _shop.Notifications.MarkRead(id, Employee));
 }
