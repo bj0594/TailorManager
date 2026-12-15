@@ -93,7 +93,7 @@ public class DemoOrdersClient : IOrdersClient
         DemoApi.Run(() => _shop.Orders.SendMessage(id, Enum.Parse<CommunicationChannel>(channel), content, Employee));
 
     public Task RecordMeasurementAsync(Guid id, string name, decimal valueCm) =>
-        throw new NotImplementedException();
+        DemoApi.Run(() => _shop.Orders.RecordMeasurement(id, name, valueCm, Employee));
 
     public Task SignAsync(Guid id, string signerName, string imagePngBase64, decimal? inspectionFee) =>
         throw new NotImplementedException();
