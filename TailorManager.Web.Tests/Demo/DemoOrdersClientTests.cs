@@ -402,4 +402,18 @@ public class DemoOrdersClientTests : DemoTestBase
         // Assert
         Assert.Equal(InvoiceStatus.Paid, Reload(order).Invoices.Single().Status);
     }
+
+    [Fact]
+    public async Task CancelOrderAsync_Reason_IsCancelled()
+    {
+        // Arrange
+        var order = AddOrder();
+        LogIn(_kari);
+
+        // Act
+        await _client.CancelOrderAsync(order.Id, "The customer changed their mind.");
+
+        // Assert
+        Assert.Equal(OrderStatus.Cancelled, Reload(order).Status);
+    }
 }
