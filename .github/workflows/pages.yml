@@ -1,0 +1,24 @@
+name: Pages
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+jobs:
+  smoke-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: The live demo answers 200 with the right base href
+        run: |
+          curl --fail --silent --show-error --retry 5 --retry-delay 10 --retry-all-errors -o index.html https://bj0594.github.io/TailorManager/
+          grep -q '<base href="/TailorManager/" />' index.html
+      - name: A page address opens the demo too (404.html)
+        run: |
+          # GitHub Pages answers 404 here, but sends 404.html, which is a copy of index.html.
+          # So no --fail: the test is that the answer is the website, with the right base href.
+          curl --silent --show-error --retry 5 --retry-delay 10 -o page.html https://bj0594.github.io/TailorManager/login
+          grep -q '<base href="/TailorManager/" />' page.html
+      - name: The demo runs without the API
+        run: |
+          curl --fail --silent --show-error --retry 5 --retry-delay 10 --retry-all-errors -o appsettings.json https://bj0594.github.io/TailorManager/appsettings.json
+          grep -q '"Demo": true' appsettings.json
