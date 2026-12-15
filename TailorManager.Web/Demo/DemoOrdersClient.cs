@@ -87,7 +87,7 @@ public class DemoOrdersClient : IOrdersClient
         DemoApi.Run(() => _shop.Orders.MarkDelivered(id, Employee));
 
     public Task AssignToMeAsync(Guid id) =>
-        throw new NotImplementedException();
+        DemoApi.Run(() => _shop.Orders.AssignToMe(id, Employee));
 
     public Task SendMessageAsync(Guid id, string channel, string content) =>
         throw new NotImplementedException();
