@@ -49,7 +49,7 @@ public class DemoOrdersClient : IOrdersClient
         DemoApi.Run(() => _shop.Orders.AddWorkNote(id, note, Employee));
 
     public Task MarkReadyForPickupAsync(Guid id) =>
-        throw new NotImplementedException();
+        DemoApi.Run(() => _shop.Orders.MarkReadyForPickup(id, Employee));
 
     public Task RequestCustomerDecisionAsync(Guid id, string proposedWorkChange, decimal? proposedPriceAdjustment, Guid? productId = null) =>
         throw new NotImplementedException();
