@@ -90,7 +90,7 @@ public class DemoOrdersClient : IOrdersClient
         DemoApi.Run(() => _shop.Orders.AssignToMe(id, Employee));
 
     public Task SendMessageAsync(Guid id, string channel, string content) =>
-        throw new NotImplementedException();
+        DemoApi.Run(() => _shop.Orders.SendMessage(id, Enum.Parse<CommunicationChannel>(channel), content, Employee));
 
     public Task RecordMeasurementAsync(Guid id, string name, decimal valueCm) =>
         throw new NotImplementedException();
