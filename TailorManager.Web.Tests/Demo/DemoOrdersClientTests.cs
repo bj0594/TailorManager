@@ -59,4 +59,18 @@ public class DemoOrdersClientTests : DemoTestBase
         // Assert
         Assert.Equal(1, queues.Single(q => q.Status == "Submitted").Payable);
     }
+
+    [Fact]
+    public async Task GetOrderByNumberAsync_Known_ReturnsIt()
+    {
+        // Arrange
+        var order = AddOrder();
+        LogIn(_kari);
+
+        // Act
+        var found = await _client.GetOrderByNumberAsync(order.OrderNumber);
+
+        // Assert
+        Assert.Equal(order.Id, found.Id);
+    }
 }
