@@ -77,4 +77,20 @@ public class DemoCustomersClientTests : DemoTestBase
         Assert.Equal("99887766", customer.Phone);
         Assert.Equal("99887766", _shop.Customers.GetCustomer(anna.Id).Phone);
     }
+
+    [Fact]
+    public async Task ExportCustomerAsync_WithAnOrder_HasTheCustomerAndTheOrder()
+    {
+        // Arrange
+        var anna = AddCustomer();
+        AddOrder(customer: anna);
+
+        // Act
+        var json = await _client.ExportCustomerAsync(anna.Id);
+
+        // Assert
+        using var export = JsonDocument.Parse(json);
+        Assert.Equal("Anna Hansen", export.RootElement.GetProperty("customer").GetProperty("name").GetString());
+        Assert.Equal(1, export.RootElement.GetProperty("orders").GetArrayLength());
+    }
 }
