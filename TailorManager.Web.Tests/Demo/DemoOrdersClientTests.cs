@@ -213,4 +213,20 @@ public class DemoOrdersClientTests : DemoTestBase
         // Assert
         Assert.Equal(OrderStatus.WaitingForFitting, Reload(order).Status);
     }
+
+    [Fact]
+    public async Task CompleteFittingAsync_Scheduled_IsBackInProgress()
+    {
+        // Arrange
+        var order = AddStartedOrder();
+        _shop.Orders.ScheduleFitting(order.Id, DateTimeOffset.UtcNow.AddDays(1), _ola);
+        var fitting = Reload(order).Fittings.Single();
+        LogIn(_ola);
+
+        // Act
+        await _client.CompleteFittingAsync(order.Id, fitting.Id, "Fits well.");
+
+        // Assert
+        Assert.Equal(OrderStatus.InProgress, Reload(order).Status);
+    }
 }
