@@ -28,4 +28,20 @@ public class DemoNotificationsClientTests : DemoTestBase
         Assert.Equal("OrderTakenOver", notification.Type);
         Assert.Equal(order.OrderNumber, notification.OrderNumber);
     }
+
+    [Fact]
+    public async Task MarkReadAsync_Own_IsRead()
+    {
+        // Arrange
+        var order = AddStartedOrder();
+        _shop.Orders.AssignToMe(order.Id, _kari);
+        var notification = _shop.Notifications.ListNotifications(_ola).Single();
+        LogIn(_ola);
+
+        // Act
+        await _client.MarkReadAsync(notification.Id);
+
+        // Assert
+        Assert.NotNull(_shop.Notifications.ListNotifications(_ola).Single().ReadAt);
+    }
 }
