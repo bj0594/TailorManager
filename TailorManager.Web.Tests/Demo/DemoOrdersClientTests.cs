@@ -171,4 +171,32 @@ public class DemoOrdersClientTests : DemoTestBase
         // Assert
         Assert.Equal(OrderStatus.WaitingForCustomer, Reload(order).Status);
     }
+
+    [Fact]
+    public async Task RecordCustomerDecisionAsync_Approved_AddsTheChange()
+    {
+        // Arrange
+        var order = AddStartedOrder();
+        _shop.Orders.RequestCustomerDecision(order.Id, "Add a lining", 300m, null, _ola);
+        var request = Reload(order).CustomerDecisionRequests.Single();
+        var answer = new CommunicationEntry
+        {
+            Channel = CommunicationChannel.SMS,
+            Direction = CommunicationDirection.Incoming,
+            Source = CommunicationSource.Customer,
+            Content = "Yes, add it.",
+            Outcome = CommunicationOutcome.Received,
+            OccurredAt = DateTimeOffset.UtcNow
+        };
+        _shop.Orders.RecordCommunication(order.Id, answer, _ola);
+        LogIn(_ola);
+
+        // Act
+        await _client.RecordCustomerDecisionAsync(order.Id, request.Id, answer.Id, approved: true);
+
+        // Assert
+        var after = Reload(order);
+        Assert.Equal(OrderStatus.InProgress, after.Status);
+        Assert.Equal(950m, after.CurrentAgreedPrice);
+    }
 }
