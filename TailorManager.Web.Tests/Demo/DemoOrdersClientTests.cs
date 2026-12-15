@@ -229,4 +229,18 @@ public class DemoOrdersClientTests : DemoTestBase
         // Assert
         Assert.Equal(OrderStatus.InProgress, Reload(order).Status);
     }
+
+    [Fact]
+    public async Task RecordCommunicationAsync_IncomingSms_IsOnTheOrder()
+    {
+        // Arrange
+        var order = AddStartedOrder();
+        LogIn(_ola);
+
+        // Act
+        await _client.RecordCommunicationAsync(order.Id, new CommunicationInput("SMS", "Incoming", "Customer", "Yes, go ahead.", "Received", DateTimeOffset.UtcNow));
+
+        // Assert
+        Assert.Contains(Reload(order).Communications, c => c.Content == "Yes, go ahead." && c.Direction == CommunicationDirection.Incoming);
+    }
 }
