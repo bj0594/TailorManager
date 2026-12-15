@@ -23,4 +23,17 @@ public class DemoBannerTests : BunitContext
         Assert.Contains("ola@tailor.no", text);
         Assert.Contains("Demo-1234", text);
     }
+
+    [Fact]
+    public void DemoBanner_DemoOff_ShowsNothing()
+    {
+        // Arrange
+        Services.AddSingleton(new DemoMode(false));
+
+        // Act
+        var banner = Render<DemoBanner>();
+
+        // Assert
+        Assert.Empty(banner.FindAll(".demo-banner"));
+    }
 }
