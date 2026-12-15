@@ -50,4 +50,17 @@ public class DemoCustomersClientTests : DemoTestBase
         // Assert
         Assert.Equal(per.Id, Assert.Single(customers).Id);
     }
+
+    [Fact]
+    public async Task GetCustomerAsync_Known_ReturnsIt()
+    {
+        // Arrange
+        var anna = AddCustomer();
+
+        // Act
+        var customer = await _client.GetCustomerAsync(anna.Id);
+
+        // Assert
+        Assert.Equal("98765432", customer.Phone);
+    }
 }
