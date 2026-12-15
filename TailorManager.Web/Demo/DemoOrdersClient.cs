@@ -96,7 +96,7 @@ public class DemoOrdersClient : IOrdersClient
         DemoApi.Run(() => _shop.Orders.RecordMeasurement(id, name, valueCm, Employee));
 
     public Task SignAsync(Guid id, string signerName, string imagePngBase64, decimal? inspectionFee) =>
-        throw new NotImplementedException();
+        DemoApi.Run(() => _shop.Orders.RecordSignature(id, signerName, imagePngBase64, inspectionFee, Employee));
 
     public Task<string> GetSignatureImageAsync(Guid id, Guid signatureId) =>
         throw new NotImplementedException();
