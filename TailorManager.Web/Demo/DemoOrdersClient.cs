@@ -99,7 +99,9 @@ public class DemoOrdersClient : IOrdersClient
         DemoApi.Run(() => _shop.Orders.RecordSignature(id, signerName, imagePngBase64, inspectionFee, Employee));
 
     public Task<string> GetSignatureImageAsync(Guid id, Guid signatureId) =>
-        throw new NotImplementedException();
+        DemoApi.Value(() => Convert.ToBase64String(
+            (_shop.Orders.GetOrder(id).Signatures.FirstOrDefault(s => s.Id == signatureId)
+                ?? throw new KeyNotFoundException("The signature was not found.")).Image));
 
     public Task SendInvoiceAsync(Guid id, string description, decimal amount, DateOnly dueDate) =>
         throw new NotImplementedException();
