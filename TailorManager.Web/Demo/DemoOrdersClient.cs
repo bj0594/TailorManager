@@ -17,8 +17,14 @@ public class DemoOrdersClient : IOrdersClient
         _tokens = tokens;
     }
 
+    // The logged-in employee, who the history shows.
+    private User Employee => _shop.Employee(_tokens);
+
     public Task<List<OrderDto>> ListOrdersAsync(string? status = null, Guid? customerId = null, string? sort = null, DateTimeOffset? readyBefore = null, bool assignedToMe = false) =>
-        throw new NotImplementedException();
+        DemoApi.Answer<List<OrderDto>>(() => _shop.Orders.ListOrders(new OrderFilter(
+            status is null ? null : Enum.Parse<OrderStatus>(status), customerId,
+            sort is null ? OrderSort.Oldest : Enum.Parse<OrderSort>(sort), readyBefore?.ToUniversalTime(),
+            assignedToMe ? Employee.Id : null)));
 
     public Task<List<FittingOverviewDto>> ListFittingsAsync(DateTimeOffset from, DateTimeOffset to) =>
         throw new NotImplementedException();
