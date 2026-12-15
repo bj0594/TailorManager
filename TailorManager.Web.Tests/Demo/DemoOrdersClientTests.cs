@@ -301,4 +301,18 @@ public class DemoOrdersClientTests : DemoTestBase
         // Assert
         Assert.Equal(OrderStatus.Delivered, Reload(order).Status);
     }
+
+    [Fact]
+    public async Task AssignToMeAsync_NobodyHasIt_IsMine()
+    {
+        // Arrange
+        var order = AddOrder();
+        LogIn(_ola);
+
+        // Act
+        await _client.AssignToMeAsync(order.Id);
+
+        // Assert
+        Assert.Equal(_ola.Id, Reload(order).AssignedEmployeeId);
+    }
 }
