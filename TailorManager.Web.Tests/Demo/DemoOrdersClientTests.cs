@@ -357,4 +357,19 @@ public class DemoOrdersClientTests : DemoTestBase
         // Assert
         Assert.Equal("Anna Hansen", Assert.Single(Reload(order).Signatures).SignerName);
     }
+
+    [Fact]
+    public async Task GetSignatureImageAsync_Signed_ReturnsThePicture()
+    {
+        // Arrange
+        var order = AddOrder();
+        var signature = _shop.Orders.RecordSignature(order.Id, "Anna Hansen", Png, null, _kari);
+        LogIn(_kari);
+
+        // Act
+        var image = await _client.GetSignatureImageAsync(order.Id, signature.Id);
+
+        // Assert
+        Assert.Equal(Png, image);
+    }
 }
