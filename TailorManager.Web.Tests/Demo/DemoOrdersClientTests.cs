@@ -343,4 +343,18 @@ public class DemoOrdersClientTests : DemoTestBase
         // Assert
         Assert.Equal(76m, Assert.Single(Reload(order).Measurements).ValueCm);
     }
+
+    [Fact]
+    public async Task SignAsync_Png_IsRecorded()
+    {
+        // Arrange
+        var order = AddOrder();
+        LogIn(_kari);
+
+        // Act
+        await _client.SignAsync(order.Id, "Anna Hansen", Png, null);
+
+        // Assert
+        Assert.Equal("Anna Hansen", Assert.Single(Reload(order).Signatures).SignerName);
+    }
 }
