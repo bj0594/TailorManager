@@ -107,7 +107,7 @@ public class DemoOrdersClient : IOrdersClient
         DemoApi.Run(() => _shop.Orders.SendInvoice(id, description, amount, dueDate, DemoShop.AccountNumber, Employee));
 
     public Task RegisterInvoicePaymentAsync(Guid id, Guid invoiceId, string transactionReference) =>
-        throw new NotImplementedException();
+        DemoApi.Run(() => _shop.Orders.RegisterInvoicePayment(id, invoiceId, transactionReference, Employee));
 
     public Task CancelOrderAsync(Guid id, string reason) =>
         throw new NotImplementedException();
