@@ -6,7 +6,7 @@ TailorManager is an order management system for tailoring businesses that handle
 
 Employees can register customers and orders, pick the products and services for an order from a list, track workshop progress, schedule fittings, send and receive SMS and email with customers inside the order, register payments and see the complete history of each order in one timeline.
 
-Delivered as a .NET Web API and a Blazor Server website for the employees, with PostgreSQL in Docker Compose, from a GitHub repo.
+Delivered as a .NET Web API and a Blazor WebAssembly website for the employees, with PostgreSQL in Docker Compose, from a GitHub repo. The same website is a live demo on GitHub Pages, where it runs the rules from Core in the browser without the API.
 
 Categories: Core, API, Web, EF, Docker, Workflows, Docs, Mermaid
 
@@ -440,13 +440,13 @@ Every part of the system as it runs with Docker Compose. Solid arrows are reques
 ```mermaid
 flowchart LR
     subgraph host["Your machine (localhost)"]
-        browser(["Browser"])
+        browser(["Browser<br/>TailorManager.Web (WebAssembly)<br/>pages per part, the clients, the token in TokenStore"])
         restclient["REST Client<br/>TailorManager.Api.http"]
     end
 
     subgraph compose["Docker Compose network"]
-        subgraph web["web: Blazor Server"]
-            webproj["TailorManager.Web<br/>pages per part, CustomersClient and OrdersClient<br/>the token in TokenStore"]
+        subgraph web["web: nginx"]
+            webproj["The website's files<br/>TailorManager.Web, published as WebAssembly"]
         end
         subgraph api["api: ASP.NET Core"]
             apiproj["TailorManager.Api<br/>controllers, /auth and /health<br/>JWT and roles"]
@@ -461,8 +461,8 @@ flowchart LR
         pgadmin["pgadmin"]
     end
 
-    browser -- "HTTP localhost:5100" --> webproj
-    webproj -- "HTTP api:8080<br/>Bearer token" --> apiproj
+    browser -- "HTTP localhost:5100<br/>the files" --> webproj
+    browser -- "HTTP localhost:8080 (CORS)<br/>Bearer token" --> apiproj
     restclient -- "HTTP localhost:8080" --> apiproj
     apiproj -- "EF Core, db:5432" --> db
     browser -- "HTTP localhost:5050" --> pgadmin
@@ -840,7 +840,7 @@ Dependencies:
 Milestone 2 replaces the pages from milestone 1: FrontDeskSearchPage and FrontDeskOrdersPage become FrontDeskHomePage, and the order forms move into NewOrderWindow and the timeline.
 
 ~~~text
-Hosting: Blazor Server
+Hosting: Blazor WebAssembly (nginx in Docker Compose, and GitHub Pages for the live demo)
 Client:  own API (api.md), with the token from POST /auth/login
 Menu:    down the left side, an icon and a name per item
          FrontDesk: Home, New order, New customer
@@ -1920,6 +1920,21 @@ Manual checks (milestone 2):
 
 - [x] Manual: every page in the browser, as FrontDesk and as Workshop, at full width and on a tablet held upright
 
+### Live demo
+
+- [x] API: the browser may call the API from the website's address (CORS): Preflight_FromTheWebsite_AllowsTheOrigin
+- [x] Web: the pages send the user to an address under the base href (/TailorManager/ on GitHub Pages)
+- [x] Web demo: log in and register without the API, with the same rules as AuthService (DemoAuthClientTests)
+- [x] Web demo: the customers through CustomerService and OrderService, with the API's status codes and messages (DemoCustomersClientTests)
+- [x] Web demo: the products, the notifications and every order action through Core (DemoProductsClientTests, DemoNotificationsClientTests, DemoOrdersClientTests)
+- [x] Web demo: the demo starts with Kari, Ola and the three customers from the API's demo data (DemoDataTests)
+- [x] Web demo: the banner with the demo employees is shown only in the demo (DemoBannerTests)
+- [x] Workflow: the smoke test finds the demo on GitHub Pages, with the base href and Demo set (pages.yml)
+- [ ] Manual: on https://bj0594.github.io/TailorManager/ as kari@tailor.no: find Anna, create an order with the signature, and send an invoice
+- [ ] Manual: as ola@tailor.no: start Ingrid's order, ask for a decision, record the answer, and mark it ready for pickup
+- [ ] Manual: reloading the page starts the demo over
+- [ ] Manual: with Docker Compose on http://localhost:5100, the browser calls the API (F12, Network: localhost:8080), and the console shows no CORS error
+
 ## 6 Questions, assumptions and decisions
 
 Decisions:
@@ -2015,10 +2030,16 @@ Assumptions:
 - Decision (milestone 3): the order page has no menu of actions. Each action is next to what it changes, and the forms that are seldom used open from a line with ⊕, so the page shows the order first.
 - Decision (milestone 3): the menu is a narrow rail with the logo as the way home. The serif is only used for page titles; the cards, tables and orders use a plain sans-serif.
 - Decision (milestone 3): a class that grew past about a thousand lines is split by feature with `partial` (`OrderService.Payments.cs`, `OrderServiceTests.Payments.cs`), because its parts share the same fields and helpers. The files of such a class are in a folder with the class's name, so every folder is one thing: a feature, or one class in parts. Splitting them into separate classes is a later refactoring, not needed for the milestone.
+- Decision (live demo): the website runs in the browser (Blazor WebAssembly), so it can be published on GitHub Pages, which only serves files. In Docker Compose, nginx serves the same files, and the browser calls the API on http://localhost:8080/ (ApiBaseUrl in wwwroot/appsettings.json). The API allows the website's addresses (Cors:Origins in appsettings.json). This replaces Blazor Server, which needed a server for the website.
+- Decision (live demo): on GitHub Pages there is no API and no database, so pages.yml writes "Demo": true to appsettings.json. Then Program.cs gives the pages the demo clients (TailorManager.Web/Demo) instead of the API clients. They call CustomerService, OrderService, ProductService and NotificationService with the in-memory repositories from Core, like the controllers do, so the rules are the same and the pages don't know the difference.
+- Decision (live demo): DemoApi turns each answer into the API's JSON and back into the DTO, and each error from Core into the HttpRequestException the real clients throw, with the status codes of DomainExceptionFilter. So the pages get the same fields and the same messages as from the API.
+- Decision (live demo): the demo starts with the API's demo data (Kari, Ola and three customers), and a banner shows how to log in. There is no JWT: the token is the username, and the password is stored as SHA-256 (the employees only live in the tab).
+- Decision (live demo): the pages navigate without a slash first ("login", not "/login"), so the address stays under the base href (/TailorManager/ on GitHub Pages).
 
 Limitations:
 
 - Limitation: the login is lost when the page is reloaded (the token is kept in memory while the tab is open).
+- Limitation (live demo): everything is in memory in the browser tab. Reloading the page starts the demo over, two tabs are two separate shops, and no SMS or email is sent: the messages stay queued.
 
 Questions:
 
