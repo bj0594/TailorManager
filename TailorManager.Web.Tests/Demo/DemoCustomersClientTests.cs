@@ -106,4 +106,19 @@ public class DemoCustomersClientTests : DemoTestBase
         // Assert
         Assert.Equal("Anonymized customer", customer.Name);
     }
+
+    [Fact]
+    public async Task AnonymizeCustomerAsync_OpenOrder_ThrowsConflictWithTheMessage()
+    {
+        // Arrange
+        var anna = AddCustomer();
+        AddOrder(customer: anna);
+
+        // Act
+        var ex = await Assert.ThrowsAsync<HttpRequestException>(() => _client.AnonymizeCustomerAsync(anna.Id));
+
+        // Assert
+        Assert.Equal(HttpStatusCode.Conflict, ex.StatusCode);
+        Assert.Equal("The customer has orders that are not delivered.", ex.Message);
+    }
 }
