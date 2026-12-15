@@ -104,7 +104,7 @@ public class DemoOrdersClient : IOrdersClient
                 ?? throw new KeyNotFoundException("The signature was not found.")).Image));
 
     public Task SendInvoiceAsync(Guid id, string description, decimal amount, DateOnly dueDate) =>
-        throw new NotImplementedException();
+        DemoApi.Run(() => _shop.Orders.SendInvoice(id, description, amount, dueDate, DemoShop.AccountNumber, Employee));
 
     public Task RegisterInvoicePaymentAsync(Guid id, Guid invoiceId, string transactionReference) =>
         throw new NotImplementedException();
