@@ -431,4 +431,18 @@ public class DemoOrdersClientTests : DemoTestBase
         // Assert
         Assert.Equal(dueDate, Reload(order).DueDate);
     }
+
+    [Fact]
+    public async Task ChangeStatusAsync_WaitingForCustomer_IsSet()
+    {
+        // Arrange
+        var order = AddStartedOrder();
+        LogIn(_ola);
+
+        // Act
+        await _client.ChangeStatusAsync(order.Id, "WaitingForCustomer");
+
+        // Assert
+        Assert.Equal(OrderStatus.WaitingForCustomer, Reload(order).Status);
+    }
 }
