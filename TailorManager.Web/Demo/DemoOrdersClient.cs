@@ -64,7 +64,15 @@ public class DemoOrdersClient : IOrdersClient
         DemoApi.Run(() => _shop.Orders.CompleteFitting(id, fittingId, outcome, Employee));
 
     public Task RecordCommunicationAsync(Guid id, CommunicationInput communication) =>
-        throw new NotImplementedException();
+        DemoApi.Run(() => _shop.Orders.RecordCommunication(id, new CommunicationEntry
+        {
+            Channel = Enum.Parse<CommunicationChannel>(communication.Channel),
+            Direction = Enum.Parse<CommunicationDirection>(communication.Direction),
+            Source = Enum.Parse<CommunicationSource>(communication.Source),
+            Content = communication.Content,
+            Outcome = Enum.Parse<CommunicationOutcome>(communication.Outcome),
+            OccurredAt = communication.OccurredAt
+        }, Employee));
 
     public Task RecordInitialApprovalAsync(Guid id, string method, string? documentReference) =>
         throw new NotImplementedException();
