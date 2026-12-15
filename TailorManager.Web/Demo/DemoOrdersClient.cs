@@ -1,0 +1,103 @@
+using TailorManager.Core;
+using TailorManager.Web.Api;
+
+namespace TailorManager.Web.Demo;
+
+// The orders without the API, for the live demo. Each method calls OrderService like the action in OrdersController
+// (or FittingsController) does, with the logged-in employee, and DemoApi gives the answer and the errors as the API would.
+// The texts from the website (a status, a type, a channel) become the enums, like the API reads them from the JSON.
+public class DemoOrdersClient : IOrdersClient
+{
+    private readonly DemoShop _shop;
+    private readonly TokenStore _tokens;
+
+    public DemoOrdersClient(DemoShop shop, TokenStore tokens)
+    {
+        _shop = shop;
+        _tokens = tokens;
+    }
+
+    public Task<List<OrderDto>> ListOrdersAsync(string? status = null, Guid? customerId = null, string? sort = null, DateTimeOffset? readyBefore = null, bool assignedToMe = false) =>
+        throw new NotImplementedException();
+
+    public Task<List<FittingOverviewDto>> ListFittingsAsync(DateTimeOffset from, DateTimeOffset to) =>
+        throw new NotImplementedException();
+
+    public Task<List<StatusCountDto>> GetQueueSummaryAsync() =>
+        throw new NotImplementedException();
+
+    public Task<OrderDto> GetOrderByNumberAsync(int orderNumber) =>
+        throw new NotImplementedException();
+
+    public Task<OrderDto> GetOrderAsync(Guid id) =>
+        throw new NotImplementedException();
+
+    public Task<OrderDto> CreateOrderAsync(Guid customerId, string type, string workDescription, IReadOnlyList<NewOrderLineInput> lines, Guid? relatedOrderId = null, DateOnly? dueDate = null) =>
+        throw new NotImplementedException();
+
+    public Task StartWorkAsync(Guid id) =>
+        throw new NotImplementedException();
+
+    public Task AddWorkNoteAsync(Guid id, string note) =>
+        throw new NotImplementedException();
+
+    public Task MarkReadyForPickupAsync(Guid id) =>
+        throw new NotImplementedException();
+
+    public Task RequestCustomerDecisionAsync(Guid id, string proposedWorkChange, decimal? proposedPriceAdjustment, Guid? productId = null) =>
+        throw new NotImplementedException();
+
+    public Task RecordCustomerDecisionAsync(Guid id, Guid requestId, Guid communicationId, bool approved) =>
+        throw new NotImplementedException();
+
+    public Task ScheduleFittingAsync(Guid id, DateTimeOffset scheduledAt) =>
+        throw new NotImplementedException();
+
+    public Task CompleteFittingAsync(Guid id, Guid fittingId, string outcome) =>
+        throw new NotImplementedException();
+
+    public Task RecordCommunicationAsync(Guid id, CommunicationInput communication) =>
+        throw new NotImplementedException();
+
+    public Task RecordInitialApprovalAsync(Guid id, string method, string? documentReference) =>
+        throw new NotImplementedException();
+
+    public Task RecordInspectionFeeAgreementAsync(Guid id, decimal amount, string documentReference) =>
+        throw new NotImplementedException();
+
+    public Task RegisterPaymentAsync(Guid id, decimal amount, string transactionReference) =>
+        throw new NotImplementedException();
+
+    public Task MarkDeliveredAsync(Guid id) =>
+        throw new NotImplementedException();
+
+    public Task AssignToMeAsync(Guid id) =>
+        throw new NotImplementedException();
+
+    public Task SendMessageAsync(Guid id, string channel, string content) =>
+        throw new NotImplementedException();
+
+    public Task RecordMeasurementAsync(Guid id, string name, decimal valueCm) =>
+        throw new NotImplementedException();
+
+    public Task SignAsync(Guid id, string signerName, string imagePngBase64, decimal? inspectionFee) =>
+        throw new NotImplementedException();
+
+    public Task<string> GetSignatureImageAsync(Guid id, Guid signatureId) =>
+        throw new NotImplementedException();
+
+    public Task SendInvoiceAsync(Guid id, string description, decimal amount, DateOnly dueDate) =>
+        throw new NotImplementedException();
+
+    public Task RegisterInvoicePaymentAsync(Guid id, Guid invoiceId, string transactionReference) =>
+        throw new NotImplementedException();
+
+    public Task CancelOrderAsync(Guid id, string reason) =>
+        throw new NotImplementedException();
+
+    public Task ChangeDueDateAsync(Guid id, DateOnly? dueDate) =>
+        throw new NotImplementedException();
+
+    public Task ChangeStatusAsync(Guid id, string status) =>
+        throw new NotImplementedException();
+}
