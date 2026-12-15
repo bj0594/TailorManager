@@ -329,4 +329,18 @@ public class DemoOrdersClientTests : DemoTestBase
         // Assert
         Assert.Contains(Reload(order).Communications, c => c.Content == "Your skirt is ready on Friday." && c.Outcome == CommunicationOutcome.Queued);
     }
+
+    [Fact]
+    public async Task RecordMeasurementAsync_Value_IsOnTheOrder()
+    {
+        // Arrange
+        var order = AddOrder();
+        LogIn(_kari);
+
+        // Act
+        await _client.RecordMeasurementAsync(order.Id, "Livvidde", 76m);
+
+        // Assert
+        Assert.Equal(76m, Assert.Single(Reload(order).Measurements).ValueCm);
+    }
 }
