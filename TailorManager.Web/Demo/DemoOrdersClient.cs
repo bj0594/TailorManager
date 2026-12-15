@@ -58,7 +58,7 @@ public class DemoOrdersClient : IOrdersClient
         DemoApi.Run(() => _shop.Orders.RecordCustomerDecision(id, requestId, communicationId, approved, Employee));
 
     public Task ScheduleFittingAsync(Guid id, DateTimeOffset scheduledAt) =>
-        throw new NotImplementedException();
+        DemoApi.Run(() => _shop.Orders.ScheduleFitting(id, scheduledAt, Employee));
 
     public Task CompleteFittingAsync(Guid id, Guid fittingId, string outcome) =>
         throw new NotImplementedException();
