@@ -33,7 +33,7 @@ public class DemoOrdersClient : IOrdersClient
         DemoApi.Answer<List<StatusCountDto>>(() => _shop.Orders.GetQueueSummary());
 
     public Task<OrderDto> GetOrderByNumberAsync(int orderNumber) =>
-        throw new NotImplementedException();
+        DemoApi.Answer<OrderDto>(() => _shop.Orders.GetOrderByNumber(orderNumber));
 
     public Task<OrderDto> GetOrderAsync(Guid id) =>
         throw new NotImplementedException();
