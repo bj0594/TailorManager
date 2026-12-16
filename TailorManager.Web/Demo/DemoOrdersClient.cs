@@ -6,6 +6,7 @@ namespace TailorManager.Web.Demo;
 // The orders without the API, for the live demo. Each method calls OrderService like the action in OrdersController
 // (or FittingsController) does, with the logged-in employee, and DemoApi gives the answer and the errors as the API would.
 // The texts from the website (a status, a type, a channel) become the enums, like the API reads them from the JSON.
+// The sort comes in the address, like "newest", and the API reads it without caring about capital letters, so the demo does too.
 public class DemoOrdersClient : IOrdersClient
 {
     private readonly DemoShop _shop;
@@ -23,7 +24,7 @@ public class DemoOrdersClient : IOrdersClient
     public Task<List<OrderDto>> ListOrdersAsync(string? status = null, Guid? customerId = null, string? sort = null, DateTimeOffset? readyBefore = null, bool assignedToMe = false) =>
         DemoApi.Answer<List<OrderDto>>(() => _shop.Orders.ListOrders(new OrderFilter(
             status is null ? null : Enum.Parse<OrderStatus>(status), customerId,
-            sort is null ? OrderSort.Oldest : Enum.Parse<OrderSort>(sort), readyBefore?.ToUniversalTime(),
+            sort is null ? OrderSort.Oldest : Enum.Parse<OrderSort>(sort, ignoreCase: true), readyBefore?.ToUniversalTime(),
             assignedToMe ? Employee.Id : null)));
 
     public Task<List<FittingOverviewDto>> ListFittingsAsync(DateTimeOffset from, DateTimeOffset to) =>
