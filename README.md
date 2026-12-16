@@ -56,6 +56,8 @@ Docker Compose starts the API with demo data in an empty database (`Demo__SeedDa
 
 There are three customers: Anna with a new bunad in the workshop (signed, measured, with a deposit invoice), Per with a repair ready for pickup (only a phone number), and Ingrid with a new repair. With a database you have used before, nothing is added: `docker compose down -v` starts from an empty one. For a real shop, set `DEMO_DATA=false` in `.env`.
 
+The last step of a new order is the customer's signature. To try the flow without drawing, **Use a test signature** draws a made-up one. The button is there when `TailorManager.Web/wwwroot/appsettings.json` has `"TestSignature": true`, as in the repository, and always in the live demo. For a real shop, set it to `false`, so the customer must sign.
+
 ## Live demo
 
 https://bj0594.github.io/TailorManager/ is the same website, published by `.github/workflows/pages.yml` on each push to `master`. GitHub Pages only serves files, so there is no API and no database: the workflow writes `"Demo": true` to `appsettings.json`, and `Program.cs` gives the pages the demo clients in `TailorManager.Web/Demo` instead of the API clients. They call the services in `TailorManager.Core` with the in-memory repositories, like the controllers do, so the rules, the answers and the error messages are the same.
