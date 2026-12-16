@@ -43,4 +43,18 @@ public class DemoPagesTests : BunitContext
         Assert.Empty(page.FindAll(".lists-error"));
         Assert.NotEmpty(page.FindAll(".newest li"));
     }
+
+    [Fact]
+    public async Task WorkshopHomePage_Demo_ShowsTheOrders()
+    {
+        // Arrange
+        await LogInAsync(DemoData.WorkshopEmail);
+
+        // Act
+        var page = Render<WorkshopHomePage>();
+
+        // Assert: the newest and the most urgent orders (sort: "newest" and sort: "dueDate")
+        Assert.NotEmpty(page.FindAll(".newest li"));
+        Assert.NotEmpty(page.FindAll(".urgent li"));
+    }
 }
