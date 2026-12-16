@@ -227,4 +227,20 @@ public class MainLayoutTests : PageTestContext
         // Assert
         Assert.DoesNotContain("open", layout.Find("nav.menu").ClassList);
     }
+
+    [Fact]
+    public void MainLayout_ClickNewOrderInTheOpenMenu_ClosesTheMenuAndOpensTheWindow()
+    {
+        // Arrange
+        _tokens.Role = Roles.FrontDesk;
+        var layout = Render<MainLayout>(p => p.Add(l => l.Body, "<p>page</p>"));
+        layout.Find("nav.menu button.menu-toggle").Click();
+
+        // Act
+        layout.Find("button.new-order").Click();
+
+        // Assert
+        Assert.DoesNotContain("open", layout.Find("nav.menu").ClassList);
+        Assert.NotNull(layout.Find(".new-order-window"));
+    }
 }
