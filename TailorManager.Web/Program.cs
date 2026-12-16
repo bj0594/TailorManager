@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Components.Web;
 using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
 using TailorManager.Web.Api;
 using TailorManager.Web.Components;
+using TailorManager.Web.Components.Orders;
 using TailorManager.Web.Demo;
 
 // The website runs in the browser (Blazor WebAssembly). wwwroot/index.html loads it, and Routes shows the pages in <div id="app">.
@@ -15,6 +16,11 @@ builder.Services.AddScoped<TokenStore>();
 // Demo is true only in the live demo on GitHub Pages: pages.yml writes it to wwwroot/appsettings.json.
 var demo = bool.TryParse(builder.Configuration["Demo"], out var isOn) && isOn;
 builder.Services.AddSingleton(new DemoMode(demo));
+
+// The "Use a test signature" button in the new order window: in the live demo, and when appsettings.json has
+// "TestSignature": true. The repository has it on, for the demo data. A real shop sets it to false.
+var testSignature = bool.TryParse(builder.Configuration["TestSignature"], out var testOn) && testOn;
+builder.Services.AddSingleton(new TestSignature(demo || testSignature));
 
 if (demo)
 {

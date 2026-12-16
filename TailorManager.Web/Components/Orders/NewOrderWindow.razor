@@ -3,6 +3,7 @@
 @inject IOrdersClient Orders
 @inject NavigationManager Navigation
 @inject IJSRuntime JS
+@inject TestSignature TestSignature
 
 @* A new order, one step at a time, in a window over the page (§3, Create an order).
    Next is only possible when the step is filled in, Previous goes back, and the X closes the window without creating anything.
@@ -169,7 +170,10 @@
                     </label>
                     <canvas id="signature-pad" class="signature-pad" width="600" height="200"></canvas>
                     <button class="clear-signature" @onclick="ClearSignature">Clear</button>
-                    <button class="test-signature" @onclick="DrawTestSignature">Use a test signature</button>
+                    @if (TestSignature.IsOn)
+                    {
+                        <button class="test-signature" @onclick="DrawTestSignature">Use a test signature</button>
+                    }
                 }
 
                 @if (_error is not null)
