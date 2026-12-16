@@ -5,7 +5,5 @@ public class OrderChanges
 {
     public event Action? Changed;
 
-    public void Notify()
-    {
-    }
+    public void Notify() => Changed?.Invoke();
 }

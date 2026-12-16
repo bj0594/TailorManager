@@ -13,6 +13,9 @@ builder.RootComponents.Add<HeadOutlet>("head::after");
 // One TokenStore for the website, which runs in one browser tab. The auth client logs in and fills it.
 builder.Services.AddScoped<TokenStore>();
 
+// The order page tells the menu when an order changed, so the numbers in the Workshop menu follow (OrderChanges).
+builder.Services.AddScoped<OrderChanges>();
+
 // Demo is true only in the live demo on GitHub Pages: pages.yml writes it to wwwroot/appsettings.json.
 var demo = bool.TryParse(builder.Configuration["Demo"], out var isOn) && isOn;
 builder.Services.AddSingleton(new DemoMode(demo));
