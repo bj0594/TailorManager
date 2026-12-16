@@ -1408,21 +1408,155 @@ ul.communications .time {
     font-variant-numeric: tabular-nums;
 }
 
-/* The live demo on GitHub Pages: a card at the top of the page, with the employees to log in as. */
+/* The live demo on GitHub Pages: a slim card at the top of the page. Logged out, it has a button per employee,
+   so a visitor can try the front desk and the workshop without typing. */
 .demo-banner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1rem;
     margin: 0 0 1.25rem;
-    padding: 0.75rem 1rem;
+    padding: 0.6rem 0.9rem;
     background: var(--brass-soft);
     border: 1px solid var(--border);
     border-left: 4px solid var(--brass);
     border-radius: var(--radius-small);
     color: var(--ink);
-    font-size: 0.9rem;
+    font-size: 0.88rem;
+}
+
+.demo-banner p {
+    margin: 0;
+}
+
+.demo-logins {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.demo-accounts {
+    flex-basis: 100%;
+    color: var(--muted);
+    font-size: 0.8rem;
 }
 
 .demo-banner code {
-    padding: 0.05rem 0.35rem;
+    padding: 0.05rem 0.3rem;
     border-radius: 4px;
     background: var(--surface);
     font-family: ui-monospace, Consolas, monospace;
+    white-space: nowrap;
+}
+
+/* ---------- Logged out ---------- */
+
+/* Logged out, the menu has nothing to choose (only the logo), so it is left out, and the page gets the whole width.
+   The start page and the login page show the logo themselves. */
+nav.menu:not(:has(.menu-item)) {
+    display: none;
+}
+
+.app:not(:has(.menu-item)) {
+    grid-template-columns: minmax(0, 1fr);
+    background: none;
+}
+
+/* ---------- A phone ---------- */
+
+/* Up to 560 px: the menu down the side becomes a bar along the bottom, so the page gets the whole width,
+   and an order row shows the whole description. The window on the portfolio site on a PC is wider
+   (about 630 px), so the demo there looks as before. */
+@media (max-width: 560px) {
+    .app {
+        display: block;
+        background: none;
+    }
+
+    nav.menu {
+        position: fixed;
+        inset: auto 0 0 0;
+        z-index: 50;
+        height: auto;
+        flex-direction: row;
+        gap: 0;
+        padding: 0.3rem 0.25rem calc(0.3rem + env(safe-area-inset-bottom));
+        overflow-x: auto;
+        overflow-y: hidden;
+        box-shadow: 0 -2px 10px rgba(16, 24, 40, 0.18);
+    }
+
+    nav.menu .logo {
+        display: none;
+    }
+
+    nav.menu .menu-item {
+        flex: 1 0 3.3rem;
+        width: auto;
+        padding: 0.35rem 0.15rem;
+        font-size: 0.64rem;
+    }
+
+    nav.menu .menu-bottom {
+        display: flex;
+        margin: 0 0 0 0.25rem;
+        padding: 0 0 0 0.25rem;
+        border-top: none;
+        border-left: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    main {
+        padding: 1rem 1rem 6rem;
+    }
+
+    .page-header h1,
+    main > h1 {
+        font-size: 1.55rem;
+    }
+
+    a.order-row {
+        grid-template-columns: auto minmax(0, 1fr);
+        grid-template-areas:
+            "number status"
+            "description description"
+            "due due";
+        row-gap: 0.15rem;
+    }
+
+    a.order-row .status {
+        justify-self: end;
+    }
+
+    a.order-row .description {
+        white-space: normal;
+    }
+
+    .home-hero {
+        margin-top: 3vh;
+    }
+
+    .home-hero h1 {
+        font-size: 2rem;
+    }
+
+    .auth-page {
+        padding-top: 0;
+    }
+
+    .auth-card {
+        padding: 1.5rem 1.25rem;
+    }
+
+    /* The windows over the page (a new order, a new customer) fill the screen. */
+    .window-backdrop {
+        align-items: stretch;
+        padding: 0;
+    }
+
+    .window {
+        width: 100%;
+        max-height: none;
+        border-radius: 0;
+    }
 }
