@@ -245,4 +245,23 @@ public class MainLayoutTests : PageTestContext
         Assert.DoesNotContain("open", layout.Find("nav.menu").ClassList);
         Assert.NotNull(layout.Find(".new-order-window"));
     }
+
+    [Fact]
+    public void MainLayout_AnOrderChanged_ReadsTheNumbersAgain()
+    {
+        // Arrange: one submitted order, which the workshop then starts on the order page
+        _tokens.Token = "token";
+        _tokens.Role = Roles.Workshop;
+        _orders.Summary.Add(new StatusCountDto("Submitted", 1, 0));
+        var layout = Render<MainLayout>(p => p.Add(l => l.Body, "<p>page</p>"));
+        layout.WaitForAssertion(() => Assert.Equal("1", layout.Find("nav.menu a[href='workshop/orders/Submitted'] .count").TextContent));
+        _orders.Summary.Clear();
+        _orders.Summary.Add(new StatusCountDto("Submitted", 0, 0));
+
+        // Act: the order page says that an order changed
+        _orderChanges.Notify();
+
+        // Assert
+        layout.WaitForAssertion(() => Assert.Equal("0", layout.Find("nav.menu a[href='workshop/orders/Submitted'] .count").TextContent));
+    }
 }

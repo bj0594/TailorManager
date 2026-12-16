@@ -19,6 +19,7 @@ public abstract class PageTestContext : BunitContext
     protected readonly FakeProductsClient _products = new();
     protected readonly FakeNotificationsClient _notifications = new();
     protected readonly TokenStore _tokens = new();
+    protected readonly OrderChanges _orderChanges = new();
 
     protected PageTestContext()
     {
@@ -30,6 +31,7 @@ public abstract class PageTestContext : BunitContext
         Services.AddSingleton(_tokens);
         Services.AddSingleton(new DemoMode(false));
         Services.AddSingleton(new TestSignature(false));
+        Services.AddSingleton(_orderChanges);
     }
 
     // The website under /TailorManager/, as on GitHub Pages (BasePathNavigationManager). Call it before Render.
