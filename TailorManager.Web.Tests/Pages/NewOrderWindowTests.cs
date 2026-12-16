@@ -342,4 +342,26 @@ public class NewOrderWindowTests : PageTestContext
         Assert.DoesNotContain("done", steps[2].ClassList);
         Assert.NotNull(window.Find(".window-body .step-content #customer-search"));
     }
+
+    [Fact]
+    public void NewOrderWindow_TestSignatureOn_DrawsATestSignatureOnThePad()
+    {
+        // Arrange: the test signature is on (the live demo, or "TestSignature": true in appsettings.json), and the signature step
+        Services.AddSingleton(new TestSignature(true));
+        _products.Items.Add(TestDtos.ShortenTrousers());
+        var window = Render<NewOrderWindow>();
+        ChooseType(window, "Repair");
+        ChooseCustomer(window);
+        AddProduct(window);
+        Describe(window);
+        Next(window);
+        SkipInspectionFee(window);
+        Next(window);
+
+        // Act
+        window.Find("button.test-signature").Click();
+
+        // Assert: the pad gets a made-up signature (wwwroot/signature.js), and Sign and create works as with a drawn one
+        JSInterop.VerifyInvoke("signaturePad.drawTestSignature");
+    }
 }

@@ -2,6 +2,7 @@ using Bunit;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
 using TailorManager.Web.Api;
+using TailorManager.Web.Components.Orders;
 using TailorManager.Web.Demo;
 
 namespace TailorManager.Web.Tests;
@@ -28,6 +29,7 @@ public abstract class PageTestContext : BunitContext
         Services.AddSingleton<INotificationsClient>(_notifications);
         Services.AddSingleton(_tokens);
         Services.AddSingleton(new DemoMode(false));
+        Services.AddSingleton(new TestSignature(false));
     }
 
     // The website under /TailorManager/, as on GitHub Pages (BasePathNavigationManager). Call it before Render.
