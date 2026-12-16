@@ -2,6 +2,7 @@
 @inject IOrdersClient Client
 @inject ICustomersClient Customers
 @inject TokenStore Tokens
+@inject OrderChanges OrderChanges
 
 @* One order (§4, Web pages). The timeline, the lists and the forms are components in Components/Orders: each form gets Run,
    so it sends through the page, and the page reads the order again and shows the error. The buttons are here. *@
@@ -249,7 +250,8 @@ else
 
     private Task MarkDelivered() => Run(() => Client.MarkDeliveredAsync(Id));
 
-    // Every action on the order: send it, and read the order again so the page shows the new status.
+    // Every action on the order: send it, read the order again so the page shows the new status,
+    // and tell the menu (OrderChanges), which reads the numbers in the queues again.
     // When the API says no (like 409), the page shows its message instead.
     // StateHasChanged, because a form that calls Run is its own component: without it, only the form would render again.
     private async Task<bool> Run(Func<Task> action)
@@ -259,6 +261,7 @@ else
         {
             await action();
             _item = await Client.GetOrderAsync(Id);
+            OrderChanges.Notify();
             return true;
         }
         catch (HttpRequestException ex)
