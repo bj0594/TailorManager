@@ -1396,8 +1396,9 @@ img.signature {
     border-color: var(--border-strong);
 }
 
-/* Clearing the signature is a quiet choice next to the pad. */
-button.clear-signature {
+/* Clearing the signature, and the test signature, are quiet choices next to the pad. */
+button.clear-signature,
+button.test-signature {
     min-height: 2rem;
     padding: 0.25rem 0.7rem;
     font-size: 0.85rem;
