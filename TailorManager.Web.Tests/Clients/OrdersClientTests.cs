@@ -584,4 +584,20 @@ public class OrdersClientTests
         _handler.AssertSent(HttpMethod.Patch, $"/orders/{id}/status");
         Assert.Equal("WaitingForCustomer", JsonDocument.Parse(_handler.Bodies.Single()!).RootElement.GetProperty("status").GetString());
     }
+
+    [Fact]
+    public async Task GetQueueSummaryAsync_LoggedInAfterTheClientWasMade_SendsTheToken()
+    {
+        // Arrange: the menu gets its client before the user logs in, and keeps it after
+        var tokens = new TokenStore();
+        var client = new OrdersClient(_handler.CreateHttpClient(), tokens);
+        tokens.Token = "abc";
+        _handler.Respond("/orders/summary", "[]");
+
+        // Act
+        await client.GetQueueSummaryAsync();
+
+        // Assert
+        Assert.Equal("Bearer abc", _handler.Requests.Single().Headers.Authorization?.ToString());
+    }
 }
