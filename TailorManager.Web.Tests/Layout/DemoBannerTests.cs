@@ -64,4 +64,22 @@ public class DemoBannerTests : BunitContext
         Assert.Equal("Demo-1234", _auth.LastPassword);
         Assert.Equal(BasePathNavigationManager.AppBaseUri + "front-desk", navigation.Uri);
     }
+
+    [Fact]
+    public void DemoBanner_LogInAsWorkshop_LogsInAndGoesToTheWorkshop()
+    {
+        // Arrange
+        Services.AddSingleton(new DemoMode(true));
+        var navigation = new BasePathNavigationManager();
+        Services.AddSingleton<NavigationManager>(navigation);
+        _auth.Succeeds = true;
+        var banner = Render<DemoBanner>();
+
+        // Act
+        banner.Find("button.workshop").Click();
+
+        // Assert
+        Assert.Equal("ola@tailor.no", _auth.LastUsername);
+        Assert.Equal(BasePathNavigationManager.AppBaseUri + "workshop", navigation.Uri);
+    }
 }
