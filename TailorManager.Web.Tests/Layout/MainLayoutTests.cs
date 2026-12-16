@@ -209,4 +209,22 @@ public class MainLayoutTests : PageTestContext
         Assert.Contains("open", layout.Find("nav.menu").ClassList);
         Assert.Equal("true", layout.Find("nav.menu button.menu-toggle").GetAttribute("aria-expanded"));
     }
+
+    [Fact]
+    public void MainLayout_ClickAQueueInTheOpenMenu_ClosesTheMenu()
+    {
+        // Arrange
+        _tokens.Token = "token";
+        _tokens.Role = Roles.Workshop;
+        _orders.Summary.Add(new StatusCountDto("Submitted", 2, 1));
+        var layout = Render<MainLayout>(p => p.Add(l => l.Body, "<p>page</p>"));
+        layout.Find("nav.menu button.menu-toggle").Click();
+
+        // Act
+        layout.WaitForAssertion(() => Assert.NotNull(layout.Find("nav.menu a[href='workshop/orders/Submitted']")));
+        layout.Find("nav.menu a[href='workshop/orders/Submitted']").Click();
+
+        // Assert
+        Assert.DoesNotContain("open", layout.Find("nav.menu").ClassList);
+    }
 }
