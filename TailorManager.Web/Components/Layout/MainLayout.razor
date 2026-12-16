@@ -31,7 +31,7 @@
     {
         @foreach (var queue in _queues)
         {
-            <a class="menu-item" href="workshop/orders/@queue.Status">
+            <a class="menu-item" href="workshop/orders/@queue.Status" @onclick="CloseMenu">
                 <span class="icon">@StatusIcons.For(queue.Status)</span>
                 <span class="name">@StatusIcons.Label(queue.Status)</span>
                 <span class="count">@(queue.Payable + queue.Covered)</span>
@@ -42,7 +42,7 @@
     {
         @* At the bottom: a new employee (registration needs a logged-in employee), and log out. *@
         <div class="menu-bottom">
-            <a class="menu-item add-employee" href="register"><span class="icon">➕</span><span class="name">New employee</span></a>
+            <a class="menu-item add-employee" href="register" @onclick="CloseMenu"><span class="icon">➕</span><span class="name">New employee</span></a>
             <button class="menu-item logout" @onclick="LogOut"><span class="icon">↩</span><span class="name">Log out</span></button>
         </div>
     }
@@ -81,6 +81,9 @@ else if (_window == Window.NewOrder)
 
     // The menu on a phone: open after a tap on the menu button.
     private bool _menuOpen;
+
+    // A link in the menu leads to another page, so the menu closes.
+    private void CloseMenu() => _menuOpen = false;
 
     // Forgets the token in this tab, and goes to the login page.
     private void LogOut()
