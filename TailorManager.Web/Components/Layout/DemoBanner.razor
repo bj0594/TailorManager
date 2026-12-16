@@ -18,6 +18,9 @@
 }
 
 @code {
+    // From MainLayout. A parameter, so the banner is drawn again when it changes.
+    [Parameter] public bool LoggedIn { get; set; }
+
     // Logs in like the login page does, and goes to the employee's start page.
     // No slash first, so the address stays under the base href (/TailorManager/ on GitHub Pages).
     private async Task LogInAs(string email, string startPage)
