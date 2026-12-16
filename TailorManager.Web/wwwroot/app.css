@@ -1457,15 +1457,47 @@ ul.communications .time {
 
 /* ---------- Logged out ---------- */
 
-/* Logged out, the menu has nothing to choose (only the logo), so it is left out, and the page gets the whole width.
-   The start page and the login page show the logo themselves. */
-nav.menu:not(:has(.menu-item)) {
-    display: none;
-}
-
+/* Logged out, the menu is a bar across the top, like on the other sites: the logo (home) on the left,
+   and Log in and Register on the right. The page gets the whole width under it. */
 .app:not(:has(.menu-item)) {
     grid-template-columns: minmax(0, 1fr);
+    align-content: start;
     background: none;
+}
+
+nav.menu:not(:has(.menu-item)) {
+    position: static;
+    height: auto;
+    flex-direction: row;
+    align-items: center;
+    padding: 0.6rem 1.5rem;
+    overflow: visible;
+}
+
+nav.menu:not(:has(.menu-item)) .logo {
+    margin: 0;
+}
+
+.menu-links {
+    display: flex;
+    gap: 0.5rem;
+    margin-left: auto;
+}
+
+.menu-link {
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0 0.9rem;
+    font-weight: 600;
+    color: #d5dbe4;
+    border-radius: 10px;
+    text-decoration: none;
+}
+
+.menu-link:hover {
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.08);
 }
 
 /* ---------- A phone ---------- */
