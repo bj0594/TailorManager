@@ -15,7 +15,7 @@
     }
     else
     {
-        <span class="logo"><img src="icon.png" alt="Tailor Manager" width="36" height="36" /></span>
+        <a class="logo" href="" title="Home"><img src="icon.png" alt="Tailor Manager" width="36" height="36" /></a>
     }
     @if (Tokens.Role is not null)
     {
@@ -37,6 +37,14 @@
                 <span class="count">@(queue.Payable + queue.Covered)</span>
             </a>
         }
+    }
+    @if (Tokens.Role is null)
+    {
+        @* Logged out, the menu is a bar at the top, like the other sites: the logo home, and the way to log in or register. *@
+        <div class="menu-links">
+            <a class="menu-link" href="login">Log in</a>
+            <a class="menu-link" href="register">Register</a>
+        </div>
     }
     @if (Tokens.Role is not null)
     {
