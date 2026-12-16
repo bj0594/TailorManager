@@ -60,6 +60,22 @@ public partial class OrderDetailsPageTests : PageTestContext
         });
     }
 
+    [Fact]
+    public void OrderDetailsPage_ClickStart_TellsTheMenuThatTheOrderChanged()
+    {
+        // Arrange: the menu listens (MainLayout), so it can read the numbers in the queues again
+        _tokens.Role = Roles.Workshop;
+        var changes = 0;
+        _orderChanges.Changed += () => changes++;
+        var page = RenderOrder(TestDtos.NewOrder());
+
+        // Act
+        page.Find("button.start").Click();
+
+        // Assert
+        page.WaitForAssertion(() => Assert.Equal(1, changes));
+    }
+
     // Each action is shown only to the role that may do it (§4). The test checks both roles,
     // so a selector the page does not have cannot make it green. A new action is one more line here.
     // Milestone 2: the menu only shows what the status allows, so each row has a status where the action is allowed.
