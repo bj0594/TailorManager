@@ -169,6 +169,7 @@
                     </label>
                     <canvas id="signature-pad" class="signature-pad" width="600" height="200"></canvas>
                     <button class="clear-signature" @onclick="ClearSignature">Clear</button>
+                    <button class="test-signature" @onclick="DrawTestSignature">Use a test signature</button>
                 }
 
                 @if (_error is not null)
@@ -321,6 +322,9 @@
     }
 
     private async Task ClearSignature() => await JS.InvokeVoidAsync("signaturePad.clear", "signature-pad");
+
+    // A made-up signature on the pad, for the demo and for trying the order flow (TestSignature).
+    private async Task DrawTestSignature() => await JS.InvokeVoidAsync("signaturePad.drawTestSignature", "signature-pad");
 
     // The order, then the signature (POST /orders and /orders/{id}/signatures), and then the order's page.
     // The signature is the initial approval, and the inspection fee agreement when there is a fee.
