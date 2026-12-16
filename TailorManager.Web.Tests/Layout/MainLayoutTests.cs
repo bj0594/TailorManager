@@ -194,4 +194,19 @@ public class MainLayoutTests : PageTestContext
         Assert.Null(_tokens.Role);
         Assert.Equal(BasePathNavigationManager.AppBaseUri + "login", navigation.Uri);
     }
+
+    [Fact]
+    public void MainLayout_ClickMenuButton_OpensTheMenu()
+    {
+        // Arrange: on a phone the menu is a bar at the top with the logo and a button (app.css), and the items show when it is open
+        _tokens.Role = Roles.Workshop;
+        var layout = Render<MainLayout>(p => p.Add(l => l.Body, "<p>page</p>"));
+
+        // Act
+        layout.Find("nav.menu button.menu-toggle").Click();
+
+        // Assert
+        Assert.Contains("open", layout.Find("nav.menu").ClassList);
+        Assert.Equal("true", layout.Find("nav.menu button.menu-toggle").GetAttribute("aria-expanded"));
+    }
 }
