@@ -1,5 +1,7 @@
 using Bunit;
+using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
+using TailorManager.Web.Api;
 using TailorManager.Web.Components.Layout;
 using TailorManager.Web.Demo;
 
@@ -8,6 +10,13 @@ namespace TailorManager.Web.Tests;
 // The banner tells a visitor of the live demo how to log in.
 public class DemoBannerTests : BunitContext
 {
+    private readonly FakeAuthClient _auth = new();
+
+    public DemoBannerTests()
+    {
+        Services.AddSingleton<IAuthClient>(_auth);
+    }
+
     [Fact]
     public void DemoBanner_DemoOn_ShowsTheEmployees()
     {
@@ -35,5 +44,24 @@ public class DemoBannerTests : BunitContext
 
         // Assert
         Assert.Empty(banner.FindAll(".demo-banner"));
+    }
+
+    [Fact]
+    public void DemoBanner_LogInAsFrontDesk_LogsInAndGoesToTheFrontDesk()
+    {
+        // Arrange
+        Services.AddSingleton(new DemoMode(true));
+        var navigation = new BasePathNavigationManager();
+        Services.AddSingleton<NavigationManager>(navigation);
+        _auth.Succeeds = true;
+        var banner = Render<DemoBanner>();
+
+        // Act
+        banner.Find("button.front-desk").Click();
+
+        // Assert
+        Assert.Equal("kari@tailor.no", _auth.LastUsername);
+        Assert.Equal("Demo-1234", _auth.LastPassword);
+        Assert.Equal(BasePathNavigationManager.AppBaseUri + "front-desk", navigation.Uri);
     }
 }
