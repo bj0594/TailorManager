@@ -3,17 +3,20 @@
 @inject IAuthClient Auth
 @inject NavigationManager Navigation
 
-@* Only in the live demo, where the employees in DemoData exist. A button per employee logs in without typing. *@
+@* Only in the live demo, where the employees in DemoData exist. Logged out, a button per employee logs in without typing. *@
 @if (Demo.IsOn)
 {
     <aside class="demo-banner">
         <p><strong>Live demo.</strong> Everything stays in this browser tab, and reloading the page starts the demo over.</p>
-        <div class="demo-logins">
-            <span>Log in as</span>
-            <button type="button" class="demo-login front-desk button-small" @onclick='() => LogInAs(DemoData.FrontDeskEmail, "front-desk")'>Kari, front desk</button>
-            <button type="button" class="demo-login workshop button-small" @onclick='() => LogInAs(DemoData.WorkshopEmail, "workshop")'>Ola, workshop</button>
-        </div>
-        <p class="demo-accounts">Or type <code>@DemoData.FrontDeskEmail</code> or <code>@DemoData.WorkshopEmail</code>, with the password <code>@DemoData.Password</code>.</p>
+        @if (!LoggedIn)
+        {
+            <div class="demo-logins">
+                <span>Log in as</span>
+                <button type="button" class="demo-login front-desk button-small" @onclick='() => LogInAs(DemoData.FrontDeskEmail, "front-desk")'>Kari, front desk</button>
+                <button type="button" class="demo-login workshop button-small" @onclick='() => LogInAs(DemoData.WorkshopEmail, "workshop")'>Ola, workshop</button>
+            </div>
+            <p class="demo-accounts">Or type <code>@DemoData.FrontDeskEmail</code> or <code>@DemoData.WorkshopEmail</code>, with the password <code>@DemoData.Password</code>.</p>
+        }
     </aside>
 }
 
