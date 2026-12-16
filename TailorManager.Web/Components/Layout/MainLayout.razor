@@ -7,7 +7,7 @@
 
 @* The menu down the left side, with an icon and a name per item, for the logged-in part (§4, Web pages). The logo leads home. *@
 <div class="app">
-<nav class="menu">
+<nav class="menu @(_menuOpen ? "open" : "")">
     @* The logo is the way home: the start page of the logged-in part. *@
     @if (Tokens.Role is { } role)
     {
@@ -16,6 +16,11 @@
     else
     {
         <span class="logo"><img src="icon.png" alt="Tailor Manager" width="36" height="36" /></span>
+    }
+    @if (Tokens.Role is not null)
+    {
+        @* On a phone (app.css) the menu is a bar at the top: the logo and this button, which shows the items under it. *@
+        <button class="menu-toggle" type="button" aria-expanded="@(_menuOpen ? "true" : "false")" @onclick="() => _menuOpen = !_menuOpen"><span aria-hidden="true">≡</span> Menu</button>
     }
     @if (Tokens.Role == Roles.FrontDesk)
     {
@@ -73,6 +78,9 @@ else if (_window == Window.NewOrder)
     private Window _window = Window.None;
 
     private void CloseWindow() => _window = Window.None;
+
+    // The menu on a phone: open after a tap on the menu button.
+    private bool _menuOpen;
 
     // Forgets the token in this tab, and goes to the login page.
     private void LogOut()
