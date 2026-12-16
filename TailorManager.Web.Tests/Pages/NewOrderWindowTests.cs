@@ -364,4 +364,25 @@ public class NewOrderWindowTests : PageTestContext
         // Assert: the pad gets a made-up signature (wwwroot/signature.js), and Sign and create works as with a drawn one
         JSInterop.VerifyInvoke("signaturePad.drawTestSignature");
     }
+
+    [Fact]
+    public void NewOrderWindow_TestSignatureOff_HasNoTestSignatureButton()
+    {
+        // Arrange: the test signature is off (PageTestContext), like in a real shop, and the signature step
+        _products.Items.Add(TestDtos.ShortenTrousers());
+        var window = Render<NewOrderWindow>();
+        ChooseType(window, "Repair");
+        ChooseCustomer(window);
+        AddProduct(window);
+        Describe(window);
+        Next(window);
+        SkipInspectionFee(window);
+
+        // Act
+        Next(window);
+
+        // Assert: the customer must draw
+        Assert.NotNull(window.Find("#signature-pad"));
+        Assert.Empty(window.FindAll("button.test-signature"));
+    }
 }
