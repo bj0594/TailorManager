@@ -1,12 +1,29 @@
 @using TailorManager.Web.Demo
 @inject DemoMode Demo
+@inject IAuthClient Auth
+@inject NavigationManager Navigation
 
-@* Only in the live demo, where the employees in DemoData exist. *@
+@* Only in the live demo, where the employees in DemoData exist. A button per employee logs in without typing. *@
 @if (Demo.IsOn)
 {
     <aside class="demo-banner">
-        <strong>Live demo.</strong>
-        Log in as <code>@DemoData.FrontDeskEmail</code> (front desk) or <code>@DemoData.WorkshopEmail</code> (workshop), with the password <code>@DemoData.Password</code>.
-        Everything stays in this browser tab, and reloading the page starts the demo over.
+        <p><strong>Live demo.</strong> Everything stays in this browser tab, and reloading the page starts the demo over.</p>
+        <div class="demo-logins">
+            <span>Log in as</span>
+            <button type="button" class="demo-login front-desk button-small" @onclick='() => LogInAs(DemoData.FrontDeskEmail, "front-desk")'>Kari, front desk</button>
+        </div>
+        <p class="demo-accounts">Or type <code>@DemoData.FrontDeskEmail</code> or <code>@DemoData.WorkshopEmail</code>, with the password <code>@DemoData.Password</code>.</p>
     </aside>
+}
+
+@code {
+    // Logs in like the login page does, and goes to the employee's start page.
+    // No slash first, so the address stays under the base href (/TailorManager/ on GitHub Pages).
+    private async Task LogInAs(string email, string startPage)
+    {
+        if (await Auth.LoginAsync(email, DemoData.Password))
+        {
+            Navigation.NavigateTo(startPage);
+        }
+    }
 }
