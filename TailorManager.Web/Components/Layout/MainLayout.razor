@@ -24,8 +24,8 @@
     }
     @if (Tokens.Role == Roles.FrontDesk)
     {
-        <button class="menu-item new-order" @onclick="() => _window = Window.NewOrder"><span class="icon">🧵</span><span class="name">New order</span></button>
-        <button class="menu-item new-customer" @onclick="() => _window = Window.NewCustomer"><span class="icon">👤</span><span class="name">New customer</span></button>
+        <button class="menu-item new-order" @onclick="() => OpenWindow(Window.NewOrder)"><span class="icon">🧵</span><span class="name">New order</span></button>
+        <button class="menu-item new-customer" @onclick="() => OpenWindow(Window.NewCustomer)"><span class="icon">👤</span><span class="name">New customer</span></button>
     }
     else if (Tokens.Role == Roles.Workshop)
     {
@@ -84,6 +84,13 @@ else if (_window == Window.NewOrder)
 
     // A link in the menu leads to another page, so the menu closes.
     private void CloseMenu() => _menuOpen = false;
+
+    // New order and New customer open a window over the page, and close the menu.
+    private void OpenWindow(Window window)
+    {
+        _window = window;
+        _menuOpen = false;
+    }
 
     // Forgets the token in this tab, and goes to the login page.
     private void LogOut()
