@@ -1929,10 +1929,14 @@ Manual checks (milestone 2):
 - [x] Web demo: the products, the notifications and every order action through Core (DemoProductsClientTests, DemoNotificationsClientTests, DemoOrdersClientTests)
 - [x] Web demo: the demo starts with Kari, Ola and the three customers from the API's demo data (DemoDataTests)
 - [x] Web demo: the banner with the demo employees is shown only in the demo (DemoBannerTests)
+- [x] Web demo: a button in the banner logs in as Kari or Ola, and the buttons are gone when logged in (DemoBanner_LogInAsFrontDesk_LogsInAndGoesToTheFrontDesk, DemoBanner_LogInAsWorkshop_LogsInAndGoesToTheWorkshop, DemoBanner_LoggedIn_ShowsNoLoginButtons)
+- [x] Web: the menu's client sends the token also when it was made before the login (GetQueueSummaryAsync_LoggedInAfterTheClientWasMade_SendsTheToken)
 - [x] Workflow: the smoke test finds the demo on GitHub Pages, with the base href and Demo set (pages.yml)
 - [ ] Manual: on https://bj0594.github.io/TailorManager/ as kari@tailor.no: find Anna, create an order with the signature, and send an invoice
 - [ ] Manual: as ola@tailor.no: start Ingrid's order, ask for a decision, record the answer, and mark it ready for pickup
 - [ ] Manual: reloading the page starts the demo over
+- [ ] Manual: on a phone, the menu is a bar at the bottom, the order rows show the whole description, and the new order window fills the screen
+- [ ] Manual: with Docker Compose, log in as ola@tailor.no: the Workshop menu shows the numbers at once, without reloading
 - [ ] Manual: with Docker Compose on http://localhost:5100, the browser calls the API (F12, Network: localhost:8080), and the console shows no CORS error
 
 ## 6 Questions, assumptions and decisions
@@ -2039,6 +2043,9 @@ Assumptions:
 Limitations:
 
 - Limitation: the login is lost when the page is reloaded (the token is kept in memory while the tab is open).
+- Decision (live demo): the banner has a button per employee, which logs in with DemoData and goes to the start page, so a visitor can try both parts without typing. It gets LoggedIn from MainLayout as a parameter, so it is drawn again after a login
+- Decision: on a phone (up to 560 px), the menu down the side is a bar at the bottom. 560 px is narrower than the window on the portfolio site on a PC (about 630 px), so the demo there looks as on a computer
+- Decision: OrdersClient reads the token for each request. MainLayout gets its OrdersClient before the login and keeps it, so a token read once was missing, and the Workshop menu had no numbers until the page was reloaded
 - Limitation (live demo): everything is in memory in the browser tab. Reloading the page starts the demo over, two tabs are two separate shops, and no SMS or email is sent: the messages stay queued.
 
 Questions:

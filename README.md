@@ -4,7 +4,7 @@ TailorManager is an order management system for tailoring businesses that handle
 
 Employees can register customers and orders, track workshop progress, schedule fittings, communicate with customers, register payments and see the complete history of each order.
 
-**Live demo:** https://bj0594.github.io/TailorManager/. Log in as `kari@tailor.no` (front desk) or `ola@tailor.no` (workshop), with the password `Demo-1234`. The demo runs in the browser without the API: it uses the same rules from `TailorManager.Core`, and reloading the page starts it over. See [Live demo](#live-demo).
+**Live demo:** https://bj0594.github.io/TailorManager/. Log in with the **Kari, front desk** or **Ola, workshop** button at the top, or type `kari@tailor.no` or `ola@tailor.no`, with the password `Demo-1234`. The demo runs in the browser without the API: it uses the same rules from `TailorManager.Core`, and reloading the page starts it over. See [Live demo](#live-demo).
 
 ## Run the tests
 
@@ -60,7 +60,7 @@ There are three customers: Anna with a new bunad in the workshop (signed, measur
 
 https://bj0594.github.io/TailorManager/ is the same website, published by `.github/workflows/pages.yml` on each push to `master`. GitHub Pages only serves files, so there is no API and no database: the workflow writes `"Demo": true` to `appsettings.json`, and `Program.cs` gives the pages the demo clients in `TailorManager.Web/Demo` instead of the API clients. They call the services in `TailorManager.Core` with the in-memory repositories, like the controllers do, so the rules, the answers and the error messages are the same.
 
-The demo starts with the same employees and customers as the demo data above. Everything lives in the browser tab: reloading the page starts the demo over, and no SMS or email is sent (the messages stay queued on the order). To try the demo locally, add `"Demo": true` to `TailorManager.Web/wwwroot/appsettings.json` and run `dotnet run --project TailorManager.Web` (take the line out again before you commit).
+The demo starts with the same employees and customers as the demo data above, and the banner at the top has a button per employee, so you can log in without typing. Everything lives in the browser tab: reloading the page starts the demo over, and no SMS or email is sent (the messages stay queued on the order). To try the demo locally, add `"Demo": true` to `TailorManager.Web/wwwroot/appsettings.json` and run `dotnet run --project TailorManager.Web` (take the line out again before you commit).
 
 ## Database
 
