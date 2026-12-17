@@ -1942,7 +1942,7 @@ Manual checks (milestone 2):
 - [ ] Manual: reloading the page starts the demo over
 - [ ] Manual: on a phone, the menu is a bar at the top with the logo and a Menu button, the lists of orders are cards, the order rows show the whole description, and the new order window fills the screen
 - [ ] Manual: logged out, a bar at the top has the logo, Log in and Register, on a PC and on a phone
-- [ ] Manual: "Use a test signature" draws a signature, and Sign and create makes the order (in the live demo, and with Docker Compose)
+- [ ] Manual: "Use a test signature" draws a signature, and Sign and create makes the order (in the live demo, and with Docker Compose). On a phone, Clear and Use a test signature are big enough for a finger
 - [ ] Manual: Start the work on a submitted order: the Workshop menu shows one less Submitted and one more In progress at once
 - [ ] Manual: with Docker Compose, log in as ola@tailor.no: the Workshop menu shows the numbers at once, without reloading
 - [ ] Manual: with Docker Compose on http://localhost:5100, the browser calls the API (F12, Network: localhost:8080), and the console shows no CORS error
