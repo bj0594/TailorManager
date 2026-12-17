@@ -496,7 +496,7 @@ sequenceDiagram
 
 ### Pages and navigation
 
-Milestone 2. Every page but Home, login and register has a menu down the left side, with an icon and a name for each item. Logged out, the menu is a bar at the top with the logo, Log in and Register. Milestone 3: the logo at the top of the menu leads to the start page for the part, so there is no Home item, and New employee and Log out are at the bottom of the menu. The Workshop list for a status has a tab per status, so every list is one click away. A customer has no page of its own: the search on the FrontDesk start page shows the matching customers, each with its orders, and an order number opens the order. New order and New customer open a window over the page.
+Milestone 2. Every page but Home, login and register has a menu down the left side, with an icon and a name for each item. Logged out, the menu is a bar at the top with only the logo, since the start page and the login page have Log in and Register. Milestone 3: the logo at the top of the menu leads to the start page for the part, so there is no Home item, and New employee and Log out are at the bottom of the menu. The Workshop list for a status has a tab per status, so every list is one click away. A customer has no page of its own: the search on the FrontDesk start page shows the matching customers, each with its orders, and an order number opens the order. New order and New customer open a window over the page.
 
 ```mermaid
 flowchart LR
@@ -1933,7 +1933,7 @@ Manual checks (milestone 2):
 - [x] Web: the menu's client sends the token also when it was made before the login (GetQueueSummaryAsync_LoggedInAfterTheClientWasMade_SendsTheToken)
 - [x] Web demo: the start pages load their lists with the demo clients, also the sort the pages send in lower case (FrontDeskHomePage_Demo_ShowsTheNewOrders, WorkshopHomePage_Demo_ShowsTheOrders)
 - [x] Web: on a phone the Menu button opens the menu, and a link or a window in it closes it (MainLayout_ClickMenuButton_OpensTheMenu, MainLayout_ClickAQueueInTheOpenMenu_ClosesTheMenu, MainLayout_ClickNewOrderInTheOpenMenu_ClosesTheMenuAndOpensTheWindow)
-- [x] Web: logged out, the menu links home, to log in and to register (MainLayout_LoggedOut_LinksHomeLogInAndRegister, which replaces MainLayout_LoggedOut_LinksNoPages)
+- [x] Web: logged out, the menu only links home (MainLayout_LoggedOut_LinksOnlyHome, which replaces MainLayout_LoggedOut_LinksHomeLogInAndRegister)
 - [x] Web: the test signature button draws a made-up signature, and is only there when TestSignature is on (NewOrderWindow_TestSignatureOn_DrawsATestSignatureOnThePad, NewOrderWindow_TestSignatureOff_HasNoTestSignatureButton)
 - [x] Web: an action on the order page tells the menu, which reads the numbers in the queues again (MainLayout_AnOrderChanged_ReadsTheNumbersAgain, OrderDetailsPage_ClickStart_TellsTheMenuThatTheOrderChanged)
 - [x] Workflow: the smoke test finds the demo on GitHub Pages, with the base href and Demo set (pages.yml)
@@ -1941,7 +1941,7 @@ Manual checks (milestone 2):
 - [ ] Manual: as ola@tailor.no: start Ingrid's order, ask for a decision, record the answer, and mark it ready for pickup
 - [ ] Manual: reloading the page starts the demo over
 - [ ] Manual: on a phone, the menu is a bar at the top with the logo and a Menu button, the lists of orders are cards, the order rows show the whole description, and the new order window fills the screen
-- [ ] Manual: logged out, a bar at the top has the logo, Log in and Register, on a PC and on a phone
+- [ ] Manual: logged out, a bar at the top has only the logo, on a PC and on a phone, and Log in is only once on the start page
 - [ ] Manual: "Use a test signature" draws a signature, and Sign and create makes the order (in the live demo, and with Docker Compose). On a phone, Clear and Use a test signature are big enough for a finger
 - [ ] Manual: Start the work on a submitted order: the Workshop menu shows one less Submitted and one more In progress at once
 - [ ] Manual: with Docker Compose, log in as ola@tailor.no: the Workshop menu shows the numbers at once, without reloading
@@ -2056,7 +2056,7 @@ Limitations:
 - Decision: on a phone (up to 560 px), the menu is a bar at the top with the logo (the way home) and a Menu button, which shows the items under it with their whole names. A link or a window in the menu closes it. 560 px is narrower than the window on the portfolio site on a PC (about 630 px), so the demo there looks as on a computer
 - Decision: on a phone, the Workshop list of orders shows a card per order (number and status, the description, the due date and the employee), since the five columns did not fit
 - Decision (live demo): the demo clients read the sort without caring about capital letters, like the API does with ?sort=newest. DemoPagesTests shows the pages with the demo clients and DemoData, since the page tests use fakes that take any text
-- Decision: logged out, the menu is a bar at the top with the logo (home), Log in and Register, like BookKeeper. Before, it was left out, and the start page and the login page had no menu
+- Decision: logged out, the menu is a bar at the top with only the logo (home). With Log in and Register in it too, they were on the start page twice
 - Decision: the new order window has a "Use a test signature" button, which draws a made-up signature, so an order can be made in the demo and with the demo data without drawing. It shows in the live demo, and when appsettings.json has "TestSignature": true, which the repository has. A real shop sets it to false, so the customer must sign
 - Decision: OrderChanges tells the menu when an action on the order page changed an order, and the menu reads the numbers in the queues again. Before, they were only read when the page changed, so Start the work left the old numbers in the menu
 - Decision: Microsoft.Bcl.Cryptography is referenced directly in 10.0.16 in the API and the tests, since the version that came with the other packages (10.0.2) has a known vulnerability (NU1903)
