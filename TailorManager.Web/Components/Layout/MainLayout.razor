@@ -40,14 +40,6 @@
             </a>
         }
     }
-    @if (Tokens.Role is null)
-    {
-        @* Logged out, the menu is a bar at the top, like the other sites: the logo home, and the way to log in or register. *@
-        <div class="menu-links">
-            <a class="menu-link" href="login">Log in</a>
-            <a class="menu-link" href="register">Register</a>
-        </div>
-    }
     @if (Tokens.Role is not null)
     {
         @* At the bottom: a new employee (registration needs a logged-in employee), and log out. *@
