@@ -1645,6 +1645,14 @@ nav.menu:not(:has(.menu-item)) .logo {
         content: "Due ";
     }
 
+    /* Clear and Use a test signature are big enough for a finger on a phone. */
+    button.clear-signature,
+    button.test-signature {
+        min-height: 2.75rem;
+        padding: 0.5rem 1rem;
+        font-size: 0.95rem;
+    }
+
     .page-header h1,
     main > h1 {
         font-size: 1.55rem;
