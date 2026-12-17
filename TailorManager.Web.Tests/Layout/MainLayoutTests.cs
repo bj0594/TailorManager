@@ -120,15 +120,15 @@ public class MainLayoutTests : PageTestContext
     }
 
     [Fact]
-    public void MainLayout_LoggedOut_LinksHomeLogInAndRegister()
+    public void MainLayout_LoggedOut_LinksOnlyHome()
     {
         // Arrange: nobody is logged in
 
         // Act
         var layout = Render<MainLayout>(p => p.Add(l => l.Body, "<p>page</p>"));
 
-        // Assert: a bar at the top, like the other sites: the logo home, and the way to log in or register
-        Assert.Equal(new[] { "", "login", "register" }, layout.FindAll("nav a").Select(a => a.GetAttribute("href")));
+        // Assert: a bar at the top with the logo home. The start page and the login page have Log in and Register themselves.
+        Assert.Equal(new[] { "" }, layout.FindAll("nav a").Select(a => a.GetAttribute("href")));
     }
 
     [Fact]
