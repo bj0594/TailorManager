@@ -1458,8 +1458,8 @@ ul.communications .time {
 
 /* ---------- Logged out ---------- */
 
-/* Logged out, the menu is a bar across the top, like on the other sites: the logo (home) on the left,
-   and Log in and Register on the right. The page gets the whole width under it. */
+/* Logged out, the menu is a bar across the top with the logo (home). The start page and the login page
+   have Log in and Register themselves. The page gets the whole width under it. */
 .app:not(:has(.menu-item)) {
     grid-template-columns: minmax(0, 1fr);
     align-content: start;
@@ -1477,28 +1477,6 @@ nav.menu:not(:has(.menu-item)) {
 
 nav.menu:not(:has(.menu-item)) .logo {
     margin: 0;
-}
-
-.menu-links {
-    display: flex;
-    gap: 0.5rem;
-    margin-left: auto;
-}
-
-.menu-link {
-    display: flex;
-    align-items: center;
-    min-height: 2.75rem;
-    padding: 0 0.9rem;
-    font-weight: 600;
-    color: #d5dbe4;
-    border-radius: 10px;
-    text-decoration: none;
-}
-
-.menu-link:hover {
-    color: #ffffff;
-    background: rgba(255, 255, 255, 0.08);
 }
 
 /* ---------- A phone ---------- */
