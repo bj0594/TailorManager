@@ -96,4 +96,22 @@ public class DemoBannerTests : BunitContext
         Assert.Single(banner.FindAll(".demo-banner"));
         Assert.Empty(banner.FindAll("button"));
     }
+
+    [Fact]
+    public void DemoBanner_LogInAsAdmin_LogsInAndGoesToTheAdminPage()
+    {
+        // Arrange
+        Services.AddSingleton(new DemoMode(true));
+        var navigation = new BasePathNavigationManager();
+        Services.AddSingleton<NavigationManager>(navigation);
+        _auth.Succeeds = true;
+        var banner = Render<DemoBanner>();
+
+        // Act
+        banner.Find("button.admin").Click();
+
+        // Assert
+        Assert.Equal("admin@tailor.no", _auth.LastUsername);
+        Assert.Equal(BasePathNavigationManager.AppBaseUri + "admin", navigation.Uri);
+    }
 }
