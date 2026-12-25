@@ -232,4 +232,18 @@ public class AuthApiTests : ApiTestBase
         // Assert
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
     }
+
+    [Fact]
+    public async Task PostAuthRegister_AdminByEmployeeWhenThereIsAnAdmin_ReturnsForbidden()
+    {
+        // Arrange: Anne is the admin, and Kari at the front desk is logged in
+        await AuthHelper.CreateLoggedInClientAsync(_factory, "anne", Roles.Admin, "Anne", "Berg");
+        var kari = await _factory.LogInAsFrontDeskAsync();
+
+        // Act: Kari tries to make herself an admin account
+        var response = await kari.PostAsJsonAsync("/auth/register", ApiTestData.RegisterRequest("kari-admin", Roles.Admin));
+
+        // Assert
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+    }
 }
