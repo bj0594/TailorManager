@@ -19,4 +19,18 @@ public class AdminApiTests : ApiTestBase
         // Assert
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
     }
+
+    [Fact]
+    public async Task PatchStart_AsAdmin_ReturnsOk()
+    {
+        // Arrange: the admin makes an order at the counter
+        var admin = await _factory.LogInAsAdminAsync();
+        var order = await admin.CreateOrderAsync();
+
+        // Act: an action only Workshop had
+        var response = await admin.StartWorkAsync(order.Id);
+
+        // Assert
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+    }
 }
