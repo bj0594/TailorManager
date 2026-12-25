@@ -65,6 +65,21 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(builder.Configuration["Jwt:Key"]!)),
             ValidateLifetime = true
         };
+
+        // A token is valid for an hour, so the user is looked up on every request: a deactivated employee is out at once.
+        options.Events = new JwtBearerEvents
+        {
+            OnTokenValidated = context =>
+            {
+                var users = context.HttpContext.RequestServices.GetRequiredService<IUserRepository>();
+                var user = context.Principal?.Identity?.Name is { } name ? users.GetByUsername(name) : null;
+                if (user is null || user.IsDeactivated)
+                {
+                    context.Fail("The account is deactivated.");
+                }
+                return Task.CompletedTask;
+            }
+        };
     });
 builder.Services.AddAuthorization();
 
