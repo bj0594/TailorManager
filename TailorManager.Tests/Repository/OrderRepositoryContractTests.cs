@@ -684,6 +684,33 @@ public abstract class OrderRepositoryContractTests
         // Assert: the most urgent work, so not the cancelled ones
         Assert.Equal(new[] { open.Id }, found.Select(o => o.Id));
     }
+
+    [Fact]
+    public void Update_NewTimer_IsStored()
+    {
+        // Arrange
+        var repository = CreateRepository();
+        var order = TestData.NewOrder();
+        repository.Add(order);
+        var startedAt = new DateTimeOffset(2026, 11, 4, 10, 0, 0, TimeSpan.Zero);
+
+        // Act: 50 minutes of work by the hour
+        order.Timers.Add(new WorkTimer
+        {
+            Id = Guid.NewGuid(),
+            ProductId = ProductCatalog.TailoringByTheHour.Id,
+            ProductName = ProductCatalog.TailoringByTheHour.Name,
+            PricePerHour = ProductCatalog.TailoringByTheHour.Price,
+            StartedAt = startedAt,
+            StoppedAt = startedAt.AddMinutes(50)
+        });
+        repository.Update(order);
+
+        // Assert
+        var timer = Assert.Single(Reopen(repository).GetById(order.Id)!.Timers);
+        Assert.Equal(ProductCatalog.TailoringByTheHour.Price, timer.PricePerHour);
+        Assert.Equal(startedAt.AddMinutes(50), timer.StoppedAt);
+    }
 }
 
 // The contract tests against FakeOrderRepository, the list in memory the other tests use.
