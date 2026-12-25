@@ -42,4 +42,19 @@ public partial class OrdersApiTests
         Assert.False(body.Timers!.Single().IsRunning);
         Assert.Equal("InProgress", body.Status);
     }
+
+    [Fact]
+    public async Task PostOrdersTimers_AsFrontDesk_ReturnsForbidden()
+    {
+        // Arrange
+        var frontDesk = await _factory.LogInAsFrontDeskAsync();
+        var workshop = await _factory.LogInAsWorkshopAsync();
+        var order = await frontDesk.CreateOrderInProgressAsync(workshop);
+
+        // Act
+        var response = await frontDesk.PostAsJsonAsync($"/orders/{order.Id}/timers", new { productId = ProductCatalog.TailoringByTheHour.Id });
+
+        // Assert
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+    }
 }
