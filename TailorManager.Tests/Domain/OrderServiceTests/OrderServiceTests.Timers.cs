@@ -53,4 +53,25 @@ public partial class OrderServiceTests
         // Act + Assert: one timer at a time, so the same time is not charged twice
         Assert.Throws<InvalidOperationException>(() => _service.StartTimer(order.Id, ProductCatalog.EmbroideryByTheHour.Id, _app.Employee));
     }
+
+    [Fact]
+    public void StopTimer_After50Minutes_AsksTheCustomerForThreeQuarters()
+    {
+        // Arrange: 50 minutes of tailoring work at 800 kr an hour
+        var order = _app.AddOrderInProgress();
+        var timerId = _service.StartTimer(order.Id, ProductCatalog.TailoringByTheHour.Id, _app.Employee).Timers.Single().Id;
+        _app.Clock.Advance(TimeSpan.FromMinutes(50));
+
+        // Act
+        var result = _service.StopTimer(order.Id, timerId, _app.Employee);
+
+        // Assert: three whole quarters, 600 kr, and the customer is asked before it is added
+        var timer = result.Timers.Single();
+        Assert.Equal(_app.Clock.Now, timer.StoppedAt);
+        var request = Assert.Single(result.CustomerDecisionRequests);
+        Assert.Equal(3 * 800m / 4, request.ProposedPriceAdjustment);
+        Assert.Equal(ProductCatalog.TailoringByTheHour.Id, request.ProductId);
+        Assert.Equal(request.Id, timer.DecisionRequestId);
+        Assert.Equal(OrderStatus.WaitingForCustomer, result.Status);
+    }
 }

@@ -32,4 +32,6 @@ public partial class OrderService
         AddHistory(order, employee, ActivityType.TimerStarted, product.Name, timer.Id);
         return Save(order);
     }
+
+    public Order StopTimer(Guid id, Guid timerId, User employee) => GetOrder(id);
 }
