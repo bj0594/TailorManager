@@ -50,6 +50,11 @@ public static partial class ApiTestData
 
     // The API as it runs outside the tests: a new employee needs a logged-in employee, except the very first one (§6, milestone 3).
     // TestApiFactory opens the registration, so the other tests can register Kari and Ola without a token.
+    // The API with a low limit on /auth/login: the number of tries from one address per minute.
+    public static WebApplicationFactory<Program> WithLoginLimit(this WebApplicationFactory<Program> factory, int permitLimit) =>
+        factory.WithWebHostBuilder(builder => builder.ConfigureAppConfiguration(config =>
+            config.AddInMemoryCollection(new Dictionary<string, string?> { ["Auth:LoginPermitLimit"] = permitLimit.ToString() })));
+
     public static WebApplicationFactory<Program> WithClosedRegistration(this WebApplicationFactory<Program> factory) =>
         factory.WithWebHostBuilder(builder => builder.ConfigureAppConfiguration(config =>
             config.AddInMemoryCollection(new Dictionary<string, string?> { ["Auth:OpenRegistration"] = "false" })));

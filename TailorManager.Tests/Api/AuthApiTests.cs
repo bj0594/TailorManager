@@ -205,4 +205,21 @@ public class AuthApiTests : ApiTestBase
         // Assert
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
     }
+
+    [Fact]
+    public async Task PostAuthLogin_TooManyTries_ReturnsTooManyRequests()
+    {
+        // Arrange: two tries a minute, and someone guessing passwords
+        using var limited = _factory.WithLoginLimit(2);
+        var client = limited.CreateClient();
+        var guess = new { username = "kari", password = "Guess-1" };
+        await client.PostAsJsonAsync("/auth/login", guess);
+        await client.PostAsJsonAsync("/auth/login", guess);
+
+        // Act
+        var response = await client.PostAsJsonAsync("/auth/login", guess);
+
+        // Assert
+        Assert.Equal(HttpStatusCode.TooManyRequests, response.StatusCode);
+    }
 }

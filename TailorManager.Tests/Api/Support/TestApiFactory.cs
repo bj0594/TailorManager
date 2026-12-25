@@ -13,6 +13,7 @@ namespace TailorManager.Tests;
 // and the BackgroundService does not send the queued messages (the tests call MessageService themselves).
 // The registration is open, so AuthHelper can register Kari and Ola without a token (WithClosedRegistration closes it).
 // The webhooks get the made-up keys in ProviderSettings, so the tests can sign what they post (ApiTestData.Webhooks.cs).
+// The tests log in many times from the same address, so the limit on /auth/login is high (WithLoginLimit sets a low one).
 public class TestApiFactory : WebApplicationFactory<Program>
 {
     protected override void ConfigureWebHost(IWebHostBuilder builder)
@@ -26,6 +27,7 @@ public class TestApiFactory : WebApplicationFactory<Program>
             ["Webhooks:PublicBaseUrl"] = "",
             ["Messaging:DispatchIntervalSeconds"] = "0",
             ["Auth:OpenRegistration"] = "true",
+            ["Auth:LoginPermitLimit"] = "1000",
             ["Invoice:AccountNumber"] = Examples.InvoiceAccountNumber
         }));
         builder.ConfigureTestServices(services =>
