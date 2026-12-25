@@ -4,12 +4,13 @@ using TailorManager.Core.Repository;
 
 namespace TailorManager.Api;
 
-// Example data for a demo (milestone 3): two employees, and customers with orders in different statuses, so the
+// Example data for a demo (milestone 3): three employees (the admin since milestone 4), and customers with orders in different statuses, so the
 // website has something to show right after docker compose up. It runs when Demo:SeedData is true, and only when
 // there are no employees yet, so it never touches a shop's real data. Turn it off outside a demo.
 public static class DemoData
 {
-    // The password of the demo employees kari@tailor.no (FrontDesk) and ola@tailor.no (Workshop). It is in the README.
+    // The password of the demo employees kari@tailor.no (FrontDesk), ola@tailor.no (Workshop) and admin@tailor.no (Admin).
+    // It is in the README.
     public const string Password = "Demo-1234";
 
     // A tiny picture for the demo signature. The website draws real ones.
@@ -25,6 +26,7 @@ public static class DemoData
         var auth = services.GetRequiredService<AuthService>();
         var kari = auth.Register("kari@tailor.no", Password, "Kari", "Nordmann", Roles.FrontDesk);
         var ola = auth.Register("ola@tailor.no", Password, "Ola", "Hansen", Roles.Workshop);
+        auth.Register("admin@tailor.no", Password, "Anne", "Berg", Roles.Admin);
         var customers = services.GetRequiredService<CustomerService>();
         var orders = services.GetRequiredService<OrderService>();
         var today = DateOnly.FromDateTime(DateTime.UtcNow);
