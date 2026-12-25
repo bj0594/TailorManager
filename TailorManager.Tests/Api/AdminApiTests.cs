@@ -85,4 +85,18 @@ public class AdminApiTests : ApiTestBase
         var login = await _client.PostAsJsonAsync("/auth/login", ApiTestData.RegisterRequest("kari"));
         Assert.Equal(HttpStatusCode.Unauthorized, login.StatusCode);
     }
+
+    [Fact]
+    public async Task PatchEmployeeDeactivated_Self_ReturnsConflict()
+    {
+        // Arrange
+        var admin = await _factory.LogInAsAdminAsync();
+        var anneId = await EmployeeIdAsync(admin, "anne");
+
+        // Act: the admin tries to deactivate herself
+        var response = await admin.PatchAsJsonAsync($"/admin/employees/{anneId}/deactivated", new { isDeactivated = true });
+
+        // Assert: the shop would have no admin left to let anyone back in
+        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+    }
 }
