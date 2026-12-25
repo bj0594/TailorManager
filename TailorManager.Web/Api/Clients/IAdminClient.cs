@@ -1,0 +1,8 @@
+namespace TailorManager.Web.Api;
+
+// What the admin pages ask the API for. AdminClient calls the API, DemoAdminClient runs the live demo, and
+// FakeAdminClient is used in the tests. The actions throw HttpRequestException with the API's message when it says no.
+public interface IAdminClient
+{
+    Task<WorkTimeReportDto> GetWorkTimesAsync();
+}
