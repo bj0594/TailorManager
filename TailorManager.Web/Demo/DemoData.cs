@@ -9,6 +9,7 @@ public static class DemoData
 {
     public const string FrontDeskEmail = "kari@tailor.no";
     public const string WorkshopEmail = "ola@tailor.no";
+    public const string AdminEmail = "admin@tailor.no";
     public const string Password = "Demo-1234";
 
     // A tiny picture for the demo signatures. The website draws real ones.
@@ -18,6 +19,7 @@ public static class DemoData
     {
         var kari = AddEmployee(shop, FrontDeskEmail, "Kari", "Nordmann", Roles.FrontDesk);
         var ola = AddEmployee(shop, WorkshopEmail, "Ola", "Hansen", Roles.Workshop);
+        AddEmployee(shop, AdminEmail, "Anne", "Berg", Roles.Admin);
         var customers = shop.Customers;
         var orders = shop.Orders;
         var today = DateOnly.FromDateTime(DateTime.UtcNow);
