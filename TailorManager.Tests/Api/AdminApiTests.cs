@@ -4,7 +4,8 @@ using TailorManager.Core;
 
 namespace TailorManager.Tests;
 
-// The Admin role through the API: the admin can do what FrontDesk and Workshop do.
+// The Admin role through the API: the admin can do what FrontDesk and Workshop do, and has the admin endpoints:
+// the employees (deactivate one who left, a new password) and the work times.
 public class AdminApiTests : ApiTestBase
 {
     [Fact]
@@ -32,5 +33,22 @@ public class AdminApiTests : ApiTestBase
 
         // Assert
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task GetAdminEmployees_AsAdmin_ReturnsTheEmployeesWithoutPasswords()
+    {
+        // Arrange
+        var admin = await _factory.LogInAsAdminAsync();
+        await _factory.LogInAsFrontDeskAsync();
+
+        // Act
+        var response = await admin.GetAsync("/admin/employees");
+
+        // Assert: Anne and Kari, and no password hash in the answer
+        response.EnsureSuccessStatusCode();
+        var employees = await response.Content.ReadFromJsonAsync<List<EmployeeResponse>>();
+        Assert.Equal(new[] { "anne", "kari" }, employees!.Select(e => e.Username).Order());
+        Assert.DoesNotContain("passwordHash", await response.Content.ReadAsStringAsync(), StringComparison.OrdinalIgnoreCase);
     }
 }
