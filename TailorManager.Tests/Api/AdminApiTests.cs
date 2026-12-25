@@ -133,4 +133,20 @@ public class AdminApiTests : ApiTestBase
         var login = await _client.PostAsJsonAsync("/auth/login", new { username = "kari", password = "New-Secret-1" });
         Assert.Equal(HttpStatusCode.OK, login.StatusCode);
     }
+
+    [Fact]
+    public async Task GetOrders_TokenFromBeforeTheDeactivation_ReturnsUnauthorized()
+    {
+        // Arrange: Kari is logged in when the admin deactivates her
+        var admin = await _factory.LogInAsAdminAsync();
+        var kari = await _factory.LogInAsFrontDeskAsync();
+        var kariId = await EmployeeIdAsync(admin, "kari");
+        await admin.PatchAsJsonAsync($"/admin/employees/{kariId}/deactivated", new { isDeactivated = true });
+
+        // Act: she goes on with the token she has
+        var response = await kari.GetAsync("/orders");
+
+        // Assert
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+    }
 }
