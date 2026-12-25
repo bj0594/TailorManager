@@ -616,4 +616,19 @@ public class OrdersClientTests
         _handler.AssertSent(HttpMethod.Post, $"/orders/{id}/timers");
         Assert.Contains(productId.ToString(), _handler.Bodies.Single());
     }
+
+    [Fact]
+    public async Task StopTimerAsync_RunningTimer_PostsStop()
+    {
+        // Arrange
+        var id = Guid.NewGuid();
+        var timerId = Guid.NewGuid();
+        _handler.Respond($"/orders/{id}/timers/{timerId}/stop", "{}");
+
+        // Act
+        await _client.StopTimerAsync(id, timerId);
+
+        // Assert
+        _handler.AssertSent(HttpMethod.Post, $"/orders/{id}/timers/{timerId}/stop");
+    }
 }
