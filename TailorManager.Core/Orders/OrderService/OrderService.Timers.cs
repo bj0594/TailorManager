@@ -1,3 +1,5 @@
+using System.Globalization;
+
 namespace TailorManager.Core;
 
 // Work by the hour (milestone 4): the workshop starts a timer on an hourly product, and stops it when the work is done.
@@ -33,5 +35,30 @@ public partial class OrderService
         return Save(order);
     }
 
-    public Order StopTimer(Guid id, Guid timerId, User employee) => GetOrder(id);
+    // Stops the timer, and asks the customer about the amount: a request with the product and the price for the whole
+    // quarters. The order waits for the customer, and an approval adds the line (ApproveChange).
+    public Order StopTimer(Guid id, Guid timerId, User employee)
+    {
+        var order = GetOrder(id);
+        RequireNotClosed(order);
+        var timer = order.Timers.SingleOrDefault(t => t.Id == timerId)
+            ?? throw new KeyNotFoundException($"Timer {timerId} was not found.");
+        timer.StoppedAt = _clock.GetUtcNow();
+
+        var hours = HoursText(timer);
+        AddHistory(order, employee, ActivityType.TimerStopped, $"{hours} h, {timer.Amount.ToString("0.##", CultureInfo.InvariantCulture)} kr", timer.Id);
+        var request = new CustomerDecisionRequest
+        {
+            Id = Guid.NewGuid(),
+            ProposedWorkChange = $"{timer.ProductName}: {hours} h",
+            ProposedPriceAdjustment = timer.Amount,
+            ProductId = timer.ProductId
+        };
+        timer.DecisionRequestId = request.Id;
+        AskCustomer(order, request, employee);
+        return Save(order);
+    }
+
+    // The hours like "0.75", the same in every language.
+    private static string HoursText(WorkTimer timer) => timer.Hours.ToString("0.##", CultureInfo.InvariantCulture);
 }

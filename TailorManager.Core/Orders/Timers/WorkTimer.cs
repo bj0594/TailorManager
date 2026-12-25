@@ -23,4 +23,12 @@ public class WorkTimer
 
     // Calculated. Not stored.
     public bool IsRunning => StoppedAt is null;
+
+    // Whole quarters from start to stop: 16 minutes is one quarter, and 29 minutes is still one.
+    public int Quarters => StoppedAt is { } stoppedAt ? (int)Math.Floor((stoppedAt - StartedAt).TotalMinutes / 15) : 0;
+
+    public decimal Hours => Quarters / 4m;
+
+    // What the customer is asked to pay: the quarters at the price per hour.
+    public decimal Amount => Quarters * PricePerHour / 4m;
 }

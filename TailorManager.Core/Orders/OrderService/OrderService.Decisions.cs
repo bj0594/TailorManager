@@ -27,17 +27,22 @@ public partial class OrderService
             ProposedPriceAdjustment = proposedPriceAdjustment,
             ProductId = productId
         };
+        AskCustomer(order, request, employee);
+        return Save(order);
+    }
+
+    // The request goes on the order. The customer is told once, when the order starts waiting (§4): an SMS and an email.
+    // The timer for work by the hour asks the same way (StopTimer).
+    private void AskCustomer(Order order, CustomerDecisionRequest request, User employee)
+    {
         order.CustomerDecisionRequests.Add(request);
         AddHistory(order, employee, ActivityType.CustomerDecisionRequested, relatedEntityId: request.Id);
-
-        // The customer is told once, when the order starts waiting (§4): an SMS and an email.
         if (order.Status != OrderStatus.WaitingForCustomer)
         {
             MoveTo(order, OrderStatus.WaitingForCustomer, employee);
             AddHistory(order, employee, ActivityType.NotificationRequested);
             QueueToCustomer(order, customer => MessageTexts.WaitingForCustomer(customer, order, request), employee);
         }
-        return Save(order);
     }
 
     // The customer's written answer to a request. communicationId is the customer's message on the order.
