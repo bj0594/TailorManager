@@ -28,5 +28,9 @@ public class AdminController : ControllerBase
     public IActionResult SetDeactivated(Guid employeeId, SetDeactivatedRequest request) =>
         Ok(EmployeeResponse.From(_employees.SetDeactivated(employeeId, request.IsDeactivated, CurrentEmployee())));
 
+    [HttpPut("employees/{employeeId}/password")]
+    public IActionResult SetPassword(Guid employeeId, SetPasswordRequest request) =>
+        Ok(EmployeeResponse.From(_employees.SetPassword(employeeId, request.Password)));
+
     private User CurrentEmployee() => _users.CurrentEmployee(User);
 }

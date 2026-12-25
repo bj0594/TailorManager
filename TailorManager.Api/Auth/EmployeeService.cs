@@ -33,6 +33,19 @@ public class EmployeeService
         return user;
     }
 
+    // A new password for an employee who forgot theirs. Only the hash is stored, like at the registration.
+    public User SetPassword(Guid id, string password)
+    {
+        if (string.IsNullOrWhiteSpace(password))
+        {
+            throw new ArgumentException("The password is required.");
+        }
+        var user = GetEmployee(id);
+        user.PasswordHash = _hasher.Hash(password);
+        _users.Update(user);
+        return user;
+    }
+
     private User GetEmployee(Guid id) =>
         _users.GetById(id) ?? throw new KeyNotFoundException("The employee was not found.");
 }
