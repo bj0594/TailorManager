@@ -54,4 +54,20 @@ public class LoginPageTests : PageTestContext
         // Assert
         page.WaitForAssertion(() => Assert.Equal(BasePathNavigationManager.AppBaseUri + "front-desk", navigation.Uri));
     }
+
+    [Fact]
+    public void LoginPage_Admin_GoesToTheAdminPage()
+    {
+        // Arrange
+        _auth.Succeeds = true;
+        _tokens.Role = Roles.Admin;
+        var navigation = UseBasePath();
+        var page = Render<LoginPage>();
+
+        // Act
+        page.Find("form").Submit();
+
+        // Assert
+        page.WaitForAssertion(() => Assert.Equal(BasePathNavigationManager.AppBaseUri + "admin", navigation.Uri));
+    }
 }
