@@ -273,6 +273,7 @@ public partial class OrderService
     {
         var order = GetOrder(id);
         RequireStatus(order, "The order is not in progress.", OrderStatus.InProgress);
+        RequireNoRunningTimer(order);
         MoveTo(order, OrderStatus.ReadyForPickup, employee);
         TellReadyForPickup(order, employee);
         return Save(order);
@@ -292,6 +293,15 @@ public partial class OrderService
         if (!allowed.Contains(order.Status))
         {
             throw new InvalidOrderStatusException(message);
+        }
+    }
+
+    // A running timer must be stopped before the work is finished, so the time is charged (OrderService.Timers.cs).
+    private static void RequireNoRunningTimer(Order order)
+    {
+        if (order.Timers.Any(t => t.IsRunning))
+        {
+            throw new InvalidOperationException("Stop the timer first.");
         }
     }
 
