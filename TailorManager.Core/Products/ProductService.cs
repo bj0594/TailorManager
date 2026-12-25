@@ -12,4 +12,7 @@ public class ProductService
     // Sorted here, not in the repository, so the database's collation does not decide the order.
     public IReadOnlyList<Product> ListProducts(OrderType? orderType) =>
         _repository.GetAll(orderType).OrderBy(p => p.Name, StringComparer.Ordinal).ToList();
+
+    // The work by the hour, for the timer on an order.
+    public IReadOnlyList<Product> ListHourly() => [];
 }

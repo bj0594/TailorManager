@@ -14,9 +14,15 @@ public static class ProductCatalog
     public static readonly Product BunadApron = New("a1000000-0000-0000-0000-000000000007", "Bunad apron", ProductKind.Product, 1800m, OrderType.NewGarment);
     public static readonly Product SilverButton = New("a1000000-0000-0000-0000-000000000008", "Silver button", ProductKind.Product, 120m, OrderType.NewGarment, OrderType.Repair);
 
+    // Work by the hour: the price is per hour. No order types, so they are not picked when an order is created,
+    // only on the timer in the workshop (OrderService.Timers.cs).
+    public static readonly Product TailoringByTheHour = New("a1000000-0000-0000-0000-000000000009", "Tailoring work, per hour", ProductKind.Hourly, 800m);
+    public static readonly Product EmbroideryByTheHour = New("a1000000-0000-0000-0000-000000000010", "Embroidery, per hour", ProductKind.Hourly, 950m);
+
     // Every product, in the order of the table in §4.
     public static IReadOnlyList<Product> All =>
-        [ShortenTrousers, TakeInTheWaist, ReplaceZipper, CleaningAndPressing, SewOnSilverButtons, BunadShirt, BunadApron, SilverButton];
+        [ShortenTrousers, TakeInTheWaist, ReplaceZipper, CleaningAndPressing, SewOnSilverButtons, BunadShirt, BunadApron, SilverButton,
+            TailoringByTheHour, EmbroideryByTheHour];
 
     private static Product New(string id, string name, ProductKind kind, decimal price, params OrderType[] orderTypes) => new()
     {

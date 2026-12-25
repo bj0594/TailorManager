@@ -29,4 +29,14 @@ public class ProductServiceTests
         // Assert
         Assert.Equal(ProductCatalog.All.Count, products.Count);
     }
+
+    [Fact]
+    public void ListHourly_Always_ReturnsOnlyTheWorkByTheHourSortedByName()
+    {
+        // Act
+        var products = _service.ListHourly();
+
+        // Assert
+        Assert.Equal(new[] { ProductCatalog.EmbroideryByTheHour.Name, ProductCatalog.TailoringByTheHour.Name }, products.Select(p => p.Name));
+    }
 }

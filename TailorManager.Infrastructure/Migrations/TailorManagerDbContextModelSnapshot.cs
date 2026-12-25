@@ -589,6 +589,22 @@ namespace TailorManager.Infrastructure.Migrations
                             Name = "Silver button",
                             OrderTypes = new[] { 0, 1 },
                             Price = 120m
+                        },
+                        new
+                        {
+                            Id = new Guid("a1000000-0000-0000-0000-000000000009"),
+                            Kind = 2,
+                            Name = "Tailoring work, per hour",
+                            OrderTypes = new int[0],
+                            Price = 800m
+                        },
+                        new
+                        {
+                            Id = new Guid("a1000000-0000-0000-0000-000000000010"),
+                            Kind = 2,
+                            Name = "Embroidery, per hour",
+                            OrderTypes = new int[0],
+                            Price = 950m
                         });
                 });
 
