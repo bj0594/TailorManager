@@ -16,7 +16,8 @@ public class DemoAdminClient : IAdminClient
         _tokens = tokens;
     }
 
-    public Task<WorkTimeReportDto> GetWorkTimesAsync() => Task.FromResult(new WorkTimeReportDto([], [], null));
+    public Task<WorkTimeReportDto> GetWorkTimesAsync() =>
+        DemoApi.Answer<WorkTimeReportDto>(() => _shop.Orders.GetWorkTimes());
 
     public Task<List<EmployeeDto>> ListEmployeesAsync() => Task.FromResult(new List<EmployeeDto>());
 
