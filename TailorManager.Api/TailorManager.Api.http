@@ -63,13 +63,14 @@ Authorization: Bearer {{login.response.body.$.token}}
 GET {{host}}/customers/{{customer.response.body.$.id}}
 Authorization: Bearer {{workshopLogin.response.body.$.token}}
 
-### FrontDesk: a new order for the customer
+### FrontDesk: a new order for the customer, with the lines (milestone 2). The line is "Shorten trousers" from GET /products,
+# 450 kr. A manual line has a description and a unit price instead: { "productId": null, "description": "…", "quantity": 1, "unitPrice": 450 }
 # @name order
 POST {{host}}/orders
 Authorization: Bearer {{login.response.body.$.token}}
 Content-Type: application/json
 
-{ "customerId": "{{customer.response.body.$.id}}", "type": "NewGarment", "workDescription": "Shorten the trousers by 3 cm", "agreedPrice": 450, "relatedOrderId": null }
+{ "customerId": "{{customer.response.body.$.id}}", "type": "Repair", "workDescription": "Shorten the trousers by 3 cm", "lines": [ { "productId": "a1000000-0000-0000-0000-000000000001", "description": null, "quantity": 1, "unitPrice": null } ], "relatedOrderId": null, "dueDate": null }
 
 ### FrontDesk: the customer approves the order on a signed form
 POST {{host}}/orders/{{order.response.body.$.id}}/approvals
