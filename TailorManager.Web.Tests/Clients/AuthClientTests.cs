@@ -139,4 +139,19 @@ public class AuthClientTests
         // Assert
         Assert.Equal("Bearer abc", _handler.Requests.Single().Headers.Authorization?.ToString());
     }
+
+    [Fact]
+    public async Task LoginAsync_Admin_IsAdminAndStartsInTheAdminPart()
+    {
+        // Arrange
+        _handler.Respond("/auth/login", """{ "token": "abc" }""")
+                .Respond("/auth/me", """[{ "type": "role", "value": "Admin" }]""");
+
+        // Act
+        await _auth.LoginAsync("anne", "Secret-123");
+
+        // Assert
+        Assert.True(_tokens.IsAdmin);
+        Assert.Equal(Roles.Admin, _tokens.Role);
+    }
 }

@@ -5,4 +5,5 @@ public static class Roles
 {
     public const string FrontDesk = "FrontDesk";
     public const string Workshop = "Workshop";
+    public const string Admin = "Admin";
 }

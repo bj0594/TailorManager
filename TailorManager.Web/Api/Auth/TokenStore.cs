@@ -4,7 +4,13 @@ namespace TailorManager.Web.Api;
 public class TokenStore
 {
     public string? Token { get; set; }
+
+    // The part of the website the user sees: their role, or for an admin the part they picked in the menu
+    // (Admin, FrontDesk or Workshop). The pages show what this part can do.
     public string? Role { get; set; }
+
+    // True when the account is an admin, who can switch between the three parts. The API lets the admin do all of it.
+    public bool IsAdmin { get; set; }
 
     public bool IsLoggedIn => Token is not null;
 }
