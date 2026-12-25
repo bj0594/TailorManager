@@ -91,4 +91,17 @@ public partial class OrderServiceTests
         Assert.Empty(result.CustomerDecisionRequests);
         Assert.Equal(OrderStatus.InProgress, result.Status);
     }
+
+    [Fact]
+    public void StopTimer_AlreadyStopped_ThrowsInvalidOperationException()
+    {
+        // Arrange
+        var order = _app.AddOrderInProgress();
+        var timerId = _service.StartTimer(order.Id, ProductCatalog.TailoringByTheHour.Id, _app.Employee).Timers.Single().Id;
+        _app.Clock.Advance(TimeSpan.FromMinutes(50));
+        _service.StopTimer(order.Id, timerId, _app.Employee);
+
+        // Act + Assert: a second stop would ask the customer twice
+        Assert.Throws<InvalidOperationException>(() => _service.StopTimer(order.Id, timerId, _app.Employee));
+    }
 }
