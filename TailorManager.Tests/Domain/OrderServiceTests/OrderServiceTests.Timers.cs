@@ -124,4 +124,16 @@ public partial class OrderServiceTests
         Assert.Equal(600m, line.UnitPrice);
         Assert.Equal(Examples.AgreedPrice + 600m, result.CurrentAgreedPrice);
     }
+
+    [Fact]
+    public void MarkReadyForPickup_TimerRunning_ThrowsInvalidOperationException()
+    {
+        // Arrange: the timer is still running
+        var order = _app.AddOrderInProgress();
+        _service.StartTimer(order.Id, ProductCatalog.TailoringByTheHour.Id, _app.Employee);
+
+        // Act + Assert: the time would never be charged
+        var error = Assert.Throws<InvalidOperationException>(() => _service.MarkReadyForPickup(order.Id, _app.Employee));
+        Assert.Equal("Stop the timer first.", error.Message);
+    }
 }
