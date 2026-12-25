@@ -25,7 +25,11 @@ public class DemoAdminClient : IAdminClient
             .Select(u => new EmployeeDto(u.Id, u.Username, u.FirstName, u.LastName, u.Role, u.IsDeactivated))
             .ToList());
 
-    public Task SetDeactivatedAsync(Guid id, bool isDeactivated) => Task.CompletedTask;
+    public Task SetDeactivatedAsync(Guid id, bool isDeactivated) =>
+        DemoApi.Run(() => Employee(id).IsDeactivated = isDeactivated);
 
     public Task SetPasswordAsync(Guid id, string password) => Task.CompletedTask;
+
+    private User Employee(Guid id) =>
+        _shop.Users.GetById(id) ?? throw new KeyNotFoundException("The employee was not found.");
 }
