@@ -31,4 +31,14 @@ public class DemoAdminClientTests : DemoTestBase
         // Assert
         Assert.Equal("Ola H.", Assert.Single(report.Orders).EmployeeName);
     }
+
+    [Fact]
+    public async Task ListEmployeesAsync_Always_ReturnsEveryEmployeeSortedByName()
+    {
+        // Act
+        var employees = await _client.ListEmployeesAsync();
+
+        // Assert: Anne, Kari and Ola
+        Assert.Equal(new[] { "Anne", "Kari", "Ola" }, employees.Select(e => e.FirstName));
+    }
 }
