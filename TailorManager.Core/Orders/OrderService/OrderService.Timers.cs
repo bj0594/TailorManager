@@ -10,6 +10,10 @@ public partial class OrderService
         var order = GetOrder(id);
         RequireStatus(order, "The order is not in progress.", OrderStatus.InProgress);
         var product = _productRepository.GetById(productId) ?? throw new ProductNotFoundException(productId);
+        if (product.Kind != ProductKind.Hourly)
+        {
+            throw new ArgumentException($"{product.Name} is not work by the hour.");
+        }
         var timer = new WorkTimer
         {
             Id = Guid.NewGuid(),
