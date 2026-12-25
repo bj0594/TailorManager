@@ -122,5 +122,6 @@ public class DemoOrdersClient : IOrdersClient
     public Task StartTimerAsync(Guid id, Guid productId) =>
         DemoApi.Run(() => _shop.Orders.StartTimer(id, productId, Employee));
 
-    public Task StopTimerAsync(Guid id, Guid timerId) => Task.CompletedTask;
+    public Task StopTimerAsync(Guid id, Guid timerId) =>
+        DemoApi.Run(() => _shop.Orders.StopTimer(id, timerId, Employee));
 }
