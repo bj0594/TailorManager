@@ -5,4 +5,5 @@ namespace TailorManager.Web.Api;
 public interface IAdminClient
 {
     Task<WorkTimeReportDto> GetWorkTimesAsync();
+    Task<List<EmployeeDto>> ListEmployeesAsync();
 }

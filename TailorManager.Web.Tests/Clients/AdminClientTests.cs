@@ -28,4 +28,18 @@ public class AdminClientTests
         var request = _handler.AssertSent(HttpMethod.Get, "/admin/work-times");
         Assert.Equal("Bearer abc", request.Headers.Authorization?.ToString());
     }
+
+    [Fact]
+    public async Task ListEmployeesAsync_Always_ReadsTheEmployees()
+    {
+        // Arrange
+        var kari = new EmployeeDto(Guid.NewGuid(), "kari@tailor.no", "Kari", "Nordmann", Roles.FrontDesk, false);
+        _handler.Respond("/admin/employees", TestDtos.ToJson(new[] { kari }));
+
+        // Act
+        var employees = await _client.ListEmployeesAsync();
+
+        // Assert
+        Assert.Equal("kari@tailor.no", Assert.Single(employees).Username);
+    }
 }
