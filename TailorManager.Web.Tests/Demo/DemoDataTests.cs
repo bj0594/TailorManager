@@ -12,6 +12,7 @@ public class DemoDataTests
     [Theory]
     [InlineData("kari@tailor.no")]
     [InlineData("ola@tailor.no")]
+    [InlineData("admin@tailor.no")]
     public async Task Fill_DemoEmployee_CanLogIn(string email)
     {
         // Arrange
