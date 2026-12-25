@@ -9,6 +9,8 @@ public interface IUserRepository
     // Saves a change to a user, like a new password or a deactivation (the admin pages).
     void Update(User user);
 
+    User? GetById(Guid id);
+
     // The users with the role, like every Workshop employee for a reply nobody has the order for.
     List<User> GetByRole(string role);
 

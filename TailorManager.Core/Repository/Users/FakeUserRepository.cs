@@ -12,4 +12,6 @@ public class FakeUserRepository : IUserRepository
 
     // The user in the list is the same object the caller changed, so there is nothing more to do.
     public void Update(User user) { }
+
+    public User? GetById(Guid id) => null;
 }

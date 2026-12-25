@@ -24,6 +24,8 @@ public class EfUserRepository : IUserRepository
     // One query in the database, without reading the users.
     public bool HasAny() => _db.Users.Any();
 
+    public User? GetById(Guid id) => null;
+
     // A user read through this repository is tracked, and SaveChanges finds what changed. One from somewhere else is attached first.
     public void Update(User user)
     {
