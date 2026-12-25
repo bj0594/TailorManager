@@ -8,6 +8,9 @@ public abstract class UserRepositoryContractTests
 {
     protected abstract IUserRepository CreateRepository();
 
+    // Reads through a new repository, so nothing comes from what EF remembers. The fake keeps its list, so it reads from the same one.
+    protected virtual IUserRepository Reopen(IUserRepository repository) => repository;
+
     [Fact]
     public void GetByUsername_AfterAdd_ReturnsTheUser()
     {
@@ -94,8 +97,8 @@ public abstract class UserRepositoryContractTests
         user.IsDeactivated = true;
         repository.Update(user);
 
-        // Assert: read through a new repository, so nothing comes from what EF remembers
-        Assert.True(CreateRepository().GetByUsername(user.Username)!.IsDeactivated);
+        // Assert
+        Assert.True(Reopen(repository).GetByUsername(user.Username)!.IsDeactivated);
     }
 
     [Fact]
@@ -107,7 +110,7 @@ public abstract class UserRepositoryContractTests
         repository.Add(user);
 
         // Act
-        var found = CreateRepository().GetById(user.Id);
+        var found = Reopen(repository).GetById(user.Id);
 
         // Assert
         Assert.Equal(user.Username, found?.Username);
