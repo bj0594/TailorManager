@@ -44,6 +44,11 @@ public partial class OrderService
         var timer = order.Timers.SingleOrDefault(t => t.Id == timerId)
             ?? throw new KeyNotFoundException($"Timer {timerId} was not found.");
         timer.StoppedAt = _clock.GetUtcNow();
+        if (timer.Quarters == 0)
+        {
+            AddHistory(order, employee, ActivityType.TimerStopped, "Under 15 minutes: nothing to charge.", timer.Id);
+            return Save(order);
+        }
 
         var hours = HoursText(timer);
         AddHistory(order, employee, ActivityType.TimerStopped, $"{hours} h, {timer.Amount.ToString("0.##", CultureInfo.InvariantCulture)} kr", timer.Id);
