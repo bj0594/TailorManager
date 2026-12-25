@@ -22,5 +22,7 @@ public enum ActivityType
     MeasurementRecorded,
     InvoiceSent,
     CustomerAnonymized,
-    DueDateChanged
+    DueDateChanged,
+    TimerStarted,
+    TimerStopped
 }

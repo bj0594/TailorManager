@@ -4,5 +4,23 @@ namespace TailorManager.Core;
 // The amount is whole quarters at the product's price per hour, and the customer approves it like any other change.
 public partial class OrderService
 {
-    public Order StartTimer(Guid id, Guid productId, User employee) => GetOrder(id);
+    // A timer on an hourly product, from now. The history shows the product.
+    public Order StartTimer(Guid id, Guid productId, User employee)
+    {
+        var order = GetOrder(id);
+        var product = _productRepository.GetById(productId) ?? throw new ProductNotFoundException(productId);
+        var timer = new WorkTimer
+        {
+            Id = Guid.NewGuid(),
+            ProductId = product.Id,
+            ProductName = product.Name,
+            PricePerHour = product.Price,
+            EmployeeId = employee.Id,
+            EmployeeName = employee.DisplayName,
+            StartedAt = _clock.GetUtcNow()
+        };
+        order.Timers.Add(timer);
+        AddHistory(order, employee, ActivityType.TimerStarted, product.Name, timer.Id);
+        return Save(order);
+    }
 }
