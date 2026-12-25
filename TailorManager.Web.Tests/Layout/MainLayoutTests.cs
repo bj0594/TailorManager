@@ -265,4 +265,21 @@ public class MainLayoutTests : PageTestContext
         // Assert
         layout.WaitForAssertion(() => Assert.Equal("0", layout.Find("nav.menu a[href='workshop/orders/Submitted'] .count").TextContent));
     }
+
+    [Fact]
+    public void MainLayout_Admin_ShowsThePartSwitch()
+    {
+        // Arrange: Anne is the admin
+        _tokens.Token = "token";
+        _tokens.Role = Roles.Admin;
+        _tokens.IsAdmin = true;
+
+        // Act
+        var layout = Render<MainLayout>(p => p.Add(l => l.Body, "<p>page</p>"));
+
+        // Assert: the three parts, with the one she is in marked
+        var parts = layout.FindAll("nav.menu .part-switch button");
+        Assert.Equal(new[] { "Admin", "Front desk", "Workshop" }, parts.Select(b => b.TextContent.Trim()));
+        Assert.Equal("true", layout.Find(".part-switch button.admin").GetAttribute("aria-pressed"));
+    }
 }
