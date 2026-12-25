@@ -66,31 +66,31 @@ public class OrdersController : ControllerBase
     [HttpGet("{orderId}")]
     public IActionResult GetById(Guid orderId) => Ok(_service.GetOrder(orderId));
 
-    [Authorize(Roles = Roles.Workshop)]
+    [Authorize(Roles = Roles.WorkshopOrAdmin)]
     [HttpPatch("{orderId}/start")]
     public IActionResult StartWork(Guid orderId) => Ok(_service.StartOrder(orderId, CurrentEmployee()));
 
-    [Authorize(Roles = Roles.Workshop)]
+    [Authorize(Roles = Roles.WorkshopOrAdmin)]
     [HttpPost("{orderId}/notes")]
     public IActionResult AddWorkNote(Guid orderId, AddWorkNoteRequest request) =>
         Ok(_service.AddWorkNote(orderId, request.Note, CurrentEmployee()));
 
-    [Authorize(Roles = Roles.Workshop)]
+    [Authorize(Roles = Roles.WorkshopOrAdmin)]
     [HttpPost("{orderId}/decision-requests")]
     public IActionResult RequestCustomerDecision(Guid orderId, RequestCustomerDecisionRequest request) =>
         Ok(_service.RequestCustomerDecision(orderId, request.ProposedWorkChange, request.ProposedPriceAdjustment, request.ProductId, CurrentEmployee()));
 
-    [Authorize(Roles = Roles.Workshop)]
+    [Authorize(Roles = Roles.WorkshopOrAdmin)]
     [HttpPost("{orderId}/decision-requests/{requestId}/decision")]
     public IActionResult RecordCustomerDecision(Guid orderId, Guid requestId, RecordCustomerDecisionRequest request) =>
         Ok(_service.RecordCustomerDecision(orderId, requestId, request.CommunicationId, request.Approved, CurrentEmployee()));
 
-    [Authorize(Roles = Roles.Workshop)]
+    [Authorize(Roles = Roles.WorkshopOrAdmin)]
     [HttpPost("{orderId}/fittings")]
     public IActionResult ScheduleFitting(Guid orderId, ScheduleFittingRequest request) =>
         Ok(_service.ScheduleFitting(orderId, request.ScheduledAt, CurrentEmployee()));
 
-    [Authorize(Roles = Roles.Workshop)]
+    [Authorize(Roles = Roles.WorkshopOrAdmin)]
     [HttpPatch("{orderId}/fittings/{fittingId}/complete")]
     public IActionResult CompleteFitting(Guid orderId, Guid fittingId, CompleteFittingRequest request) =>
         Ok(_service.CompleteFitting(orderId, fittingId, request.Outcome, CurrentEmployee()));
@@ -104,7 +104,7 @@ public class OrdersController : ControllerBase
     public IActionResult SendMessage(Guid orderId, SendMessageRequest request) =>
         Ok(_service.SendMessage(orderId, request.Channel, request.Content, CurrentEmployee()));
 
-    [Authorize(Roles = Roles.Workshop)]
+    [Authorize(Roles = Roles.WorkshopOrAdmin)]
     [HttpPatch("{orderId}/ready-for-pickup")]
     public IActionResult MarkReadyForPickup(Guid orderId) => Ok(_service.MarkReadyForPickup(orderId, CurrentEmployee()));
 
@@ -113,7 +113,7 @@ public class OrdersController : ControllerBase
     public IActionResult RegisterPayment(Guid orderId, RegisterPaymentRequest request) =>
         Ok(_service.RegisterPayment(orderId, request.Amount, request.TransactionReference, CurrentEmployee()));
 
-    [Authorize(Roles = Roles.Workshop)]
+    [Authorize(Roles = Roles.WorkshopOrAdmin)]
     [HttpPatch("{orderId}/assign")]
     public IActionResult AssignToMe(Guid orderId) => Ok(_service.AssignToMe(orderId, CurrentEmployee()));
 

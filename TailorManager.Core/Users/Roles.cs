@@ -11,4 +11,5 @@ public static class Roles
 
     // For [Authorize(Roles = ...)]: a comma between the roles lets any of them in.
     public const string FrontDeskOrAdmin = FrontDesk + "," + Admin;
+    public const string WorkshopOrAdmin = Workshop + "," + Admin;
 }
