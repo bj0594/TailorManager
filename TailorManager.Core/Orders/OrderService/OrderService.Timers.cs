@@ -8,6 +8,7 @@ public partial class OrderService
     public Order StartTimer(Guid id, Guid productId, User employee)
     {
         var order = GetOrder(id);
+        RequireStatus(order, "The order is not in progress.", OrderStatus.InProgress);
         var product = _productRepository.GetById(productId) ?? throw new ProductNotFoundException(productId);
         var timer = new WorkTimer
         {
