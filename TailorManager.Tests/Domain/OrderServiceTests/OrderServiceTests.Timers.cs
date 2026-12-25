@@ -22,4 +22,14 @@ public partial class OrderServiceTests
         Assert.Equal(_app.Clock.Now, timer.StartedAt);
         Assert.Null(timer.StoppedAt);
     }
+
+    [Fact]
+    public void StartTimer_OrderNotInProgress_ThrowsInvalidOrderStatusException()
+    {
+        // Arrange: the work has not started
+        var order = _app.AddOrder();
+
+        // Act + Assert
+        Assert.Throws<InvalidOrderStatusException>(() => _service.StartTimer(order.Id, ProductCatalog.TailoringByTheHour.Id, _app.Employee));
+    }
 }
