@@ -164,6 +164,7 @@ public class MainLayoutTests : PageTestContext
     [Theory]
     [InlineData(Roles.FrontDesk, "front-desk")]
     [InlineData(Roles.Workshop, "workshop")]
+    [InlineData(Roles.Admin, "admin")]
     public void MainLayout_LoggedIn_TheLogoLeadsHomeWithoutAHomeItem(string role, string home)
     {
         // Arrange
