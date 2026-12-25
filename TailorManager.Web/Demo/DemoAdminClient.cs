@@ -35,7 +35,15 @@ public class DemoAdminClient : IAdminClient
             Employee(id).IsDeactivated = isDeactivated;
         });
 
-    public Task SetPasswordAsync(Guid id, string password) => Task.CompletedTask;
+    public Task SetPasswordAsync(Guid id, string password) =>
+        DemoApi.Run(() =>
+        {
+            if (string.IsNullOrWhiteSpace(password))
+            {
+                throw new ArgumentException("The password is required.");
+            }
+            Employee(id).PasswordHash = DemoAuthClient.Hash(password);
+        });
 
     private User Employee(Guid id) =>
         _shop.Users.GetById(id) ?? throw new KeyNotFoundException("The employee was not found.");
