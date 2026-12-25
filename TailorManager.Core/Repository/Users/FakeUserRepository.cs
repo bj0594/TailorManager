@@ -9,4 +9,7 @@ public class FakeUserRepository : IUserRepository
     public User? GetByUsername(string username) => _users.FirstOrDefault(u => u.Username == username);
     public List<User> GetByRole(string role) => _users.Where(u => u.Role == role).ToList();
     public bool HasAny() => _users.Count > 0;
+
+    // The user in the list is the same object the caller changed, so there is nothing more to do.
+    public void Update(User user) { }
 }

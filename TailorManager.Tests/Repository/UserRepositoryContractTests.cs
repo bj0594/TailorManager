@@ -81,6 +81,22 @@ public abstract class UserRepositoryContractTests
         // Assert
         Assert.True(any);
     }
+
+    [Fact]
+    public void Update_Deactivated_IsStored()
+    {
+        // Arrange
+        var repository = CreateRepository();
+        var user = TestData.NewEmployee();
+        repository.Add(user);
+
+        // Act
+        user.IsDeactivated = true;
+        repository.Update(user);
+
+        // Assert: read through a new repository, so nothing comes from what EF remembers
+        Assert.True(CreateRepository().GetByUsername(user.Username)!.IsDeactivated);
+    }
 }
 
 // The contract tests against FakeUserRepository, the list in memory the other tests use.

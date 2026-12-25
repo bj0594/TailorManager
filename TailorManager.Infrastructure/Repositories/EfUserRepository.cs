@@ -22,4 +22,6 @@ public class EfUserRepository : IUserRepository
 
     // One query in the database, without reading the users.
     public bool HasAny() => _db.Users.Any();
+
+    public void Update(User user) { }
 }
