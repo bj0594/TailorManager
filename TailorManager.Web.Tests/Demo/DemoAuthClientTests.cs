@@ -126,4 +126,20 @@ public class DemoAuthClientTests : DemoTestBase
         Assert.True(_tokens.IsAdmin);
         Assert.Equal(Roles.Admin, _tokens.Role);
     }
+
+    [Fact]
+    public async Task LoginAsync_Deactivated_ReturnsFalse()
+    {
+        // Arrange: Per has left the shop
+        LogIn(_kari);
+        await _client.RegisterAsync("per@tailor.no", "Secret-123", "Per", "Berg", Roles.Workshop);
+        _shop.Users.GetByUsername("per@tailor.no")!.IsDeactivated = true;
+        _tokens.Token = null;
+
+        // Act
+        var loggedIn = await _client.LoginAsync("per@tailor.no", "Secret-123");
+
+        // Assert
+        Assert.False(loggedIn);
+    }
 }
