@@ -24,5 +24,8 @@ public record ApprovalResponse(Guid Id, string Scope, string Method, string? Doc
 public record ProductResponse(Guid Id, string Name, string Kind, decimal Price, List<string> OrderTypes);
 public record StatusCountResponse(string Status, int Payable, int Covered);
 public record FittingOverviewResponse(Guid OrderId, int OrderNumber, string CustomerName, Guid FittingId, DateTimeOffset ScheduledAt, DateTimeOffset? CompletedAt);
+public record WorkTimeReportResponse(List<OrderWorkTimeResponse> Orders, List<EmployeeWorkTimeResponse> Employees, double? AverageMinutes);
+public record OrderWorkTimeResponse(Guid OrderId, int OrderNumber, string EmployeeName, double Minutes);
+public record EmployeeWorkTimeResponse(string EmployeeName, int Orders, double AverageMinutes);
 public record EmployeeResponse(Guid Id, string Username, string FirstName, string LastName, string Role, bool IsDeactivated);
 public record NotificationResponse(Guid Id, Guid OrderId, int OrderNumber, string Type, DateTimeOffset CreatedAt, DateTimeOffset? ReadAt);

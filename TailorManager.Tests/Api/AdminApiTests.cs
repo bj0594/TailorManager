@@ -149,4 +149,22 @@ public class AdminApiTests : ApiTestBase
         // Assert
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
+
+    [Fact]
+    public async Task GetAdminWorkTimes_FinishedOrder_IsInTheReport()
+    {
+        // Arrange: the admin makes an order, starts it and marks it ready
+        var admin = await _factory.LogInAsAdminAsync();
+        var order = await admin.CreateOrderAsync();
+        await admin.StartWorkAsync(order.Id);
+        await admin.MarkReadyForPickupAsync(order.Id);
+
+        // Act
+        var report = await admin.GetFromJsonAsync<WorkTimeReportResponse>("/admin/work-times");
+
+        // Assert
+        var finished = Assert.Single(report!.Orders);
+        Assert.Equal(order.Id, finished.OrderId);
+        Assert.Equal("Anne B.", Assert.Single(report.Employees).EmployeeName);
+    }
 }
