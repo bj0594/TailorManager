@@ -23,7 +23,7 @@ public class CustomersController : ControllerBase
         _userRepository = userRepository;
     }
 
-    [Authorize(Roles = Roles.FrontDesk)]
+    [Authorize(Roles = Roles.FrontDeskOrAdmin)]
     [HttpPost]
     public IActionResult Create(CreateCustomerRequest request)
     {
@@ -32,24 +32,24 @@ public class CustomersController : ControllerBase
     }
 
     // Without searchTerm, every customer.
-    [Authorize(Roles = Roles.FrontDesk)]
+    [Authorize(Roles = Roles.FrontDeskOrAdmin)]
     [HttpGet]
     public IActionResult Find([FromQuery] string? searchTerm) => Ok(_service.FindCustomers(searchTerm));
 
     // The customer's details corrected (milestone 3).
-    [Authorize(Roles = Roles.FrontDesk)]
+    [Authorize(Roles = Roles.FrontDeskOrAdmin)]
     [HttpPut("{customerId}")]
     public IActionResult Update(Guid customerId, UpdateCustomerRequest request) =>
         Ok(_service.UpdateCustomer(customerId, request.Name, request.Phone, request.Email, request.Address));
 
     // Everything stored about the customer, for the right of access (milestone 3, Privacy.md).
-    [Authorize(Roles = Roles.FrontDesk)]
+    [Authorize(Roles = Roles.FrontDeskOrAdmin)]
     [HttpGet("{customerId}/export")]
     public IActionResult Export(Guid customerId) => Ok(_orders.ExportCustomer(customerId));
 
     // The right to erasure, as far as the bookkeeping rules allow (milestone 3, Privacy.md).
     // 409 when an order is not delivered.
-    [Authorize(Roles = Roles.FrontDesk)]
+    [Authorize(Roles = Roles.FrontDeskOrAdmin)]
     [HttpPost("{customerId}/anonymize")]
     public IActionResult Anonymize(Guid customerId) =>
         Ok(_orders.AnonymizeCustomer(customerId, _userRepository.CurrentEmployee(User)));

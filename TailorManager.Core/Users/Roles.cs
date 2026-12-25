@@ -8,4 +8,7 @@ public static class Roles
 
     // The owner of the shop: everything FrontDesk and Workshop can do, and the admin pages (employees, the work times).
     public const string Admin = "Admin";
+
+    // For [Authorize(Roles = ...)]: a comma between the roles lets any of them in.
+    public const string FrontDeskOrAdmin = FrontDesk + "," + Admin;
 }

@@ -24,7 +24,7 @@ public class OrdersController : ControllerBase
         _configuration = configuration;
     }
 
-    [Authorize(Roles = Roles.FrontDesk)]
+    [Authorize(Roles = Roles.FrontDeskOrAdmin)]
     [HttpPost]
     public IActionResult Create(CreateOrderRequest request)
     {
@@ -32,7 +32,7 @@ public class OrdersController : ControllerBase
         return Created($"/orders/{order.Id}", order);
     }
 
-    [Authorize(Roles = Roles.FrontDesk)]
+    [Authorize(Roles = Roles.FrontDeskOrAdmin)]
     [HttpPost("{orderId}/approvals")]
     public IActionResult RecordInitialApproval(Guid orderId, RecordInitialApprovalRequest request)
     {
@@ -40,7 +40,7 @@ public class OrdersController : ControllerBase
         return Created($"/orders/{orderId}", approval);
     }
 
-    [Authorize(Roles = Roles.FrontDesk)]
+    [Authorize(Roles = Roles.FrontDeskOrAdmin)]
     [HttpPost("{orderId}/inspection-fee-agreements")]
     public IActionResult RecordInspectionFeeAgreement(Guid orderId, RecordInspectionFeeAgreementRequest request)
     {
@@ -108,7 +108,7 @@ public class OrdersController : ControllerBase
     [HttpPatch("{orderId}/ready-for-pickup")]
     public IActionResult MarkReadyForPickup(Guid orderId) => Ok(_service.MarkReadyForPickup(orderId, CurrentEmployee()));
 
-    [Authorize(Roles = Roles.FrontDesk)]
+    [Authorize(Roles = Roles.FrontDeskOrAdmin)]
     [HttpPost("{orderId}/payments")]
     public IActionResult RegisterPayment(Guid orderId, RegisterPaymentRequest request) =>
         Ok(_service.RegisterPayment(orderId, request.Amount, request.TransactionReference, CurrentEmployee()));
@@ -117,13 +117,13 @@ public class OrdersController : ControllerBase
     [HttpPatch("{orderId}/assign")]
     public IActionResult AssignToMe(Guid orderId) => Ok(_service.AssignToMe(orderId, CurrentEmployee()));
 
-    [Authorize(Roles = Roles.FrontDesk)]
+    [Authorize(Roles = Roles.FrontDeskOrAdmin)]
     [HttpPatch("{orderId}/delivered")]
     public IActionResult MarkDelivered(Guid orderId) => Ok(_service.MarkDelivered(orderId, CurrentEmployee()));
 
     // The customer's signature from the tablet, the last step when the order is created (milestone 3).
     // The answer is the signature without the picture (GetSignatureImage gives it).
-    [Authorize(Roles = Roles.FrontDesk)]
+    [Authorize(Roles = Roles.FrontDeskOrAdmin)]
     [HttpPost("{orderId}/signatures")]
     public IActionResult RecordSignature(Guid orderId, RecordSignatureRequest request)
     {
@@ -140,18 +140,18 @@ public class OrdersController : ControllerBase
     }
 
     // An invoice for part of the price, by email to the customer (milestone 3).
-    [Authorize(Roles = Roles.FrontDesk)]
+    [Authorize(Roles = Roles.FrontDeskOrAdmin)]
     [HttpPost("{orderId}/invoices")]
     public IActionResult SendInvoice(Guid orderId, SendInvoiceRequest request) =>
         Ok(_service.SendInvoice(orderId, request.Description, request.Amount, request.DueDate, _configuration["Invoice:AccountNumber"] ?? "", CurrentEmployee()));
 
-    [Authorize(Roles = Roles.FrontDesk)]
+    [Authorize(Roles = Roles.FrontDeskOrAdmin)]
     [HttpPost("{orderId}/invoices/{invoiceId}/payments")]
     public IActionResult RegisterInvoicePayment(Guid orderId, Guid invoiceId, RegisterInvoicePaymentRequest request) =>
         Ok(_service.RegisterInvoicePayment(orderId, invoiceId, request.TransactionReference, CurrentEmployee()));
 
     // The customer cancels at the counter (milestone 3).
-    [Authorize(Roles = Roles.FrontDesk)]
+    [Authorize(Roles = Roles.FrontDeskOrAdmin)]
     [HttpPost("{orderId}/cancel")]
     public IActionResult Cancel(Guid orderId, CancelOrderRequest request) =>
         Ok(_service.CancelOrder(orderId, request.Reason, CurrentEmployee()));
