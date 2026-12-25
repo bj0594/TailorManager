@@ -88,4 +88,18 @@ public class RegisterPageTests : PageTestContext
         // Assert
         Assert.Contains(page.FindAll("#role option"), o => o.GetAttribute("value") == Roles.Admin);
     }
+
+    [Fact]
+    public void RegisterPage_FrontDesk_CannotPickTheAdminPart()
+    {
+        // Arrange
+        _tokens.Token = "token";
+        _tokens.Role = Roles.FrontDesk;
+
+        // Act
+        var page = Render<RegisterPage>();
+
+        // Assert
+        Assert.DoesNotContain(page.FindAll("#role option"), o => o.GetAttribute("value") == Roles.Admin);
+    }
 }
