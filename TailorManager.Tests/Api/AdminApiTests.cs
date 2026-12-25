@@ -99,4 +99,21 @@ public class AdminApiTests : ApiTestBase
         // Assert: the shop would have no admin left to let anyone back in
         Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
     }
+
+    [Fact]
+    public async Task PatchEmployeeDeactivated_False_TheEmployeeCanLogInAgain()
+    {
+        // Arrange: Kari was deactivated, and comes back
+        var admin = await _factory.LogInAsAdminAsync();
+        await _factory.LogInAsFrontDeskAsync();
+        var kariId = await EmployeeIdAsync(admin, "kari");
+        await admin.PatchAsJsonAsync($"/admin/employees/{kariId}/deactivated", new { isDeactivated = true });
+
+        // Act
+        await admin.PatchAsJsonAsync($"/admin/employees/{kariId}/deactivated", new { isDeactivated = false });
+
+        // Assert
+        var login = await _client.PostAsJsonAsync("/auth/login", ApiTestData.RegisterRequest("kari"));
+        Assert.Equal(HttpStatusCode.OK, login.StatusCode);
+    }
 }
