@@ -16,7 +16,7 @@ public partial class OrderService
             .Select(g => new EmployeeWorkTime(g.Key, g.First().EmployeeName, g.Count(), g.Average(o => o.Minutes)))
             .OrderBy(e => e.EmployeeName, StringComparer.Ordinal)
             .ToList();
-        return new WorkTimeReport(orders, employees, null);
+        return new WorkTimeReport(orders, employees, orders.Count == 0 ? null : orders.Average(o => o.Minutes));
     }
 
     // The first start of the work, and the first time the order was ready after it, or null when it is not ready yet.
