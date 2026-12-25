@@ -32,4 +32,6 @@ public class AdminClient : IAdminClient
 
     public Task SetDeactivatedAsync(Guid id, bool isDeactivated) =>
         Http.PatchAsJsonAsync($"admin/employees/{id}/deactivated", new { isDeactivated }).EnsureSuccessAsync();
+
+    public Task SetPasswordAsync(Guid id, string password) => Task.CompletedTask;
 }

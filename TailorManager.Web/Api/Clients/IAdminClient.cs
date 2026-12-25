@@ -9,4 +9,7 @@ public interface IAdminClient
 
     // true for an employee who left, false to let them back in.
     Task SetDeactivatedAsync(Guid id, bool isDeactivated);
+
+    // A new password for an employee who forgot theirs.
+    Task SetPasswordAsync(Guid id, string password);
 }

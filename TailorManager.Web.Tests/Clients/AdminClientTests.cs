@@ -69,4 +69,19 @@ public class AdminClientTests
         var error = await Assert.ThrowsAsync<HttpRequestException>(() => _client.SetDeactivatedAsync(id, true));
         Assert.Equal("You cannot deactivate yourself.", error.Message);
     }
+
+    [Fact]
+    public async Task SetPasswordAsync_NewPassword_SendsPut()
+    {
+        // Arrange
+        var id = Guid.NewGuid();
+        _handler.Respond($"/admin/employees/{id}/password", "{}");
+
+        // Act
+        await _client.SetPasswordAsync(id, "New-Secret-1");
+
+        // Assert
+        _handler.AssertSent(HttpMethod.Put, $"/admin/employees/{id}/password");
+        Assert.Contains("New-Secret-1", _handler.Bodies.Single());
+    }
 }
