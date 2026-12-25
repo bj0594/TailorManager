@@ -301,4 +301,20 @@ public class MainLayoutTests : PageTestContext
         Assert.True(_tokens.IsAdmin);
         Assert.Equal(BasePathNavigationManager.AppBaseUri + "workshop", navigation.Uri);
     }
+
+    [Fact]
+    public void MainLayout_AdminPart_LinksToTrackingAndEmployees()
+    {
+        // Arrange
+        _tokens.Token = "token";
+        _tokens.Role = Roles.Admin;
+        _tokens.IsAdmin = true;
+
+        // Act
+        var layout = Render<MainLayout>(p => p.Add(l => l.Body, "<p>page</p>"));
+
+        // Assert
+        Assert.Equal("Tracking", layout.Find("nav.menu a.menu-item[href='admin'] .name").TextContent);
+        Assert.Equal("Employees", layout.Find("nav.menu a.menu-item[href='admin/employees'] .name").TextContent);
+    }
 }
