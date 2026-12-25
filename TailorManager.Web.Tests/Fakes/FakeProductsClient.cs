@@ -9,4 +9,6 @@ public class FakeProductsClient : IProductsClient
 
     public Task<List<ProductDto>> ListProductsAsync(string? orderType = null) =>
         Task.FromResult(Items.Where(p => orderType is null || p.OrderTypes.Contains(orderType)).ToList());
+
+    public Task<List<ProductDto>> ListHourlyAsync() => Task.FromResult(Items.Where(p => p.Kind == "Hourly").ToList());
 }

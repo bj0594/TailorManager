@@ -28,4 +28,18 @@ public class ProductsClientTests
         Assert.Equal("?orderType=Repair", request.RequestUri!.Query);
         Assert.Equal("Shorten trousers", Assert.Single(result).Name);
     }
+
+    [Fact]
+    public async Task ListHourlyAsync_Always_GetsTheWorkByTheHour()
+    {
+        // Arrange
+        var hourly = new ProductDto(Guid.NewGuid(), "Tailoring work, per hour", "Hourly", 800m, []);
+        _handler.Respond("/products/hourly", TestDtos.ToJson(new[] { hourly }));
+
+        // Act
+        var result = await _client.ListHourlyAsync();
+
+        // Assert
+        Assert.Equal("Tailoring work, per hour", Assert.Single(result).Name);
+    }
 }

@@ -18,4 +18,6 @@ public class ProductsClient : IProductsClient
         var url = orderType is null ? "products" : $"products?orderType={orderType}";
         return await _http.GetFromJsonAsync<List<ProductDto>>(url) ?? [];
     }
+
+    public Task<List<ProductDto>> ListHourlyAsync() => Task.FromResult(new List<ProductDto>());
 }
