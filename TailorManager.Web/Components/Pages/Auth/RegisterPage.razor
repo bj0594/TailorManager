@@ -4,7 +4,7 @@
 @inject TokenStore Tokens
 
 @* A new employee, for FrontDesk or Workshop (milestone 3: a logged-in employee adds the others, and only the very first
-   registers without one). The work email is what the employee logs in with: no username to make up.
+   registers without one). Admin is a choice for the admin, and for the very first employee, who owns the new shop. The work email is what the employee logs in with: no username to make up.
    The API's message is shown when it says no, like an email that is taken. *@
 <div class="auth-page">
     <div class="auth-card card">
@@ -19,6 +19,10 @@
                 <select id="role" @bind="_role">
                     <option value="@Roles.FrontDesk">Front desk</option>
                     <option value="@Roles.Workshop">Workshop</option>
+                    @if (!Tokens.IsLoggedIn || Tokens.IsAdmin)
+                    {
+                        <option value="@Roles.Admin">Admin</option>
+                    }
                 </select>
             </label>
             <button type="submit">@(Tokens.IsLoggedIn ? "Add the employee" : "Register")</button>
