@@ -19,7 +19,11 @@ public class DemoAdminClient : IAdminClient
     public Task<WorkTimeReportDto> GetWorkTimesAsync() =>
         DemoApi.Answer<WorkTimeReportDto>(() => _shop.Orders.GetWorkTimes());
 
-    public Task<List<EmployeeDto>> ListEmployeesAsync() => Task.FromResult(new List<EmployeeDto>());
+    public Task<List<EmployeeDto>> ListEmployeesAsync() =>
+        DemoApi.Answer<List<EmployeeDto>>(() => _shop.Users.GetAll()
+            .OrderBy(u => u.FirstName, StringComparer.Ordinal).ThenBy(u => u.LastName, StringComparer.Ordinal)
+            .Select(u => new EmployeeDto(u.Id, u.Username, u.FirstName, u.LastName, u.Role, u.IsDeactivated))
+            .ToList());
 
     public Task SetDeactivatedAsync(Guid id, bool isDeactivated) => Task.CompletedTask;
 
