@@ -259,4 +259,19 @@ public class AuthApiTests : ApiTestBase
         // Assert
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
     }
+
+    [Fact]
+    public async Task PostAuthLogin_DeactivatedUser_ReturnsUnauthorized()
+    {
+        // Arrange: Kari has left the shop, and is deactivated
+        var credentials = ApiTestData.RegisterRequest("kari");
+        await _client.PostAsJsonAsync("/auth/register", credentials);
+        _factory.Services.GetRequiredService<IUserRepository>().GetByUsername("kari")!.IsDeactivated = true;
+
+        // Act: she tries with her old password
+        var response = await _client.PostAsJsonAsync("/auth/login", credentials);
+
+        // Assert
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+    }
 }
