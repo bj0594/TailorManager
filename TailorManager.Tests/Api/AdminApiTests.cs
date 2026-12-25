@@ -8,6 +8,10 @@ namespace TailorManager.Tests;
 // the employees (deactivate one who left, a new password) and the work times.
 public class AdminApiTests : ApiTestBase
 {
+    // Kari's id, from the admin's list of employees.
+    private static async Task<Guid> EmployeeIdAsync(HttpClient admin, string username) =>
+        (await admin.GetFromJsonAsync<List<EmployeeResponse>>("/admin/employees"))!.Single(e => e.Username == username).Id;
+
     [Fact]
     public async Task PostCustomers_AsAdmin_ReturnsCreated()
     {
@@ -63,5 +67,22 @@ public class AdminApiTests : ApiTestBase
 
         // Assert
         Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task PatchEmployeeDeactivated_True_TheEmployeeCannotLogIn()
+    {
+        // Arrange: Kari has left the shop
+        var admin = await _factory.LogInAsAdminAsync();
+        await _factory.LogInAsFrontDeskAsync();
+        var kariId = await EmployeeIdAsync(admin, "kari");
+
+        // Act
+        var response = await admin.PatchAsJsonAsync($"/admin/employees/{kariId}/deactivated", new { isDeactivated = true });
+
+        // Assert
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var login = await _client.PostAsJsonAsync("/auth/login", ApiTestData.RegisterRequest("kari"));
+        Assert.Equal(HttpStatusCode.Unauthorized, login.StatusCode);
     }
 }
