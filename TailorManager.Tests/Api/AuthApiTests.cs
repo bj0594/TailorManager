@@ -222,4 +222,14 @@ public class AuthApiTests : ApiTestBase
         // Assert
         Assert.Equal(HttpStatusCode.TooManyRequests, response.StatusCode);
     }
+
+    [Fact]
+    public async Task PostAuthRegister_AdminRole_ReturnsCreated()
+    {
+        // Act: the shop's first admin
+        var response = await _client.PostAsJsonAsync("/auth/register", ApiTestData.RegisterRequest("anne", Roles.Admin, "Anne", "Berg"));
+
+        // Assert
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+    }
 }

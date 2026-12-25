@@ -5,4 +5,7 @@ public static class Roles
 {
     public const string Workshop = "Workshop";
     public const string FrontDesk = "FrontDesk";
+
+    // The owner of the shop: everything FrontDesk and Workshop can do, and the admin pages (employees, the work times).
+    public const string Admin = "Admin";
 }
