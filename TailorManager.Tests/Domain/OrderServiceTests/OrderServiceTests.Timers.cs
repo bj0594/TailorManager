@@ -136,4 +136,16 @@ public partial class OrderServiceTests
         var error = Assert.Throws<InvalidOperationException>(() => _service.MarkReadyForPickup(order.Id, _app.Employee));
         Assert.Equal("Stop the timer first.", error.Message);
     }
+
+    [Fact]
+    public void ChangeStatus_ReadyForPickupWithTimerRunning_ThrowsInvalidOperationException()
+    {
+        // Arrange: the timer is still running
+        var order = _app.AddOrderInProgress();
+        _service.StartTimer(order.Id, ProductCatalog.TailoringByTheHour.Id, _app.Employee);
+
+        // Act + Assert: the time would never be charged
+        var error = Assert.Throws<InvalidOperationException>(() => _service.ChangeStatus(order.Id, OrderStatus.ReadyForPickup, _app.Employee));
+        Assert.Equal("Stop the timer first.", error.Message);
+    }
 }
