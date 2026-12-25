@@ -331,4 +331,20 @@ public class MainLayoutTests : PageTestContext
         // Assert
         Assert.Empty(layout.FindAll(".part-switch"));
     }
+
+    [Fact]
+    public void MainLayout_LogOut_ForgetsTheAdmin()
+    {
+        // Arrange
+        _tokens.Token = "token";
+        _tokens.Role = Roles.Admin;
+        _tokens.IsAdmin = true;
+        var layout = Render<MainLayout>(p => p.Add(l => l.Body, "<p>page</p>"));
+
+        // Act
+        layout.Find("button.logout").Click();
+
+        // Assert: the next one at the tablet does not get the switch
+        Assert.False(_tokens.IsAdmin);
+    }
 }
