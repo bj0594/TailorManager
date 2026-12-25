@@ -41,4 +41,14 @@ public class DemoAdminClientTests : DemoTestBase
         // Assert: Anne, Kari and Ola
         Assert.Equal(new[] { "Anne", "Kari", "Ola" }, employees.Select(e => e.FirstName));
     }
+
+    [Fact]
+    public async Task SetDeactivatedAsync_Employee_IsDeactivated()
+    {
+        // Act: Kari has left
+        await _client.SetDeactivatedAsync(_kari.Id, true);
+
+        // Assert
+        Assert.True(_kari.IsDeactivated);
+    }
 }
