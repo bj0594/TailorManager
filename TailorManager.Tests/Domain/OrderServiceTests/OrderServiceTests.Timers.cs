@@ -104,4 +104,24 @@ public partial class OrderServiceTests
         // Act + Assert: a second stop would ask the customer twice
         Assert.Throws<InvalidOperationException>(() => _service.StopTimer(order.Id, timerId, _app.Employee));
     }
+
+    [Fact]
+    public void RecordCustomerDecision_ApprovedTimer_AddsTheHoursAsALine()
+    {
+        // Arrange: 50 minutes stopped, and the customer's written answer
+        var order = _app.AddOrderInProgress();
+        var timerId = _service.StartTimer(order.Id, ProductCatalog.TailoringByTheHour.Id, _app.Employee).Timers.Single().Id;
+        _app.Clock.Advance(TimeSpan.FromMinutes(50));
+        var requestId = _service.StopTimer(order.Id, timerId, _app.Employee).CustomerDecisionRequests.Single().Id;
+        var responseId = _app.AddCustomerResponse(order.Id);
+
+        // Act
+        var result = _service.RecordCustomerDecision(order.Id, requestId, responseId, true, _app.Employee);
+
+        // Assert: the line says how many hours, so the customer sees what the price is for
+        var line = Assert.Single(result.Lines, l => l.DecisionRequestId == requestId);
+        Assert.Equal("Tailoring work, per hour, 0.75 h", line.Description);
+        Assert.Equal(600m, line.UnitPrice);
+        Assert.Equal(Examples.AgreedPrice + 600m, result.CurrentAgreedPrice);
+    }
 }
