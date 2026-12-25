@@ -13,7 +13,7 @@
     @* The logo is the way home: the start page of the logged-in part. *@
     @if (Tokens.Role is { } role)
     {
-        <a class="logo" href="@(role == Roles.Workshop ? "workshop" : "front-desk")" title="Home"><img src="icon.png" alt="Tailor Manager" width="36" height="36" /></a>
+        <a class="logo" href="@Roles.StartPage(role)" title="Home"><img src="icon.png" alt="Tailor Manager" width="36" height="36" /></a>
     }
     else
     {
