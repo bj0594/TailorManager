@@ -39,6 +39,11 @@
         <button class="menu-item new-order" @onclick="() => OpenWindow(Window.NewOrder)"><span class="icon">🧵</span><span class="name">New order</span></button>
         <button class="menu-item new-customer" @onclick="() => OpenWindow(Window.NewCustomer)"><span class="icon">👤</span><span class="name">New customer</span></button>
     }
+    else if (Tokens.Role == Roles.Admin)
+    {
+        <a class="menu-item tracking" href="admin" @onclick="CloseMenu"><span class="icon">⏱</span><span class="name">Tracking</span></a>
+        <a class="menu-item employees" href="admin/employees" @onclick="CloseMenu"><span class="icon">👥</span><span class="name">Employees</span></a>
+    }
     else if (Tokens.Role == Roles.Workshop)
     {
         @foreach (var queue in _queues)
