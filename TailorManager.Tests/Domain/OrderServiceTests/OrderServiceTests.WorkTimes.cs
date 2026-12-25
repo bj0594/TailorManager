@@ -28,4 +28,17 @@ public partial class OrderServiceTests
         Assert.Equal(90, order.Minutes);
         Assert.Equal(Examples.EmployeeDisplayName, order.EmployeeName);
     }
+
+    [Fact]
+    public void GetWorkTimes_OrderNotReady_IsLeftOut()
+    {
+        // Arrange: the work has started, but is not finished
+        _app.AddOrderInProgress();
+
+        // Act
+        var report = _service.GetWorkTimes();
+
+        // Assert
+        Assert.Empty(report.Orders);
+    }
 }
