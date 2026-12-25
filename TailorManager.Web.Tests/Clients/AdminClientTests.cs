@@ -57,4 +57,16 @@ public class AdminClientTests
         _handler.AssertSent(HttpMethod.Patch, $"/admin/employees/{id}/deactivated");
         Assert.Contains("\"isDeactivated\":true", _handler.Bodies.Single());
     }
+
+    [Fact]
+    public async Task SetDeactivatedAsync_ApiAnswers409_ThrowsWithTheMessage()
+    {
+        // Arrange: the admin tries to deactivate herself
+        var id = Guid.NewGuid();
+        _handler.Respond($"/admin/employees/{id}/deactivated", "\"You cannot deactivate yourself.\"", HttpStatusCode.Conflict);
+
+        // Act + Assert
+        var error = await Assert.ThrowsAsync<HttpRequestException>(() => _client.SetDeactivatedAsync(id, true));
+        Assert.Equal("You cannot deactivate yourself.", error.Message);
+    }
 }
