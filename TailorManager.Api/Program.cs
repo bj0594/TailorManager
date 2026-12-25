@@ -40,6 +40,7 @@ builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<IUserRepository, EfUserRepository>();
 builder.Services.AddSingleton<PasswordHasher>();
 builder.Services.AddScoped<AuthService>();
+builder.Services.AddScoped<EmployeeService>();
 
 // GET /health asks the database for SELECT 1, and answers 503 when it does not answer.
 builder.Services.AddHealthChecks()
