@@ -26,7 +26,14 @@ public class DemoAdminClient : IAdminClient
             .ToList());
 
     public Task SetDeactivatedAsync(Guid id, bool isDeactivated) =>
-        DemoApi.Run(() => Employee(id).IsDeactivated = isDeactivated);
+        DemoApi.Run(() =>
+        {
+            if (isDeactivated && id == _shop.Employee(_tokens).Id)
+            {
+                throw new InvalidOperationException("You cannot deactivate yourself.");
+            }
+            Employee(id).IsDeactivated = isDeactivated;
+        });
 
     public Task SetPasswordAsync(Guid id, string password) => Task.CompletedTask;
 
