@@ -282,4 +282,23 @@ public class MainLayoutTests : PageTestContext
         Assert.Equal(new[] { "Admin", "Front desk", "Workshop" }, parts.Select(b => b.TextContent.Trim()));
         Assert.Equal("true", layout.Find(".part-switch button.admin").GetAttribute("aria-pressed"));
     }
+
+    [Fact]
+    public void MainLayout_AdminPicksTheWorkshop_IsInTheWorkshopPart()
+    {
+        // Arrange
+        _tokens.Token = "token";
+        _tokens.Role = Roles.Admin;
+        _tokens.IsAdmin = true;
+        var navigation = UseBasePath();
+        var layout = Render<MainLayout>(p => p.Add(l => l.Body, "<p>page</p>"));
+
+        // Act
+        layout.Find(".part-switch button.workshop").Click();
+
+        // Assert: the workshop's menu and start page, and she is still the admin
+        Assert.Equal(Roles.Workshop, _tokens.Role);
+        Assert.True(_tokens.IsAdmin);
+        Assert.Equal(BasePathNavigationManager.AppBaseUri + "workshop", navigation.Uri);
+    }
 }
