@@ -40,6 +40,9 @@ public class Order
     public List<OrderSignature> Signatures { get; set; } = [];
     public List<Invoice> Invoices { get; set; } = [];
 
+    // Milestone 4: the timers for work by the hour.
+    public List<WorkTimer> Timers { get; set; } = [];
+
     // Calculated (§4): the agreed price with the approved adjustments. Not stored.
     // The lines added during the work (with a DecisionRequestId) count too (milestone 2).
     public decimal CurrentAgreedPrice =>

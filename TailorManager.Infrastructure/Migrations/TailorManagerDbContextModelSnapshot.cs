@@ -645,6 +645,47 @@ namespace TailorManager.Infrastructure.Migrations
                     b.ToTable("Users");
                 });
 
+            modelBuilder.Entity("TailorManager.Core.WorkTimer", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("DecisionRequestId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("EmployeeId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("EmployeeName")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<Guid?>("OrderId")
+                        .HasColumnType("uuid");
+
+                    b.Property<decimal>("PricePerHour")
+                        .HasColumnType("numeric");
+
+                    b.Property<Guid>("ProductId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ProductName")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTimeOffset>("StartedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset?>("StoppedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OrderId");
+
+                    b.ToTable("WorkTimer");
+                });
+
             modelBuilder.Entity("TailorManager.Core.CommunicationEntry", b =>
                 {
                     b.HasOne("TailorManager.Core.Order", null)
@@ -726,6 +767,13 @@ namespace TailorManager.Infrastructure.Migrations
                         .HasForeignKey("OrderId");
                 });
 
+            modelBuilder.Entity("TailorManager.Core.WorkTimer", b =>
+                {
+                    b.HasOne("TailorManager.Core.Order", null)
+                        .WithMany("Timers")
+                        .HasForeignKey("OrderId");
+                });
+
             modelBuilder.Entity("TailorManager.Core.Order", b =>
                 {
                     b.Navigation("ApprovedPriceAdjustments");
@@ -749,6 +797,8 @@ namespace TailorManager.Infrastructure.Migrations
                     b.Navigation("Payments");
 
                     b.Navigation("Signatures");
+
+                    b.Navigation("Timers");
                 });
 #pragma warning restore 612, 618
         }
