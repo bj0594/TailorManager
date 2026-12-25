@@ -459,4 +459,19 @@ public class DemoOrdersClientTests : DemoTestBase
         // Assert
         Assert.True(Assert.Single(Reload(order).Timers).IsRunning);
     }
+
+    [Fact]
+    public async Task StopTimerAsync_RunningTimer_StopsIt()
+    {
+        // Arrange
+        var order = AddStartedOrder();
+        var timerId = _shop.Orders.StartTimer(order.Id, ProductCatalog.TailoringByTheHour.Id, _ola).Timers.Single().Id;
+        LogIn(_ola);
+
+        // Act
+        await _client.StopTimerAsync(order.Id, timerId);
+
+        // Assert
+        Assert.False(Reload(order).Timers.Single().IsRunning);
+    }
 }
