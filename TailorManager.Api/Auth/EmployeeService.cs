@@ -19,4 +19,16 @@ public class EmployeeService
     // Sorted by name, so the list on the admin page is the same every time.
     public List<User> ListEmployees() =>
         _users.GetAll().OrderBy(u => u.FirstName, StringComparer.Ordinal).ThenBy(u => u.LastName, StringComparer.Ordinal).ToList();
+
+    // An employee who left is deactivated, and can come back (false). The history keeps the name either way.
+    public User SetDeactivated(Guid id, bool isDeactivated, User admin)
+    {
+        var user = GetEmployee(id);
+        user.IsDeactivated = isDeactivated;
+        _users.Update(user);
+        return user;
+    }
+
+    private User GetEmployee(Guid id) =>
+        _users.GetById(id) ?? throw new KeyNotFoundException("The employee was not found.");
 }
