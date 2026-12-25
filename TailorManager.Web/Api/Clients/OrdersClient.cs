@@ -150,4 +150,8 @@ public class OrdersClient : IOrdersClient
 
     public Task RegisterInvoicePaymentAsync(Guid id, Guid invoiceId, string transactionReference) =>
         Http.PostAsJsonAsync($"orders/{id}/invoices/{invoiceId}/payments", new { transactionReference }).EnsureSuccessAsync();
+
+    public Task StartTimerAsync(Guid id, Guid productId) => Task.CompletedTask;
+
+    public Task StopTimerAsync(Guid id, Guid timerId) => Task.CompletedTask;
 }

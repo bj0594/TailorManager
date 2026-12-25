@@ -47,4 +47,8 @@ public interface IOrdersClient
 
     // Milestone 3: the status set by hand, like "WaitingForCustomer" (both parts).
     Task ChangeStatusAsync(Guid id, string status);
+
+    // Milestone 4: the timer for work by the hour. Stopping it asks the customer about the whole quarters.
+    Task StartTimerAsync(Guid id, Guid productId);
+    Task StopTimerAsync(Guid id, Guid timerId);
 }

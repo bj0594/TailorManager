@@ -600,4 +600,20 @@ public class OrdersClientTests
         // Assert
         Assert.Equal("Bearer abc", _handler.Requests.Single().Headers.Authorization?.ToString());
     }
+
+    [Fact]
+    public async Task StartTimerAsync_HourlyProduct_PostsTheProduct()
+    {
+        // Arrange
+        var id = Guid.NewGuid();
+        var productId = Guid.NewGuid();
+        _handler.Respond($"/orders/{id}/timers", "{}");
+
+        // Act
+        await _client.StartTimerAsync(id, productId);
+
+        // Assert
+        _handler.AssertSent(HttpMethod.Post, $"/orders/{id}/timers");
+        Assert.Contains(productId.ToString(), _handler.Bodies.Single());
+    }
 }

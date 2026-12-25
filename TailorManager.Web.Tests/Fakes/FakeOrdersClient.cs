@@ -36,6 +36,8 @@ public class FakeOrdersClient : IOrdersClient
     public List<(Guid Id, string Reason)> Cancellations { get; } = [];
     public List<(Guid Id, DateOnly? DueDate)> DueDateChanges { get; } = [];
     public List<(Guid Id, string Status)> StatusChanges { get; } = [];
+    public List<(Guid Id, Guid ProductId)> StartedTimers { get; } = [];
+    public List<(Guid Id, Guid TimerId)> StoppedTimers { get; } = [];
 
     // What GET /fittings and GET /orders/summary answer. The tests fill them.
     public List<FittingOverviewDto> Fittings { get; } = [];
@@ -219,6 +221,15 @@ public class FakeOrdersClient : IOrdersClient
             OutstandingBalance = order.OutstandingBalance + adjustment
         };
     }
+
+    // A running timer on the order, like the API, so the page shows Stop after it reads the order again.
+    public Task StartTimerAsync(Guid id, Guid productId) =>
+        Record(() => StartedTimers.Add((id, productId)), id, null, order => order with
+        {
+            Timers = [.. order.Timers ?? [], new WorkTimerDto(Guid.NewGuid(), productId, "Tailoring work, per hour", 800m, "Ola N.", DateTimeOffset.Now, null, true, 0m, 0m)]
+        });
+
+    public Task StopTimerAsync(Guid id, Guid timerId) => Record(() => StoppedTimers.Add((id, timerId)), id);
 
     // Remembers the call, and changes the order in Items like the API would.
     // newStatus: the status after the action, or null when it stays. change: what else the action does, like a new price.
