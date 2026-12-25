@@ -259,6 +259,10 @@ public partial class OrderService
         {
             throw new ArgumentException("The order already has that status.");
         }
+        if (status == OrderStatus.ReadyForPickup)
+        {
+            RequireNoRunningTimer(order);
+        }
         MoveTo(order, status, employee);
         if (status == OrderStatus.ReadyForPickup)
         {
