@@ -14,5 +14,6 @@ public class ProductService
         _repository.GetAll(orderType).OrderBy(p => p.Name, StringComparer.Ordinal).ToList();
 
     // The work by the hour, for the timer on an order.
-    public IReadOnlyList<Product> ListHourly() => [];
+    public IReadOnlyList<Product> ListHourly() =>
+        _repository.GetAll().Where(p => p.Kind == ProductKind.Hourly).OrderBy(p => p.Name, StringComparer.Ordinal).ToList();
 }
