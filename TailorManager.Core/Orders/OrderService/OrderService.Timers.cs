@@ -43,6 +43,10 @@ public partial class OrderService
         RequireNotClosed(order);
         var timer = order.Timers.SingleOrDefault(t => t.Id == timerId)
             ?? throw new KeyNotFoundException($"Timer {timerId} was not found.");
+        if (!timer.IsRunning)
+        {
+            throw new InvalidOperationException("The timer is already stopped.");
+        }
         timer.StoppedAt = _clock.GetUtcNow();
         if (timer.Quarters == 0)
         {
