@@ -1,5 +1,6 @@
 using System.Text;
 using System.Text.Json.Serialization;
+using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
@@ -66,6 +67,20 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     });
 builder.Services.AddAuthorization();
 
+// At most Auth:LoginPermitLimit tries on /auth/login per minute from one address (5 in appsettings.json), so nobody can
+// guess passwords fast. The next try in the same minute gets 429. The limit is read for each request, so the tests can set it.
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.AddPolicy(LoginLimit.Policy, context =>
+    {
+        var permitLimit = context.RequestServices.GetRequiredService<IConfiguration>().GetValue("Auth:LoginPermitLimit", 5);
+        return RateLimitPartition.GetFixedWindowLimiter(
+            context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            _ => new FixedWindowRateLimiterOptions { PermitLimit = permitLimit, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 });
+    });
+});
+
 // The website runs in the browser (Blazor WebAssembly), on another address than the API, so the browser asks
 // the API first if the website may call it (CORS). Cors:Origins in appsettings.json lists the website's addresses.
 builder.Services.AddCors(options => options.AddDefaultPolicy(policy =>
@@ -101,6 +116,7 @@ app.UseHttpsRedirection();
 app.UseCors();
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseRateLimiter();
 
 app.MapControllers();
 app.MapHealthChecks("/health");

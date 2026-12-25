@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using TailorManager.Api.Auth;
 using TailorManager.Core.Repository;
 
@@ -33,6 +34,8 @@ public class AuthController : ControllerBase
         return StatusCode(StatusCodes.Status201Created, new { user.Id, user.Username });
     }
 
+    // At most Auth:LoginPermitLimit tries a minute from one address (Program.cs), then 429.
+    [EnableRateLimiting(LoginLimit.Policy)]
     [HttpPost("login")]
     public IActionResult Login(LoginRequest request) => Ok(new { token = _authService.Login(request.Username, request.Password) });
 
