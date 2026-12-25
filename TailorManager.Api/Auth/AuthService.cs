@@ -10,7 +10,7 @@ namespace TailorManager.Api.Auth;
 // Registers users and logs them in.
 public class AuthService
 {
-    private static readonly string[] KnownRoles = [Roles.FrontDesk, Roles.Workshop];
+    private static readonly string[] KnownRoles = [Roles.FrontDesk, Roles.Workshop, Roles.Admin];
 
     private readonly IUserRepository _users;
     private readonly PasswordHasher _hasher;
