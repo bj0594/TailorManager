@@ -57,4 +57,21 @@ public partial class OrderServiceTests
         Assert.Equal(2, employee.Orders);
         Assert.Equal(90, employee.AverageMinutes);
     }
+
+    [Fact]
+    public void GetWorkTimes_TwoEmployees_GivesTheAverageForEveryone()
+    {
+        // Arrange: Kari takes an hour, and Ola half an hour
+        var ola = TestData.NewEmployee(Roles.Workshop);
+        ola.FirstName = "Ola";
+        FinishAfter(60, _app.Employee);
+        FinishAfter(30, ola);
+
+        // Act
+        var report = _service.GetWorkTimes();
+
+        // Assert
+        Assert.Equal(2, report.Employees.Count);
+        Assert.Equal(45, report.AverageMinutes);
+    }
 }
