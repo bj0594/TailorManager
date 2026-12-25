@@ -51,4 +51,12 @@ public class DemoAdminClientTests : DemoTestBase
         // Assert
         Assert.True(_kari.IsDeactivated);
     }
+
+    [Fact]
+    public async Task SetDeactivatedAsync_Self_Throws409()
+    {
+        // Act + Assert: Anne cannot shut herself out
+        var error = await Assert.ThrowsAsync<HttpRequestException>(() => _client.SetDeactivatedAsync(_anne.Id, true));
+        Assert.Equal(HttpStatusCode.Conflict, error.StatusCode);
+    }
 }
