@@ -52,13 +52,19 @@ public class AuthService
         return user;
     }
 
-    // Returns a JWT. Throws UnauthorizedAccessException if the username or the password is wrong.
+    // Returns a JWT. Throws UnauthorizedAccessException if the username or the password is wrong, or the account is deactivated.
     public string Login(string username, string password)
     {
         var user = _users.GetByUsername(Normalize(username));
         if (user is null || !_hasher.Verify(password, user.PasswordHash))
         {
             throw new UnauthorizedAccessException("Wrong username or password.");
+        }
+
+        // An employee who has left (the admin deactivated them). Only told after the right password.
+        if (user.IsDeactivated)
+        {
+            throw new UnauthorizedAccessException("The account is deactivated. Ask the admin.");
         }
 
         return CreateToken(user);
