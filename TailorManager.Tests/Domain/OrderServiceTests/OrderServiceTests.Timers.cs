@@ -42,4 +42,15 @@ public partial class OrderServiceTests
         // Act + Assert: a fixed price is not measured in time
         Assert.Throws<ArgumentException>(() => _service.StartTimer(order.Id, ProductCatalog.ShortenTrousers.Id, _app.Employee));
     }
+
+    [Fact]
+    public void StartTimer_TimerAlreadyRunning_ThrowsInvalidOperationException()
+    {
+        // Arrange
+        var order = _app.AddOrderInProgress();
+        _service.StartTimer(order.Id, ProductCatalog.TailoringByTheHour.Id, _app.Employee);
+
+        // Act + Assert: one timer at a time, so the same time is not charged twice
+        Assert.Throws<InvalidOperationException>(() => _service.StartTimer(order.Id, ProductCatalog.EmbroideryByTheHour.Id, _app.Employee));
+    }
 }
