@@ -74,4 +74,21 @@ public partial class OrderServiceTests
         Assert.Equal(request.Id, timer.DecisionRequestId);
         Assert.Equal(OrderStatus.WaitingForCustomer, result.Status);
     }
+
+    [Fact]
+    public void StopTimer_Under15Minutes_StopsWithoutAskingTheCustomer()
+    {
+        // Arrange
+        var order = _app.AddOrderInProgress();
+        var timerId = _service.StartTimer(order.Id, ProductCatalog.TailoringByTheHour.Id, _app.Employee).Timers.Single().Id;
+        _app.Clock.Advance(TimeSpan.FromMinutes(14));
+
+        // Act
+        var result = _service.StopTimer(order.Id, timerId, _app.Employee);
+
+        // Assert: no whole quarter, so nothing to charge, and the work goes on
+        Assert.NotNull(result.Timers.Single().StoppedAt);
+        Assert.Empty(result.CustomerDecisionRequests);
+        Assert.Equal(OrderStatus.InProgress, result.Status);
+    }
 }
