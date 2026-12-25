@@ -14,5 +14,16 @@ public class AdminClient : IAdminClient
         _tokens = tokens;
     }
 
-    public Task<WorkTimeReportDto> GetWorkTimesAsync() => Task.FromResult(new WorkTimeReportDto([], [], null));
+    // The token is read for each request, like OrdersClient.
+    private HttpClient Http
+    {
+        get
+        {
+            _http.UseToken(_tokens);
+            return _http;
+        }
+    }
+
+    public async Task<WorkTimeReportDto> GetWorkTimesAsync() =>
+        (await Http.GetFromJsonAsync<WorkTimeReportDto>("admin/work-times"))!;
 }
