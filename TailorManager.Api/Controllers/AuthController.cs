@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using TailorManager.Api.Auth;
+using TailorManager.Core;
 using TailorManager.Core.Repository;
 
 namespace TailorManager.Api.Controllers;
@@ -30,6 +31,10 @@ public class AuthController : ControllerBase
         {
             return Unauthorized("Log in to register an employee.");
         }
+        if (request.Role == Roles.Admin && !CanRegisterAdmin())
+        {
+            return StatusCode(StatusCodes.Status403Forbidden, "Only an admin can register an admin.");
+        }
         var user = _authService.Register(request.Username, request.Password, request.FirstName, request.LastName, request.Role);
         return StatusCode(StatusCodes.Status201Created, new { user.Id, user.Username });
     }
@@ -42,6 +47,11 @@ public class AuthController : ControllerBase
     [Authorize]
     [HttpGet("me")]
     public IActionResult Me() => Ok(User.Claims.Select(c => new { c.Type, c.Value }));
+
+    // An admin registers the next admin. A shop without an admin yet (a new shop, or one from before the Admin role)
+    // gets its first one from any employee who can register.
+    private bool CanRegisterAdmin() =>
+        User.IsInRole(Roles.Admin) || _users.GetByRole(Roles.Admin).Count == 0;
 
     // Registration is closed (§6, milestone 3), so nobody can give themselves access to the customers:
     // a logged-in employee registers the new one. The very first employee registers without a token.
