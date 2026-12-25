@@ -7,7 +7,9 @@ public record OrderResponse(Guid Id, Guid CustomerId, Guid? RelatedOrderId, stri
     List<CustomerDecisionRequestResponse> CustomerDecisionRequests, List<FittingResponse> Fittings, List<CommunicationResponse> Communications,
     List<OrderLineResponse>? Lines = null, int OrderNumber = 0, bool IsCovered = false, DateOnly? DueDate = null,
     Guid? AssignedEmployeeId = null, string? AssignedEmployeeName = null, List<MeasurementResponse>? Measurements = null,
-    List<SignatureResponse>? Signatures = null, List<InvoiceResponse>? Invoices = null);
+    List<SignatureResponse>? Signatures = null, List<InvoiceResponse>? Invoices = null, List<TimerResponse>? Timers = null);
+public record TimerResponse(Guid Id, Guid ProductId, string ProductName, decimal PricePerHour, string EmployeeName, DateTimeOffset StartedAt, DateTimeOffset? StoppedAt,
+    bool IsRunning, int Quarters, decimal Amount, Guid? DecisionRequestId);
 public record SignatureResponse(Guid Id, string SignerName, DateTimeOffset SignedAt, string SignedText);
 public record MeasurementResponse(Guid Id, string Name, decimal ValueCm, DateTimeOffset TakenAt, string? TakenByName);
 public record OrderLineResponse(Guid Id, Guid? ProductId, string Description, int Quantity, decimal UnitPrice, decimal LineTotal);
