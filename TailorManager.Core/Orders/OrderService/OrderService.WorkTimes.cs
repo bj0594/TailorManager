@@ -11,7 +11,12 @@ public partial class OrderService
             .OfType<OrderWorkTime>()
             .OrderByDescending(o => o.ReadyAt)
             .ToList();
-        return new WorkTimeReport(orders, [], null);
+        var employees = orders
+            .GroupBy(o => o.EmployeeId)
+            .Select(g => new EmployeeWorkTime(g.Key, g.First().EmployeeName, g.Count(), g.Average(o => o.Minutes)))
+            .OrderBy(e => e.EmployeeName, StringComparer.Ordinal)
+            .ToList();
+        return new WorkTimeReport(orders, employees, null);
     }
 
     // The first start of the work, and the first time the order was ready after it, or null when it is not ready yet.
