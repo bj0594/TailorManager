@@ -101,6 +101,11 @@ public class OrdersController : ControllerBase
     public IActionResult StartTimer(Guid orderId, StartTimerRequest request) =>
         Ok(_service.StartTimer(orderId, request.ProductId, CurrentEmployee()));
 
+    [Authorize(Roles = Roles.WorkshopOrAdmin)]
+    [HttpPost("{orderId}/timers/{timerId}/stop")]
+    public IActionResult StopTimer(Guid orderId, Guid timerId) =>
+        Ok(_service.StopTimer(orderId, timerId, CurrentEmployee()));
+
     // Both parts talk to the customer: the counter as much as the workshop (milestone 3).
     [HttpPost("{orderId}/communications")]
     public IActionResult RecordCommunication(Guid orderId, RecordCommunicationRequest request) =>
