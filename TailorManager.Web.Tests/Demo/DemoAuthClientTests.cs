@@ -1,3 +1,4 @@
+using TailorManager.Core;
 using TailorManager.Web.Demo;
 using Roles = TailorManager.Web.Api.Roles;
 
@@ -110,5 +111,19 @@ public class DemoAuthClientTests : DemoTestBase
 
         // Assert
         Assert.Equal("Log in to register an employee.", error);
+    }
+
+    [Fact]
+    public async Task LoginAsync_Admin_IsAdmin()
+    {
+        // Arrange: Anne, the owner
+        _shop.Users.Add(new User { Id = Guid.NewGuid(), Username = "anne@tailor.no", PasswordHash = DemoAuthClient.Hash("Secret-123"), FirstName = "Anne", LastName = "Berg", Role = Roles.Admin });
+
+        // Act
+        await _client.LoginAsync("anne@tailor.no", "Secret-123");
+
+        // Assert
+        Assert.True(_tokens.IsAdmin);
+        Assert.Equal(Roles.Admin, _tokens.Role);
     }
 }
