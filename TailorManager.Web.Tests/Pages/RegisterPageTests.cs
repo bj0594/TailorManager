@@ -73,4 +73,19 @@ public class RegisterPageTests : PageTestContext
         page.WaitForAssertion(() => Assert.Contains("Ola Nordmann can now log in with ola@tailor.no", page.Find(".success").TextContent));
         Assert.DoesNotContain("/login", Services.GetRequiredService<NavigationManager>().Uri);
     }
+
+    [Fact]
+    public void RegisterPage_Admin_CanPickTheAdminPart()
+    {
+        // Arrange
+        _tokens.Token = "token";
+        _tokens.Role = Roles.Admin;
+        _tokens.IsAdmin = true;
+
+        // Act
+        var page = Render<RegisterPage>();
+
+        // Assert
+        Assert.Contains(page.FindAll("#role option"), o => o.GetAttribute("value") == Roles.Admin);
+    }
 }
