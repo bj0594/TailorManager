@@ -20,4 +20,7 @@ public class WorkTimer
 
     // The request to the customer about the amount, or null: running, or stopped before a whole quarter.
     public Guid? DecisionRequestId { get; set; }
+
+    // Calculated. Not stored.
+    public bool IsRunning => StoppedAt is null;
 }

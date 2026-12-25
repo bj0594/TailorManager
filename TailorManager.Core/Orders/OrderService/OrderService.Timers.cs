@@ -14,6 +14,10 @@ public partial class OrderService
         {
             throw new ArgumentException($"{product.Name} is not work by the hour.");
         }
+        if (order.Timers.Any(t => t.IsRunning))
+        {
+            throw new InvalidOperationException("A timer is already running on the order.");
+        }
         var timer = new WorkTimer
         {
             Id = Guid.NewGuid(),
