@@ -39,6 +39,10 @@ public static partial class ApiTestData
     public static Task<HttpClient> LogInAsWorkshopAsync(this WebApplicationFactory<Program> factory) =>
         AuthHelper.CreateLoggedInClientAsync(factory, "ola", Roles.Workshop, "Ola", "Nordmann");
 
+    // Anne Berg, the owner: the admin pages, and everything Kari and Ola can do.
+    public static Task<HttpClient> LogInAsAdminAsync(this WebApplicationFactory<Program> factory) =>
+        AuthHelper.CreateLoggedInClientAsync(factory, "anne", Roles.Admin, "Anne", "Berg");
+
     // The API with the storage down: the customer and order repositories throw (TestData/BrokenRepositories.cs).
     // Logging in still works, because the users are kept apart.
     public static WebApplicationFactory<Program> WithBrokenStorage(this WebApplicationFactory<Program> factory) =>
