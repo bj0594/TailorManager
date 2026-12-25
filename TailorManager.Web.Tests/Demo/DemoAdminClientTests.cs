@@ -59,4 +59,14 @@ public class DemoAdminClientTests : DemoTestBase
         var error = await Assert.ThrowsAsync<HttpRequestException>(() => _client.SetDeactivatedAsync(_anne.Id, true));
         Assert.Equal(HttpStatusCode.Conflict, error.StatusCode);
     }
+
+    [Fact]
+    public async Task SetPasswordAsync_NewPassword_KariLogsInWithIt()
+    {
+        // Act
+        await _client.SetPasswordAsync(_kari.Id, "New-Secret-1");
+
+        // Assert
+        Assert.True(await new DemoAuthClient(_shop, new()).LoginAsync(_kari.Username, "New-Secret-1"));
+    }
 }
