@@ -116,4 +116,21 @@ public class AdminApiTests : ApiTestBase
         var login = await _client.PostAsJsonAsync("/auth/login", ApiTestData.RegisterRequest("kari"));
         Assert.Equal(HttpStatusCode.OK, login.StatusCode);
     }
+
+    [Fact]
+    public async Task PutEmployeePassword_NewPassword_TheEmployeeLogsInWithIt()
+    {
+        // Arrange: Kari forgot her password
+        var admin = await _factory.LogInAsAdminAsync();
+        await _factory.LogInAsFrontDeskAsync();
+        var kariId = await EmployeeIdAsync(admin, "kari");
+
+        // Act
+        var response = await admin.PutAsJsonAsync($"/admin/employees/{kariId}/password", new { password = "New-Secret-1" });
+
+        // Assert
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var login = await _client.PostAsJsonAsync("/auth/login", new { username = "kari", password = "New-Secret-1" });
+        Assert.Equal(HttpStatusCode.OK, login.StatusCode);
+    }
 }
