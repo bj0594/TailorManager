@@ -119,7 +119,8 @@ public class DemoOrdersClient : IOrdersClient
     public Task ChangeStatusAsync(Guid id, string status) =>
         DemoApi.Run(() => _shop.Orders.ChangeStatus(id, Enum.Parse<OrderStatus>(status), Employee));
 
-    public Task StartTimerAsync(Guid id, Guid productId) => Task.CompletedTask;
+    public Task StartTimerAsync(Guid id, Guid productId) =>
+        DemoApi.Run(() => _shop.Orders.StartTimer(id, productId, Employee));
 
     public Task StopTimerAsync(Guid id, Guid timerId) => Task.CompletedTask;
 }
