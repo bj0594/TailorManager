@@ -154,5 +154,6 @@ public class OrdersClient : IOrdersClient
     public Task StartTimerAsync(Guid id, Guid productId) =>
         Http.PostAsJsonAsync($"orders/{id}/timers", new { productId }).EnsureSuccessAsync();
 
-    public Task StopTimerAsync(Guid id, Guid timerId) => Task.CompletedTask;
+    public Task StopTimerAsync(Guid id, Guid timerId) =>
+        Http.PostAsync($"orders/{id}/timers/{timerId}/stop", null).EnsureSuccessAsync();
 }
