@@ -29,4 +29,18 @@ public class DemoDataTests : ApiTestBase
     }
 
     private record TokenResponse(string Token);
+
+    [Fact]
+    public async Task Startup_DemoDataOn_TheAdminLogsIn()
+    {
+        // Arrange
+        using var demo = _factory.WithWebHostBuilder(builder => builder.ConfigureAppConfiguration(config =>
+            config.AddInMemoryCollection(new Dictionary<string, string?> { ["Demo:SeedData"] = "true" })));
+
+        // Act
+        var login = await demo.CreateClient().PostAsJsonAsync("/auth/login", new { username = "admin@tailor.no", password = DemoData.Password });
+
+        // Assert
+        login.EnsureSuccessStatusCode();
+    }
 }
