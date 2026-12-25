@@ -24,6 +24,16 @@
         @* On a phone (app.css) the menu is a bar at the top: the logo and this button, which shows the items under it. *@
         <button class="menu-toggle" type="button" aria-expanded="@(_menuOpen ? "true" : "false")" @onclick="() => _menuOpen = !_menuOpen"><span aria-hidden="true">≡</span> Menu</button>
     }
+    @if (Tokens.IsAdmin)
+    {
+        @* The admin works in all three parts: the part they pick decides the menu and the start page. *@
+        <div class="part-switch" role="group" aria-label="Part">
+            @foreach (var (part, label, css) in Parts)
+            {
+                <button type="button" class="part @css" aria-pressed="@(Tokens.Role == part ? "true" : "false")">@label</button>
+            }
+        </div>
+    }
     @if (Tokens.Role == Roles.FrontDesk)
     {
         <button class="menu-item new-order" @onclick="() => OpenWindow(Window.NewOrder)"><span class="icon">🧵</span><span class="name">New order</span></button>
@@ -74,6 +84,10 @@ else if (_window == Window.NewOrder)
 @code {
     // The pages anyone can open: the start page, login and register. Every other page needs a login (§5, Pages require login).
     private static readonly string[] OpenPages = ["", "login", "register"];
+
+    // The parts the admin switches between, with the text on the button and its class.
+    private static readonly (string Part, string Label, string Css)[] Parts =
+        [(Roles.Admin, "Admin", "admin"), (Roles.FrontDesk, "Front desk", "front-desk"), (Roles.Workshop, "Workshop", "workshop")];
 
     // The window the FrontDesk menu opened over the page, if any.
     private enum Window { None, NewCustomer, NewOrder }
