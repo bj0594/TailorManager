@@ -29,6 +29,7 @@ public class AuthClient : IAuthClient
         _http.UseToken(_tokens);
         var claims = await _http.GetFromJsonAsync<List<ClaimResponse>>("auth/me");
         _tokens.Role = claims?.FirstOrDefault(c => c.Type == "role" || c.Type.EndsWith("/role"))?.Value;
+        _tokens.IsAdmin = _tokens.Role == Roles.Admin;
         return true;
     }
 
