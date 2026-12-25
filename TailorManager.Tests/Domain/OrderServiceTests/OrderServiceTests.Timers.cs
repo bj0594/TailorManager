@@ -32,4 +32,14 @@ public partial class OrderServiceTests
         // Act + Assert
         Assert.Throws<InvalidOrderStatusException>(() => _service.StartTimer(order.Id, ProductCatalog.TailoringByTheHour.Id, _app.Employee));
     }
+
+    [Fact]
+    public void StartTimer_ProductNotByTheHour_ThrowsArgumentException()
+    {
+        // Arrange
+        var order = _app.AddOrderInProgress();
+
+        // Act + Assert: a fixed price is not measured in time
+        Assert.Throws<ArgumentException>(() => _service.StartTimer(order.Id, ProductCatalog.ShortenTrousers.Id, _app.Employee));
+    }
 }
