@@ -51,4 +51,17 @@ public class AdminApiTests : ApiTestBase
         Assert.Equal(new[] { "anne", "kari" }, employees!.Select(e => e.Username).Order());
         Assert.DoesNotContain("passwordHash", await response.Content.ReadAsStringAsync(), StringComparison.OrdinalIgnoreCase);
     }
+
+    [Fact]
+    public async Task GetAdminEmployees_AsFrontDesk_ReturnsForbidden()
+    {
+        // Arrange
+        var kari = await _factory.LogInAsFrontDeskAsync();
+
+        // Act
+        var response = await kari.GetAsync("/admin/employees");
+
+        // Assert
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+    }
 }
