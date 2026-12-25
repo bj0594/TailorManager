@@ -95,6 +95,12 @@ public class OrdersController : ControllerBase
     public IActionResult CompleteFitting(Guid orderId, Guid fittingId, CompleteFittingRequest request) =>
         Ok(_service.CompleteFitting(orderId, fittingId, request.Outcome, CurrentEmployee()));
 
+    // Milestone 4: the timer for work by the hour. Stopping it asks the customer about the whole quarters.
+    [Authorize(Roles = Roles.WorkshopOrAdmin)]
+    [HttpPost("{orderId}/timers")]
+    public IActionResult StartTimer(Guid orderId, StartTimerRequest request) =>
+        Ok(_service.StartTimer(orderId, request.ProductId, CurrentEmployee()));
+
     // Both parts talk to the customer: the counter as much as the workshop (milestone 3).
     [HttpPost("{orderId}/communications")]
     public IActionResult RecordCommunication(Guid orderId, RecordCommunicationRequest request) =>
