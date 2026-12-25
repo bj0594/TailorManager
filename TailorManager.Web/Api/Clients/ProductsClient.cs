@@ -19,5 +19,6 @@ public class ProductsClient : IProductsClient
         return await _http.GetFromJsonAsync<List<ProductDto>>(url) ?? [];
     }
 
-    public Task<List<ProductDto>> ListHourlyAsync() => Task.FromResult(new List<ProductDto>());
+    public async Task<List<ProductDto>> ListHourlyAsync() =>
+        await _http.GetFromJsonAsync<List<ProductDto>>("products/hourly") ?? [];
 }
