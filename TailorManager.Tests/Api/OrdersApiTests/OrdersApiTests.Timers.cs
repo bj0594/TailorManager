@@ -24,4 +24,22 @@ public partial class OrdersApiTests
         Assert.True(timer.IsRunning);
         Assert.Equal(ProductCatalog.TailoringByTheHour.Price, timer.PricePerHour);
     }
+
+    [Fact]
+    public async Task PostOrdersTimersStop_RunningTimer_StopsIt()
+    {
+        // Arrange
+        var frontDesk = await _factory.LogInAsFrontDeskAsync();
+        var workshop = await _factory.LogInAsWorkshopAsync();
+        var order = await frontDesk.CreateOrderInProgressAsync(workshop);
+        var started = await (await workshop.PostAsJsonAsync($"/orders/{order.Id}/timers", new { productId = ProductCatalog.TailoringByTheHour.Id })).ReadOrderAsync();
+
+        // Act: right away, so under a quarter
+        var response = await workshop.PostAsync($"/orders/{order.Id}/timers/{started.Timers!.Single().Id}/stop", null);
+
+        // Assert
+        var body = await response.ReadOrderAsync();
+        Assert.False(body.Timers!.Single().IsRunning);
+        Assert.Equal("InProgress", body.Status);
+    }
 }
