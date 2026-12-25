@@ -317,4 +317,18 @@ public class MainLayoutTests : PageTestContext
         Assert.Equal("Tracking", layout.Find("nav.menu a.menu-item[href='admin'] .name").TextContent);
         Assert.Equal("Employees", layout.Find("nav.menu a.menu-item[href='admin/employees'] .name").TextContent);
     }
+
+    [Fact]
+    public void MainLayout_FrontDesk_HasNoPartSwitch()
+    {
+        // Arrange: Kari is not an admin
+        _tokens.Token = "token";
+        _tokens.Role = Roles.FrontDesk;
+
+        // Act
+        var layout = Render<MainLayout>(p => p.Add(l => l.Body, "<p>page</p>"));
+
+        // Assert
+        Assert.Empty(layout.FindAll(".part-switch"));
+    }
 }
