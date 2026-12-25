@@ -6,7 +6,8 @@ using TailorManager.Core.Repository;
 
 namespace TailorManager.Api.Controllers;
 
-// The admin endpoints in api.md: only the Admin role. The employees, without their password hashes (EmployeeResponse).
+// The admin endpoints in api.md: only the Admin role. The work times, and the employees without their password hashes
+// (EmployeeResponse).
 [ApiController]
 [Route("admin")]
 [Authorize(Roles = Roles.Admin)]
@@ -14,12 +15,18 @@ public class AdminController : ControllerBase
 {
     private readonly EmployeeService _employees;
     private readonly IUserRepository _users;
+    private readonly OrderService _orders;
 
-    public AdminController(EmployeeService employees, IUserRepository users)
+    public AdminController(EmployeeService employees, IUserRepository users, OrderService orders)
     {
         _employees = employees;
         _users = users;
+        _orders = orders;
     }
+
+    // How fast the work goes: from "Start the work" to "Ready for pickup", per order, per employee and for everyone.
+    [HttpGet("work-times")]
+    public IActionResult GetWorkTimes() => Ok(_orders.GetWorkTimes());
 
     [HttpGet("employees")]
     public IActionResult GetEmployees() => Ok(_employees.ListEmployees().Select(EmployeeResponse.From));
