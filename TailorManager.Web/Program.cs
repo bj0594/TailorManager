@@ -37,6 +37,7 @@ if (demo)
     builder.Services.AddScoped<IProductsClient, DemoProductsClient>();
     builder.Services.AddScoped<INotificationsClient, DemoNotificationsClient>();
     builder.Services.AddScoped<IAuthClient, DemoAuthClient>();
+    builder.Services.AddScoped<IAdminClient, DemoAdminClient>();
 }
 else
 {
@@ -50,6 +51,7 @@ else
     builder.Services.AddTransient<IProductsClient, ProductsClient>();
     builder.Services.AddTransient<INotificationsClient, NotificationsClient>();
     builder.Services.AddTransient<IAuthClient, AuthClient>();
+    builder.Services.AddTransient<IAdminClient, AdminClient>();
 }
 
 await builder.Build().RunAsync();
