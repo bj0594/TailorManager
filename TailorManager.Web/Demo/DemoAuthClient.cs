@@ -2,6 +2,7 @@ using System.Security.Cryptography;
 using System.Text;
 using TailorManager.Core;
 using TailorManager.Web.Api;
+using Roles = TailorManager.Web.Api.Roles;
 
 namespace TailorManager.Web.Demo;
 
@@ -30,6 +31,7 @@ public class DemoAuthClient : IAuthClient
         // There is no JWT in the demo. The token is the username, which DemoShop.Employee finds the employee by.
         _tokens.Token = user.Username;
         _tokens.Role = user.Role;
+        _tokens.IsAdmin = user.Role == Roles.Admin;
         return Task.FromResult(true);
     }
 
