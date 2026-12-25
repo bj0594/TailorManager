@@ -27,5 +27,6 @@ public class AdminClient : IAdminClient
     public async Task<WorkTimeReportDto> GetWorkTimesAsync() =>
         (await Http.GetFromJsonAsync<WorkTimeReportDto>("admin/work-times"))!;
 
-    public Task<List<EmployeeDto>> ListEmployeesAsync() => Task.FromResult(new List<EmployeeDto>());
+    public async Task<List<EmployeeDto>> ListEmployeesAsync() =>
+        await Http.GetFromJsonAsync<List<EmployeeDto>>("admin/employees") ?? [];
 }
