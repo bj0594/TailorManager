@@ -26,6 +26,8 @@ public class EfUserRepository : IUserRepository
 
     public User? GetById(Guid id) => _db.Users.Find(id);
 
+    public List<User> GetAll() => _db.Users.ToList();
+
     // A user read through this repository is tracked, and SaveChanges finds what changed. One from somewhere else is attached first.
     public void Update(User user)
     {

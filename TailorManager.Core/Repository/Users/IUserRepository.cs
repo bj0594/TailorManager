@@ -11,6 +11,9 @@ public interface IUserRepository
 
     User? GetById(Guid id);
 
+    // Every user, for the list of employees on the admin page.
+    List<User> GetAll();
+
     // The users with the role, like every Workshop employee for a reply nobody has the order for.
     List<User> GetByRole(string role);
 

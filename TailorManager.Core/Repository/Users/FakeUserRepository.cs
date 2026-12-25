@@ -14,4 +14,6 @@ public class FakeUserRepository : IUserRepository
     public void Update(User user) { }
 
     public User? GetById(Guid id) => _users.FirstOrDefault(u => u.Id == id);
+
+    public List<User> GetAll() => _users.ToList();
 }

@@ -115,6 +115,24 @@ public abstract class UserRepositoryContractTests
         // Assert
         Assert.Equal(user.Username, found?.Username);
     }
+
+    [Fact]
+    public void GetAll_TwoUsers_ContainsBoth()
+    {
+        // Arrange. The other tests' users can be in the same database, so the test looks for its own.
+        var repository = CreateRepository();
+        var first = TestData.NewEmployee(Roles.FrontDesk);
+        var second = TestData.NewEmployee(Roles.Workshop);
+        repository.Add(first);
+        repository.Add(second);
+
+        // Act
+        var ids = repository.GetAll().Select(u => u.Id).ToList();
+
+        // Assert
+        Assert.Contains(first.Id, ids);
+        Assert.Contains(second.Id, ids);
+    }
 }
 
 // The contract tests against FakeUserRepository, the list in memory the other tests use.
