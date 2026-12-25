@@ -23,6 +23,10 @@ public class EmployeeService
     // An employee who left is deactivated, and can come back (false). The history keeps the name either way.
     public User SetDeactivated(Guid id, bool isDeactivated, User admin)
     {
+        if (isDeactivated && id == admin.Id)
+        {
+            throw new InvalidOperationException("You cannot deactivate yourself.");
+        }
         var user = GetEmployee(id);
         user.IsDeactivated = isDeactivated;
         _users.Update(user);
