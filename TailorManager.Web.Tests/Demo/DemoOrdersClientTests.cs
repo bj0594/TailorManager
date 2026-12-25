@@ -445,4 +445,18 @@ public class DemoOrdersClientTests : DemoTestBase
         // Assert
         Assert.Equal(OrderStatus.WaitingForCustomer, Reload(order).Status);
     }
+
+    [Fact]
+    public async Task StartTimerAsync_InProgress_StartsATimer()
+    {
+        // Arrange
+        var order = AddStartedOrder();
+        LogIn(_ola);
+
+        // Act
+        await _client.StartTimerAsync(order.Id, ProductCatalog.TailoringByTheHour.Id);
+
+        // Assert
+        Assert.True(Assert.Single(Reload(order).Timers).IsRunning);
+    }
 }
