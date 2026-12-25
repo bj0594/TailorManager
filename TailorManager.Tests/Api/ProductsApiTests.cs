@@ -32,4 +32,18 @@ public class ProductsApiTests : ApiTestBase
         // Assert
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
+
+    [Fact]
+    public async Task GetProductsHourly_Always_ReturnsTheWorkByTheHour()
+    {
+        // Arrange
+        var client = await _factory.LogInAsWorkshopAsync();
+
+        // Act
+        var products = await client.GetFromJsonAsync<List<ProductResponse>>("/products/hourly");
+
+        // Assert
+        Assert.Equal(2, products!.Count);
+        Assert.All(products, p => Assert.Equal("Hourly", p.Kind));
+    }
 }
