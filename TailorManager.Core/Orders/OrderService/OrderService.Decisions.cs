@@ -108,11 +108,13 @@ public partial class OrderService
         if (request.ProductId is { } productId)
         {
             var product = _productRepository.GetById(productId)!;
+            var timer = order.Timers.SingleOrDefault(t => t.DecisionRequestId == request.Id);
             var line = new OrderLine
             {
                 Id = Guid.NewGuid(),
                 ProductId = productId,
-                Description = product.Name,
+                // Work by the hour says how many hours (StopTimer), like "Tailoring work, per hour, 0.75 h".
+                Description = timer is null ? product.Name : $"{timer.ProductName}, {HoursText(timer)} h",
                 Quantity = 1,
                 UnitPrice = request.ProposedPriceAdjustment!.Value,
                 DecisionRequestId = request.Id
