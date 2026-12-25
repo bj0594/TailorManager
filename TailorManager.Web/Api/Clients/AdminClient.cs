@@ -29,4 +29,6 @@ public class AdminClient : IAdminClient
 
     public async Task<List<EmployeeDto>> ListEmployeesAsync() =>
         await Http.GetFromJsonAsync<List<EmployeeDto>>("admin/employees") ?? [];
+
+    public Task SetDeactivatedAsync(Guid id, bool isDeactivated) => Task.CompletedTask;
 }

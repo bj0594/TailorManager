@@ -42,4 +42,19 @@ public class AdminClientTests
         // Assert
         Assert.Equal("kari@tailor.no", Assert.Single(employees).Username);
     }
+
+    [Fact]
+    public async Task SetDeactivatedAsync_True_SendsPatchWithTheValue()
+    {
+        // Arrange
+        var id = Guid.NewGuid();
+        _handler.Respond($"/admin/employees/{id}/deactivated", "{}");
+
+        // Act
+        await _client.SetDeactivatedAsync(id, true);
+
+        // Assert
+        _handler.AssertSent(HttpMethod.Patch, $"/admin/employees/{id}/deactivated");
+        Assert.Contains("\"isDeactivated\":true", _handler.Bodies.Single());
+    }
 }

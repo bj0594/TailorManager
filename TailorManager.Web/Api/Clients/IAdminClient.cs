@@ -6,4 +6,7 @@ public interface IAdminClient
 {
     Task<WorkTimeReportDto> GetWorkTimesAsync();
     Task<List<EmployeeDto>> ListEmployeesAsync();
+
+    // true for an employee who left, false to let them back in.
+    Task SetDeactivatedAsync(Guid id, bool isDeactivated);
 }
