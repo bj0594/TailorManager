@@ -30,7 +30,7 @@
         <div class="part-switch" role="group" aria-label="Part">
             @foreach (var (part, label, css) in Parts)
             {
-                <button type="button" class="part @css" aria-pressed="@(Tokens.Role == part ? "true" : "false")">@label</button>
+                <button type="button" class="part @css" aria-pressed="@(Tokens.Role == part ? "true" : "false")" @onclick="() => SwitchTo(part)">@label</button>
             }
         </div>
     }
@@ -106,6 +106,15 @@ else if (_window == Window.NewOrder)
     {
         _window = window;
         _menuOpen = false;
+    }
+
+    // The admin picks a part: its menu, and its start page. The numbers in the Workshop menu are read for it.
+    private async Task SwitchTo(string part)
+    {
+        Tokens.Role = part;
+        _menuOpen = false;
+        Navigation.NavigateTo(Roles.StartPage(part));
+        await ReadQueuesAsync();
     }
 
     // Forgets the token in this tab, and goes to the login page.
