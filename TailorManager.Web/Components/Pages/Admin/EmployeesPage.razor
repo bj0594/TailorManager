@@ -1,5 +1,6 @@
 @page "/admin/employees"
 @inject IAdminClient Admin
+@inject TokenStore Tokens
 
 @* The admin's page for the employees (milestone 4): deactivate one who has left, let them back in, or give one a new
    password. New employees are added on the register page, like before. *@
@@ -8,53 +9,60 @@
     <p class="subtitle">Deactivate an employee who has left, or give one a new password. New employees are added under <a href="register">New employee</a>.</p>
 </div>
 
-@if (_error is not null)
+@if (!Tokens.IsAdmin)
 {
-    <p class="error">@_error</p>
+    <p class="error">Only the admin can see this page.</p>
 }
-@if (_saved is not null)
+else
 {
-    <p class="success">@_saved</p>
-}
+    if (_error is not null)
+    {
+        <p class="error">@_error</p>
+    }
+    if (_saved is not null)
+    {
+        <p class="success">@_saved</p>
+    }
 
-<section class="card employees-card">
-    <div class="table-scroll">
-        <table class="report-table">
-            <thead>
-                <tr><th>Name</th><th>Work email</th><th>Part</th><th>Status</th><th></th></tr>
-            </thead>
-            <tbody>
-                @foreach (var employee in _employees)
-                {
-                    <tr class="employee @(employee.IsDeactivated ? "deactivated" : "")">
-                        <td>@employee.FirstName @employee.LastName</td>
-                        <td>@employee.Username</td>
-                        <td>@PartLabel(employee.Role)</td>
-                        <td class="state">@(employee.IsDeactivated ? "Deactivated" : "Active")</td>
-                        <td class="actions">
-                            @if (employee.IsDeactivated)
-                            {
-                                <button type="button" class="activate button-small button-secondary" @onclick="() => SetDeactivated(employee, false)">Let back in</button>
-                            }
-                            else
-                            {
-                                <button type="button" class="deactivate button-small button-secondary" @onclick="() => SetDeactivated(employee, true)">Deactivate</button>
-                            }
-                            <details class="password">
-                                <summary>New password</summary>
-                                <form class="new-password" @onsubmit="() => SetPassword(employee)">
-                                    <input type="password" autocomplete="new-password" aria-label="New password for @employee.FirstName"
-                                           value="@_passwords.GetValueOrDefault(employee.Id)" @onchange="e => _passwords[employee.Id] = e.Value?.ToString() ?? string.Empty" />
-                                    <button type="submit" class="button-small">Save</button>
-                                </form>
-                            </details>
-                        </td>
-                    </tr>
-                }
-            </tbody>
-        </table>
-    </div>
-</section>
+    <section class="card employees-card">
+        <div class="table-scroll">
+            <table class="report-table">
+                <thead>
+                    <tr><th>Name</th><th>Work email</th><th>Part</th><th>Status</th><th></th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var employee in _employees)
+                    {
+                        <tr class="employee @(employee.IsDeactivated ? "deactivated" : "")">
+                            <td>@employee.FirstName @employee.LastName</td>
+                            <td>@employee.Username</td>
+                            <td>@PartLabel(employee.Role)</td>
+                            <td class="state">@(employee.IsDeactivated ? "Deactivated" : "Active")</td>
+                            <td class="actions">
+                                @if (employee.IsDeactivated)
+                                {
+                                    <button type="button" class="activate button-small button-secondary" @onclick="() => SetDeactivated(employee, false)">Let back in</button>
+                                }
+                                else
+                                {
+                                    <button type="button" class="deactivate button-small button-secondary" @onclick="() => SetDeactivated(employee, true)">Deactivate</button>
+                                }
+                                <details class="password">
+                                    <summary>New password</summary>
+                                    <form class="new-password" @onsubmit="() => SetPassword(employee)">
+                                        <input type="password" autocomplete="new-password" aria-label="New password for @employee.FirstName"
+                                               value="@_passwords.GetValueOrDefault(employee.Id)" @onchange="e => _passwords[employee.Id] = e.Value?.ToString() ?? string.Empty" />
+                                        <button type="submit" class="button-small">Save</button>
+                                    </form>
+                                </details>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+}
 
 @code {
     private List<EmployeeDto> _employees = [];
@@ -66,7 +74,14 @@
     private readonly Dictionary<Guid, string> _passwords = new();
     private string? _saved;
 
-    protected override async Task OnInitializedAsync() => _employees = await Admin.ListEmployeesAsync();
+    // Only the admin asks: the API answers the others with 403.
+    protected override async Task OnInitializedAsync()
+    {
+        if (Tokens.IsAdmin)
+        {
+            _employees = await Admin.ListEmployeesAsync();
+        }
+    }
 
     // Deactivates an employee who left (or lets them back in), and reads the list again.
     private async Task SetDeactivated(EmployeeDto employee, bool isDeactivated)
