@@ -67,4 +67,19 @@ public class EmployeesPageTests : PageTestContext
         // Assert
         page.WaitForAssertion(() => Assert.Contains((kari.Id, false), _admin.Deactivations));
     }
+
+    [Fact]
+    public void EmployeesPage_ApiSaysNo_ShowsTheMessage()
+    {
+        // Arrange: the admin tries to deactivate herself
+        _admin.Employees.Add(TestDtos.NewEmployee("Anne", Roles.Admin));
+        _admin.Fail = new HttpRequestException("You cannot deactivate yourself.");
+        var page = Render<EmployeesPage>();
+
+        // Act
+        page.WaitForElement("tr.employee button.deactivate").Click();
+
+        // Assert
+        page.WaitForAssertion(() => Assert.Equal("You cannot deactivate yourself.", page.Find(".error").TextContent));
+    }
 }
