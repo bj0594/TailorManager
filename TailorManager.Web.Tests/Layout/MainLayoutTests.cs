@@ -346,4 +346,19 @@ public class MainLayoutTests : PageTestContext
         // Assert: the next one at the tablet does not get the switch
         Assert.False(_tokens.IsAdmin);
     }
+
+    [Fact]
+    public void MainLayout_Admin_LinksToNewEmployee()
+    {
+        // Arrange: Anne, in the front desk part
+        _tokens.Token = "token";
+        _tokens.Role = Roles.FrontDesk;
+        _tokens.IsAdmin = true;
+
+        // Act
+        var layout = Render<MainLayout>(p => p.Add(l => l.Body, "<p>page</p>"));
+
+        // Assert
+        Assert.Equal("register", layout.Find("nav.menu a.add-employee").GetAttribute("href"));
+    }
 }
