@@ -44,6 +44,13 @@ public static class TestDtos
     public static EmployeeDto NewEmployee(string firstName = "Kari", string role = Roles.FrontDesk) =>
         new(Guid.NewGuid(), $"{firstName.ToLowerInvariant()}@tailor.no", firstName, "Nordmann", role, false);
 
+    // Work by the hour (milestone 4): the product for the timer, and a timer that runs or is stopped after 50 minutes.
+    public static ProductDto TailoringByTheHour() => new(Guid.NewGuid(), "Tailoring work, per hour", "Hourly", 800m, []);
+
+    public static WorkTimerDto NewTimer(bool running) => running
+        ? new(Guid.NewGuid(), Guid.NewGuid(), "Tailoring work, per hour", 800m, "Ola N.", DateTimeOffset.Now.AddMinutes(-20), null, true, 0m, 0m)
+        : new(Guid.NewGuid(), Guid.NewGuid(), "Tailoring work, per hour", 800m, "Ola N.", DateTimeOffset.Now.AddMinutes(-50), DateTimeOffset.Now, false, 0.75m, 600m);
+
     // A notification about an order, not read yet.
     public static NotificationDto NewNotification(Guid orderId, string type = "CustomerReplied") =>
         new(Guid.NewGuid(), orderId, Examples.FirstOrderNumber, type, DateTimeOffset.Now, null);

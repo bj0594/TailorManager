@@ -1,0 +1,25 @@
+using Bunit;
+using TailorManager.Web.Api;
+
+namespace TailorManager.Web.Tests;
+
+// The timer for work by the hour on the order page (milestone 4). RenderOrder is in OrderDetailsPageTests.cs.
+public partial class OrderDetailsPageTests
+{
+    [Fact]
+    public void OrderDetailsPage_WorkshopStartsTheTimer_SendsTheHourlyProduct()
+    {
+        // Arrange
+        _tokens.Role = Roles.Workshop;
+        var hourly = TestDtos.TailoringByTheHour();
+        _products.Items.Add(hourly);
+        var order = TestDtos.NewOrder() with { Status = "InProgress" };
+        var page = RenderOrder(order);
+
+        // Act
+        page.WaitForElement("form.start-timer").Submit();
+
+        // Assert
+        page.WaitForAssertion(() => Assert.Contains((order.Id, hourly.Id), _orders.StartedTimers));
+    }
+}
