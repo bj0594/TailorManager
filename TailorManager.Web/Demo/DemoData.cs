@@ -71,9 +71,18 @@ public static class DemoData
         orders.MarkReadyForPickup(zipper.Id, ola);
         orders.RegisterPayment(zipper.Id, ProductCatalog.ReplaceZipper.Price, "DEMO-1001", kari);
         shop.Clock.Offset = TimeSpan.Zero;
+
+        // A dress for Ingrid, started yesterday, with a fitting at two today, so the front desk has a fitting today.
+        shop.Clock.MoveTo(DaysAgoAt(1, 13, 0));
+        var dress = orders.AddOrder(ingrid.Id, OrderType.Repair, "Ta inn kjolen i livet",
+            [new NewOrderLine(null, "Ta inn kjole", 1, 900m)], null, today.AddDays(5), kari);
+        orders.RecordSignature(dress.Id, ingrid.Name, SignaturePng, null, kari);
+        orders.StartOrder(dress.Id, ola);
+        orders.ScheduleFitting(dress.Id, DaysAgoAt(0, 14, 0), ola);
+        shop.Clock.Offset = TimeSpan.Zero;
     }
 
-    // A time on a day before today, here (the browser's time zone), so the history is in the working day.
+    // A time on a day this many days ago (0 is today), here (the browser's time zone), so the history is in the working day.
     private static DateTimeOffset DaysAgoAt(int days, int hour, int minute) =>
         new(DateTime.Today.AddDays(-days).AddHours(hour).AddMinutes(minute));
 
