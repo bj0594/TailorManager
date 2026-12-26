@@ -12,6 +12,7 @@ public class TokenStore
     // True when the account is an admin, who can switch between the three parts. The API lets the admin do all of it.
     public bool IsAdmin { get; set; }
 
+    // The logged-in employee's work email, as the API stores it. The employees page has no Deactivate on their own row.
     public string? Username { get; set; }
 
     public bool IsLoggedIn => Token is not null;
