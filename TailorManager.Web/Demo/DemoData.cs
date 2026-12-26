@@ -24,7 +24,8 @@ public static class DemoData
         var orders = shop.Orders;
         var today = DateOnly.FromDateTime(DateTime.UtcNow);
 
-        // A new bunad: signed, measured, a deposit invoice, and in the workshop.
+        // A new bunad: signed, measured, a deposit invoice, and in the workshop since two hours ago.
+        shop.Clock.Offset = TimeSpan.FromHours(-2);
         var anna = customers.AddCustomer("Anna Hansen", "98765432", "anna@example.com", "Storgata 1, 0155 Oslo");
         var bunad = orders.AddOrder(anna.Id, OrderType.NewGarment, "Østlandsk bunad, rød, med skjorte",
             [new NewOrderLine(ProductCatalog.BunadShirt.Id, null, 1, null), new NewOrderLine(null, "Bunad, sydd etter mål", 1, 18000m)],
@@ -35,6 +36,11 @@ public static class DemoData
         orders.RecordMeasurement(bunad.Id, "Hoftevidde", 98m, kari);
         orders.SendInvoice(bunad.Id, "Forskudd stoff", 5000m, today.AddDays(14), DemoShop.AccountNumber, kari);
         orders.StartOrder(bunad.Id, ola);
+
+        // Ola started the timer for the tailoring 50 minutes ago, so Stop gives three quarters (milestone 4).
+        shop.Clock.Offset = TimeSpan.FromMinutes(-50);
+        orders.StartTimer(bunad.Id, ProductCatalog.TailoringByTheHour.Id, ola);
+        shop.Clock.Offset = TimeSpan.Zero;
 
         // A repair that is ready for pickup, for a customer with only a phone number. Started three days ago, and ready
         // 3 hours and 20 minutes later, so the tracking page has a real time (the clock is set back while it happens).
