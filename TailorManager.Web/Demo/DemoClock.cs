@@ -6,5 +6,9 @@ public class DemoClock : TimeProvider
 {
     public TimeSpan Offset { get; set; }
 
+    public void MoveTo(DateTimeOffset time)
+    {
+    }
+
     public override DateTimeOffset GetUtcNow() => base.GetUtcNow() + Offset;
 }
