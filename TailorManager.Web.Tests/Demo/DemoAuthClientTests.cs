@@ -142,4 +142,18 @@ public class DemoAuthClientTests : DemoTestBase
         // Assert
         Assert.False(loggedIn);
     }
+
+    [Fact]
+    public async Task RegisterAsync_EmployeeWhenThereIsAnAdmin_ReturnsTheMessage()
+    {
+        // Arrange: the shop has an admin, and Kari is logged in
+        _shop.Users.Add(new User { Id = Guid.NewGuid(), Username = "anne@tailor.no", FirstName = "Anne", LastName = "Berg", Role = Roles.Admin });
+        LogIn(_kari);
+
+        // Act
+        var error = await _client.RegisterAsync("per@tailor.no", "Secret-123", "Per", "Berg", Roles.Workshop);
+
+        // Assert
+        Assert.Equal("Only the admin can register employees.", error);
+    }
 }
