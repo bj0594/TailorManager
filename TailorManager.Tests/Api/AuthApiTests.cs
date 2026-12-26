@@ -288,4 +288,17 @@ public class AuthApiTests : ApiTestBase
         // Assert
         Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
     }
+
+    [Fact]
+    public async Task PostAuthRegister_AdminAddsAnEmployee_ReturnsCreated()
+    {
+        // Arrange
+        var admin = await _factory.LogInAsAdminAsync();
+
+        // Act
+        var response = await admin.PostAsJsonAsync("/auth/register", ApiTestData.RegisterRequest("per", Roles.Workshop, "Per", "Berg"));
+
+        // Assert
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+    }
 }
