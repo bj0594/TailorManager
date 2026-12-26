@@ -6,13 +6,18 @@
 @* A new employee, for FrontDesk or Workshop (milestone 3: a logged-in employee adds the others, and only the very first
    registers without one). Milestone 4: only the admin adds employees, and the others get a message instead of the form.
    Admin is a choice for the admin, and for the very first employee, who owns the new shop. The work email is what the employee logs in with: no username to make up.
-   The API's message is shown when it says no, like an email that is taken. *@
+   The API's message is shown when it says no, like an email that is taken. Without a login, the form is only there
+   while the shop has no employees. *@
 <div class="auth-page">
     <div class="auth-card card">
         <h1>@(Tokens.IsLoggedIn ? "New employee" : "Register")</h1>
         @if (Tokens.IsLoggedIn && !Tokens.IsAdmin)
         {
             <p class="error">Only the admin can add employees.</p>
+        }
+        else if (_closed)
+        {
+            <p class="error"><a href="login">Log in</a> to register an employee.</p>
         }
         else
         {
@@ -57,6 +62,25 @@
 
     // The employee that was just added, for the logged-in employee who stays on the page.
     private string? _added;
+
+    // True when nobody is logged in and the shop has employees already (GET /auth/registration).
+    private bool _closed;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (Tokens.IsLoggedIn)
+        {
+            return;
+        }
+        try
+        {
+            _closed = !await Auth.IsRegistrationOpenAsync();
+        }
+        catch (HttpRequestException)
+        {
+            // Without an answer, the form is shown, and the API says no when it is sent.
+        }
+    }
 
     // The first employee goes to the login page. A logged-in employee stays, and can add the next one.
     private async Task Register()
