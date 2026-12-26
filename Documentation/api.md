@@ -19,15 +19,18 @@ Request: { "username": "kari@tailor.no", "password": "Secret-123", "firstName": 
 Response: 201 Created + { "id": "2c1f4a7e-9d3b-4e8a-b6f5-1a2b3c4d5e6f", "username": "kari@tailor.no" }
 Note: the username is the employee's work email (milestone 3). It is stored trimmed and in small letters.
 Errors: 400 Bad Request + validation problem (a field is missing or empty)
-        400 Bad Request + "Unknown role: …" (role is not FrontDesk or Workshop)
+        400 Bad Request + "Unknown role: …" (role is not FrontDesk, Workshop or Admin)
         401 Unauthorized + "Log in to register an employee." (no token, and there are employees already; milestone 3)
+        403 Forbidden + "Only an admin can register an admin." (role is Admin, the shop has an admin, and the token is not an admin's; milestone 4)
+        403 Forbidden + "Only the admin can register employees." (a token that is not an admin's, and the shop has an admin; milestone 4)
         409 Conflict + "That email is already registered."
 
 POST /auth/login
 Request: { "username": "kari@tailor.no", "password": "Secret-123" }
 Response: 200 OK + { "token": "eyJ…" }
 Note: the email is found however it is typed ("Kari@Tailor.no " logs in too).
-Errors: 401 Unauthorized (wrong username or password)
+Errors: 401 Unauthorized (wrong username or password, or "The account is deactivated. Ask the admin."; milestone 4)
+        429 Too Many Requests (more than Auth:LoginPermitLimit tries a minute from one address, 5 by default; milestone 4)
 
 GET /auth/me
 Auth: Bearer token
@@ -397,3 +400,72 @@ Errors: 400 Bad Request + "The due date has passed.", 401, 404
 A customer needs only "name" and "phone" (milestone 3). "email" and "address" can be "" in POST and PUT /customers.
 POST /customers/{customerId}/anonymize also works when every order is Delivered or Cancelled.
 ```
+
+## Milestone 4: the admin, and the timer
+
+Admin is a third role. Every endpoint for FrontDesk or Workshop above lets Admin in too, so where it says "(FrontDesk)" or "(Workshop)", read "(FrontDesk or Admin)" and "(Workshop or Admin)". A token is checked against the user on every request: a deactivated employee gets 401 at once, also with a token from before. The order has "timers" in every answer (below).
+
+```
+GET /admin/work-times
+Auth: Bearer token (Admin)
+Request: none
+Response: 200 OK + { "orders": [ { "orderId": "…", "orderNumber": 1002, "employeeId": "…", "employeeName": "Ola H.", "startedAt": "…", "readyAt": "…", "minutes": 200 } ],
+                     "employees": [ { "employeeId": "…", "employeeName": "Ola H.", "orders": 2, "averageMinutes": 152.5 } ],
+                     "averageMinutes": 152.5 }
+Note: from the first StatusChanged to InProgress to the first to ReadyForPickup after it. The employee is the one who marked the order ready.
+      The orders come with the last one ready first, the employees by name. averageMinutes is null when no order is ready.
+Errors: 401 Unauthorized (no valid token)
+        403 Forbidden (not Admin)
+
+GET /admin/employees
+Auth: Bearer token (Admin)
+Request: none
+Response: 200 OK + [ { "id": "…", "username": "kari@tailor.no", "firstName": "Kari", "lastName": "Nordmann", "role": "FrontDesk", "isDeactivated": false }, … ], by name,
+          without the password hashes
+Errors: 401, 403 (not Admin)
+
+PATCH /admin/employees/{employeeId}/deactivated
+Auth: Bearer token (Admin)
+Request: { "isDeactivated": true }   (false lets the employee back in)
+Response: 200 OK + the employee, as in GET /admin/employees
+Errors: 401, 403 (not Admin)
+        404 Not Found + "The employee was not found."
+        409 Conflict + "You cannot deactivate yourself."
+
+PUT /admin/employees/{employeeId}/password
+Auth: Bearer token (Admin)
+Request: { "password": "New-Secret-1" }
+Response: 200 OK + the employee, as in GET /admin/employees
+Errors: 400 Bad Request (no password), 401, 403 (not Admin), 404 Not Found (employee does not exist)
+
+GET /products/hourly
+Auth: Bearer token (FrontDesk, Workshop or Admin)
+Request: none
+Response: 200 OK + [ { "id": "a1000000-0000-0000-0000-000000000010", "name": "Embroidery, per hour", "kind": "Hourly", "price": 950, "orderTypes": [] },
+                     { "id": "a1000000-0000-0000-0000-000000000009", "name": "Tailoring work, per hour", "kind": "Hourly", "price": 800, "orderTypes": [] } ]
+Note: the price is per hour. The products have no order types, so GET /products?orderType=… leaves them out.
+Errors: 401 Unauthorized (no valid token)
+
+POST /orders/{orderId}/timers
+Auth: Bearer token (Workshop or Admin)
+Request: { "productId": "a1000000-0000-0000-0000-000000000009" }
+Response: 200 OK + the order, with the timer in "timers" and a TimerStarted entry in "history":
+          "timers": [ { "id": "…", "productId": "…", "productName": "Tailoring work, per hour", "pricePerHour": 800, "employeeId": "…", "employeeName": "Ola H.",
+                        "startedAt": "…", "stoppedAt": null, "decisionRequestId": null, "isRunning": true, "quarters": 0, "hours": 0, "amount": 0 } ]
+Errors: 400 Bad Request + "… is not work by the hour." (the product is not Hourly)
+        401, 403 (not Workshop or Admin)
+        404 Not Found (order or product does not exist)
+        409 Conflict + "The order is not in progress." or "A timer is already running on the order."
+
+POST /orders/{orderId}/timers/{timerId}/stop
+Auth: Bearer token (Workshop or Admin)
+Request: none
+Response: 200 OK + the order, with "stoppedAt" on the timer and a TimerStopped entry in "history". With at least one whole quarter, the timer has
+          "decisionRequestId", the order has a new request in "customerDecisionRequests" with the product and the amount, and "status": "WaitingForCustomer".
+          An approval (POST …/decision-requests/{requestId}/decision) adds the line "Tailoring work, per hour, 0.75 h".
+Errors: 401, 403 (not Workshop or Admin)
+        404 Not Found (order or timer does not exist)
+        409 Conflict + "The timer is already stopped.", "The order is delivered." or "The order is cancelled."
+```
+
+PATCH /orders/{orderId}/ready-for-pickup, PATCH /orders/{orderId}/status with ReadyForPickup, and POST /orders/{orderId}/cancel answer 409 Conflict + "Stop the timer first." while a timer runs.
