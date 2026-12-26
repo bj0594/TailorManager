@@ -102,4 +102,20 @@ public class EmployeesPageTests : PageTestContext
             Assert.Equal("Kari can now log in with the new password.", page.Find(".success").TextContent);
         });
     }
+
+    [Fact]
+    public void EmployeesPage_NotAdmin_ShowsNoList()
+    {
+        // Arrange: Kari types the address
+        _tokens.Role = Roles.FrontDesk;
+        _tokens.IsAdmin = false;
+        _admin.Employees.Add(TestDtos.NewEmployee("Kari"));
+
+        // Act
+        var page = Render<EmployeesPage>();
+
+        // Assert
+        Assert.Equal("Only the admin can see this page.", page.Find(".error").TextContent);
+        Assert.Empty(page.FindAll("tr.employee"));
+    }
 }
