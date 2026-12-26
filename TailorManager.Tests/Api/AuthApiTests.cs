@@ -301,4 +301,22 @@ public class AuthApiTests : ApiTestBase
         // Assert
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
     }
+
+    private record RegistrationBody(bool Open);
+
+    [Fact]
+    public async Task GetAuthRegistration_ClosedWithUsers_ReturnsClosed()
+    {
+        // Arrange: the registration as outside the tests, with one employee already there
+        using var closed = _factory.WithClosedRegistration();
+        closed.Services.GetRequiredService<IUserRepository>().Add(TestData.NewEmployee());
+
+        // Act: the start page asks, without a token
+        var response = await closed.CreateClient().GetAsync("/auth/registration");
+
+        // Assert
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var body = await response.Content.ReadFromJsonAsync<RegistrationBody>();
+        Assert.False(body!.Open);
+    }
 }
