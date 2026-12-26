@@ -39,4 +39,18 @@ public class DemoDataTests
         Assert.Contains(orders, o => o.Status == OrderStatus.ReadyForPickup);
         Assert.Contains(orders, o => o.Status == OrderStatus.Submitted);
     }
+
+    [Fact]
+    public void Fill_FinishedOrders_GiveWorkTimesForOla()
+    {
+        // Act
+        DemoData.Fill(_shop);
+
+        // Assert: the tracking page has something to show
+        var report = _shop.Orders.GetWorkTimes();
+        var ola = Assert.Single(report.Employees);
+        Assert.Equal("Ola H.", ola.EmployeeName);
+        Assert.Equal(2, ola.Orders);
+        Assert.True(ola.AverageMinutes > 60);
+    }
 }
