@@ -63,4 +63,19 @@ public class AdminTrackingPageTests : PageTestContext
             Assert.Contains("45 min", page.Find(".finished tbody tr").TextContent);
         });
     }
+
+    [Fact]
+    public void AdminTrackingPage_NotAdmin_ShowsNoReport()
+    {
+        // Arrange: Ola types the address
+        _tokens.Role = Roles.Workshop;
+        _tokens.IsAdmin = false;
+
+        // Act
+        var page = Render<AdminTrackingPage>();
+
+        // Assert
+        Assert.Equal("Only the admin can see this page.", page.Find(".error").TextContent);
+        Assert.Empty(page.FindAll(".average"));
+    }
 }
