@@ -49,8 +49,14 @@ public class AuthClient : IAuthClient
         return text.StartsWith('{') ? "Fill in every field." : text.Trim('"');
     }
 
-    public Task<bool> IsRegistrationOpenAsync() => throw new NotImplementedException();
+    // Asks without a token, so the start page knows whether to show Register.
+    public async Task<bool> IsRegistrationOpenAsync()
+    {
+        var body = await _http.GetFromJsonAsync<RegistrationResponse>("auth/registration");
+        return body!.Open;
+    }
 
     private record LoginResponse(string Token);
+    private record RegistrationResponse(bool Open);
     private record ClaimResponse(string Type, string Value);
 }
