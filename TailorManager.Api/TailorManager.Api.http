@@ -30,7 +30,7 @@ Authorization: Bearer {{login.response.body.$.token}}
 ### Who am I without a token: 401
 GET {{host}}/auth/me
 
-### Kari registers a Workshop employee (registration needs a logged-in employee, milestone 3)
+### Kari registers a Workshop employee (registration needs a logged-in employee, milestone 3; when the shop has an admin, only the admin can)
 POST {{host}}/auth/register
 Authorization: Bearer {{login.response.body.$.token}}
 Content-Type: application/json
@@ -224,3 +224,64 @@ Authorization: Bearer {{login.response.body.$.token}}
 Content-Type: application/json
 
 { "reason": "The customer changed her mind" }
+
+# Milestone 4: the admin, the work times and the timer.
+
+### Kari registers the shop's first admin (only while the shop has no admin; after that, only the admin registers employees)
+POST {{host}}/auth/register
+Authorization: Bearer {{login.response.body.$.token}}
+Content-Type: application/json
+
+{ "username": "anne", "password": "Secret-123", "firstName": "Anne", "lastName": "Berg", "role": "Admin" }
+
+### Log in as the admin
+# @name adminLogin
+POST {{host}}/auth/login
+Content-Type: application/json
+
+{ "username": "anne", "password": "Secret-123" }
+
+### Admin: how fast the work goes, per order, per employee and for everyone
+GET {{host}}/admin/work-times
+Authorization: Bearer {{adminLogin.response.body.$.token}}
+
+### Admin: the employees, without passwords
+# @name employees
+GET {{host}}/admin/employees
+Authorization: Bearer {{adminLogin.response.body.$.token}}
+
+### Admin: deactivate the first employee in the list (sorted by name), and let them back in with false
+PATCH {{host}}/admin/employees/{{employees.response.body.$[0].id}}/deactivated
+Authorization: Bearer {{adminLogin.response.body.$.token}}
+Content-Type: application/json
+
+{ "isDeactivated": true }
+
+### Admin: a new password for the same employee
+PUT {{host}}/admin/employees/{{employees.response.body.$[0].id}}/password
+Authorization: Bearer {{adminLogin.response.body.$.token}}
+Content-Type: application/json
+
+{ "password": "New-Secret-1" }
+
+### Workshop: the products by the hour
+GET {{host}}/products/hourly
+Authorization: Bearer {{workshopLogin.response.body.$.token}}
+
+### Workshop: start a timer with tailoring work at 800 kr an hour (the order must be in progress)
+# @name timer
+POST {{host}}/orders/{{order.response.body.$.id}}/timers
+Authorization: Bearer {{workshopLogin.response.body.$.token}}
+Content-Type: application/json
+
+{ "productId": "a1000000-0000-0000-0000-000000000009" }
+
+### Workshop: stop it. With a whole quarter or more, the customer is asked about the amount, and the order waits
+POST {{host}}/orders/{{order.response.body.$.id}}/timers/{{timer.response.body.$.timers[0].id}}/stop
+Authorization: Bearer {{workshopLogin.response.body.$.token}}
+
+### Six wrong passwords in a minute: the sixth gets 429 Too Many Requests
+POST {{host}}/auth/login
+Content-Type: application/json
+
+{ "username": "kari", "password": "Wrong-123" }

@@ -4,7 +4,7 @@ TailorManager is an order management system for tailoring businesses that handle
 
 Employees can register customers and orders, track workshop progress, schedule fittings, communicate with customers, register payments and see the complete history of each order.
 
-**Live demo:** https://bj0594.github.io/TailorManager/. Log in with the **Kari, front desk** or **Ola, workshop** button at the top, or type `kari@tailor.no` or `ola@tailor.no`, with the password `Demo-1234`. The demo runs in the browser without the API: it uses the same rules from `TailorManager.Core`, and reloading the page starts it over. See [Live demo](#live-demo).
+**Live demo:** https://bj0594.github.io/TailorManager/. Log in with the **Kari, front desk**, **Ola, workshop** or **Anne, admin** button at the top, or type `kari@tailor.no`, `ola@tailor.no` or `admin@tailor.no`, with the password `Demo-1234`. The demo runs in the browser without the API: it uses the same rules from `TailorManager.Core`, and reloading the page starts it over. See [Live demo](#live-demo).
 
 ## Run the tests
 
@@ -53,6 +53,7 @@ Docker Compose starts the API with demo data in an empty database (`Demo__SeedDa
 |---|---|---|
 | `kari@tailor.no` | `Demo-1234` | FrontDesk |
 | `ola@tailor.no` | `Demo-1234` | Workshop |
+| `admin@tailor.no` | `Demo-1234` | Admin |
 
 There are three customers: Anna with a new bunad in the workshop (signed, measured, with a deposit invoice), Per with a repair ready for pickup (only a phone number), and Ingrid with a new repair. With a database you have used before, nothing is added: `docker compose down -v` starts from an empty one. For a real shop, set `DEMO_DATA=false` in `.env`.
 
@@ -90,7 +91,7 @@ dotnet ef migrations add <MigrationName> --project TailorManager.Infrastructure 
 
 Registration is closed (milestone 3): the very first employee registers without a token, and after that a logged-in employee registers the others (New employee at the bottom of the menu in the website, or with the token in Scalar). Employees log in with their work email; the API calls it `username`, and finds it however it is typed.
 
-1. Register: `POST /auth/register` with `{ "username": "<work email>", "password": "<password>", "firstName": "<first name>", "lastName": "<last name>", "role": "FrontDesk" }`. The role is `FrontDesk` or `Workshop`.
+1. Register: `POST /auth/register` with `{ "username": "<work email>", "password": "<password>", "firstName": "<first name>", "lastName": "<last name>", "role": "FrontDesk" }`. The role is `FrontDesk`, `Workshop` or `Admin`. When the shop has an admin, only the admin registers employees. Until then, a logged-in employee can, so a shop from before can register its first admin.
 2. Log in: `POST /auth/login` with the same body, and copy `token` from the response.
 3. Send the token with each request: in Scalar, click Authorize and paste it. In the `.http` file, the FrontDesk requests use `Authorization: Bearer {{login.response.body.$.token}}`, and the Workshop requests `{{workshopLogin.response.body.$.token}}`.
 
@@ -137,9 +138,20 @@ dotnet user-secrets set "Invoice:AccountNumber" "<1234.56.78903>" --project Tail
 
 In Docker Compose it is the environment variable `Invoice__AccountNumber`. The signature pad is `TailorManager.Web/wwwroot/signature.js`: it works with a finger or a pen on a tablet, and with the mouse on a PC.
 
+## The admin and the timer (milestone 4)
+
+- **Admin** is the owner. The menu has a switch between **Admin**, **Front desk** and **Workshop**, and the admin can do what both parts do. Kari and Ola only see their own part.
+- **Tracking** (`/admin`) shows how fast the work goes, from **Start the work** to **Ready for pickup**: per finished order, the average per employee, and for everyone.
+- **Employees** (`/admin/employees`) deactivates an employee who has left (and lets them back in), and gives one a new password. A deactivated employee is out at once, also with a token from before.
+- **New employee** is only in the admin's menu: when the shop has an admin, only the admin adds employees.
+- **Work by the hour**: on an order in progress, the workshop starts a timer on a product with a price per hour (**Tailoring work, per hour** or **Embroidery, per hour**). **Stop** counts the whole quarters (rounded down), and asks the customer about the amount, like any other change.
+- The login allows 5 tries a minute from one address (`Auth:LoginPermitLimit` in `appsettings.json`), then 429.
+
+A database from before milestone 4 gets the new tables with the migrations (`Database__MigrateOnStartup` in Docker Compose does it on start), but the demo data only runs in an empty database. Either start over with `docker compose down -v`, or let Kari register the first admin (the request is at the end of `TailorManager.Api.http`).
+
 ## Run the website
 
-With Docker Compose, the website runs on `http://localhost:5100` (table above). Log in with a work email (the demo employees above), and the menu shows the pages for your part (FrontDesk or Workshop). The logo at the top of the menu leads back to the start page, and Log out is at the bottom.
+With Docker Compose, the website runs on `http://localhost:5100` (table above). Log in with a work email (the demo employees above), and the menu shows the pages for your part (FrontDesk or Workshop, or the switch for the admin). The logo at the top of the menu leads back to the start page, and Log out is at the bottom.
 
 The website runs in the browser (Blazor WebAssembly): in Docker Compose, nginx sends it the files, and it calls the API on `http://localhost:8080` from there. The API allows the website's addresses (`Cors:Origins` in `TailorManager.Api/appsettings.json`).
 
