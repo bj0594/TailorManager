@@ -52,4 +52,19 @@ public class EmployeesPageTests : PageTestContext
             Assert.Equal("Deactivated", page.Find("tr.employee .state").TextContent);
         });
     }
+
+    [Fact]
+    public void EmployeesPage_LetBackIn_SendsIt()
+    {
+        // Arrange: Kari comes back
+        var kari = TestDtos.NewEmployee("Kari") with { IsDeactivated = true };
+        _admin.Employees.Add(kari);
+        var page = Render<EmployeesPage>();
+
+        // Act
+        page.WaitForElement("tr.employee button.activate").Click();
+
+        // Assert
+        page.WaitForAssertion(() => Assert.Contains((kari.Id, false), _admin.Deactivations));
+    }
 }
