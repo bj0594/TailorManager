@@ -43,4 +43,24 @@ public class AdminTrackingPageTests : PageTestContext
             Assert.Equal(new[] { "Ola H.", "2", "1 h" }, cells);
         });
     }
+
+    [Fact]
+    public void AdminTrackingPage_Report_LinksEachFinishedOrder()
+    {
+        // Arrange
+        var orderId = Guid.NewGuid();
+        var startedAt = DateTimeOffset.Now.AddHours(-2);
+        _admin.Report = new WorkTimeReportDto([new OrderWorkTimeDto(orderId, 1001, Guid.NewGuid(), "Ola H.", startedAt, startedAt.AddMinutes(45), 45)], [], 45);
+
+        // Act
+        var page = Render<AdminTrackingPage>();
+
+        // Assert: the order number leads to the order, and the time is next to it
+        page.WaitForAssertion(() =>
+        {
+            var link = page.Find($".finished a[href='orders/{orderId}']");
+            Assert.Equal("1001", link.TextContent.Trim());
+            Assert.Contains("45 min", page.Find(".finished tbody tr").TextContent);
+        });
+    }
 }
