@@ -156,4 +156,14 @@ public class DemoAuthClientTests : DemoTestBase
         // Assert
         Assert.Equal("Only the admin can register employees.", error);
     }
+
+    [Fact]
+    public async Task IsRegistrationOpenAsync_ShopWithEmployees_ReturnsFalse()
+    {
+        // Act: Kari and Ola are there already (DemoTestBase)
+        var open = await _client.IsRegistrationOpenAsync();
+
+        // Assert
+        Assert.False(open);
+    }
 }
