@@ -137,4 +137,22 @@ public partial class OrderDetailsPageTests
         Assert.Equal("Status changed", entry.QuerySelector(".what")!.TextContent);
         Assert.Contains("Submitted → In progress", entry.TextContent);
     }
+
+    [Fact]
+    public void OrderDetailsPage_TimerInTheHistory_ShowsAClockWithTheProduct()
+    {
+        // Arrange
+        var order = TestDtos.NewOrder() with
+        {
+            History = [new("TimerStarted", DateTimeOffset.Now, "Ola N.", "Tailoring work, per hour")]
+        };
+
+        // Act
+        var page = RenderOrder(order);
+
+        // Assert
+        var entry = page.Find(".timeline li.TimerStarted");
+        Assert.Equal("⏱", entry.QuerySelector(".icon")!.TextContent);
+        Assert.Contains("Tailoring work, per hour", entry.TextContent);
+    }
 }
