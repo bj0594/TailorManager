@@ -12,6 +12,5 @@ public class EfUserRepositoryTests : UserRepositoryContractTests, IClassFixture<
 
     protected override IUserRepository CreateRepository() => new EfUserRepository(_db.CreateContext());
 
-
     protected override IUserRepository Reopen(IUserRepository repository) => CreateRepository();
 }
