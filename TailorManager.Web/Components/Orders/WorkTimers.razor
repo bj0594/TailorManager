@@ -21,6 +21,10 @@
                             <button type="button" class="stop button-small" @onclick="() => Stop(timer)">Stop</button>
                         }
                     }
+                    else
+                    {
+                        <span class="time">@timer.Hours.ToString("0.##", CultureInfo.InvariantCulture) h · @timer.Amount kr</span>
+                    }
                     <span class="who">@timer.EmployeeName</span>
                 </li>
             }
