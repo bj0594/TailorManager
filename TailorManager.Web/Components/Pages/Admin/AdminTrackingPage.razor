@@ -14,6 +14,23 @@
         <h2>Average for everyone</h2>
         <p class="value">@(_report.AverageMinutes is { } minutes ? Duration(minutes) : "No finished orders yet")</p>
     </section>
+
+    <section class="card employees">
+        <h2>Per employee</h2>
+        <div class="table-scroll">
+            <table class="report-table">
+                <thead>
+                    <tr><th>Employee</th><th>Finished orders</th><th>Average</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var employee in _report.Employees)
+                    {
+                        <tr><td>@employee.EmployeeName</td><td>@employee.Orders</td><td>@Duration(employee.AverageMinutes)</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
 }
 
 @code {
