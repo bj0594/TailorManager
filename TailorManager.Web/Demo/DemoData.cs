@@ -42,10 +42,10 @@ public static class DemoData
         orders.StartTimer(bunad.Id, ProductCatalog.TailoringByTheHour.Id, ola);
         shop.Clock.Offset = TimeSpan.Zero;
 
-        // A repair that is ready for pickup, for a customer with only a phone number. Started three days ago, and ready
-        // 3 hours and 20 minutes later, so the tracking page has a real time (the clock is set back while it happens).
+        // A repair that is ready for pickup, for a customer with only a phone number. Started at half past nine three days
+        // ago, and ready 3 hours and 20 minutes later, so the tracking page has a real time (the clock is moved while it happens).
         var per = customers.AddCustomer("Per Olsen", "41234567", "", "");
-        shop.Clock.Offset = TimeSpan.FromDays(-3);
+        shop.Clock.MoveTo(DaysAgoAt(3, 9, 30));
         var repair = orders.AddOrder(per.Id, OrderType.Repair, "Sy i sølvknapper på vesten",
             [new NewOrderLine(ProductCatalog.SewOnSilverButtons.Id, null, 1, null)], null, null, kari);
         orders.RecordSignature(repair.Id, per.Name, SignaturePng, null, kari);
@@ -60,9 +60,9 @@ public static class DemoData
             [new NewOrderLine(null, "Legge opp bunadskjørt", 1, 650m)], null, today.AddDays(7), kari);
         orders.RecordSignature(hem.Id, ingrid.Name, SignaturePng, null, kari);
 
-        // A zipper that was done in 1 hour and 45 minutes last week, paid and delivered.
+        // A zipper that was done in 1 hour and 45 minutes last week, from a quarter past ten, paid and delivered.
         var lars = customers.AddCustomer("Lars Moen", "47654321", "", "");
-        shop.Clock.Offset = TimeSpan.FromDays(-6);
+        shop.Clock.MoveTo(DaysAgoAt(6, 10, 15));
         var zipper = orders.AddOrder(lars.Id, OrderType.Repair, "Ny glidelås i jakken",
             [new NewOrderLine(ProductCatalog.ReplaceZipper.Id, null, 1, null)], null, null, kari);
         orders.RecordSignature(zipper.Id, lars.Name, SignaturePng, null, kari);
@@ -72,6 +72,10 @@ public static class DemoData
         orders.RegisterPayment(zipper.Id, ProductCatalog.ReplaceZipper.Price, "DEMO-1001", kari);
         shop.Clock.Offset = TimeSpan.Zero;
     }
+
+    // A time on a day before today, here (the browser's time zone), so the history is in the working day.
+    private static DateTimeOffset DaysAgoAt(int days, int hour, int minute) =>
+        new(DateTime.Today.AddDays(-days).AddHours(hour).AddMinutes(minute));
 
     private static User AddEmployee(DemoShop shop, string email, string firstName, string lastName, string role)
     {
