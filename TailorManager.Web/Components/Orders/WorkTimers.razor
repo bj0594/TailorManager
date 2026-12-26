@@ -4,20 +4,40 @@
 
 @* Work by the hour (milestone 4): a timer on a product with a price per hour. Stop asks the customer about the whole
    quarters, like any other change, and the approved amount becomes a line. Only the workshop starts and stops it. *@
-@if (CanStart)
+@if (CanStart || (Order.Timers ?? []).Count > 0)
 {
     <section class="work-timers">
         <h3>Work by the hour</h3>
-        <form class="start-timer" @onsubmit="Start">
-            <select class="hourly" aria-label="Work by the hour" @bind="_productId">
-                @foreach (var product in _hourly)
-                {
-                    <option value="@product.Id">@product.Name (@product.Price kr per hour)</option>
-                }
-            </select>
-            <button type="submit" class="button-small">Start the timer</button>
-        </form>
-        <p class="hint">Only whole quarters count. Stop asks the customer about the price before it is added.</p>
+        <ul>
+            @foreach (var timer in Order.Timers ?? [])
+            {
+                <li class="timer @(timer.IsRunning ? "running" : "stopped")">
+                    <span class="product">@timer.ProductName</span>
+                    @if (timer.IsRunning)
+                    {
+                        <span class="time">Running since @timer.StartedAt.ToLocalTime().ToString("HH:mm")</span>
+                        if (CanUse)
+                        {
+                            <button type="button" class="stop button-small" @onclick="() => Stop(timer)">Stop</button>
+                        }
+                    }
+                    <span class="who">@timer.EmployeeName</span>
+                </li>
+            }
+        </ul>
+        @if (CanStart)
+        {
+            <form class="start-timer" @onsubmit="Start">
+                <select class="hourly" aria-label="Work by the hour" @bind="_productId">
+                    @foreach (var product in _hourly)
+                    {
+                        <option value="@product.Id">@product.Name (@product.Price kr per hour)</option>
+                    }
+                </select>
+                <button type="submit" class="button-small">Start the timer</button>
+            </form>
+            <p class="hint">Only whole quarters count. Stop asks the customer about the price before it is added.</p>
+        }
     </section>
 }
 
@@ -48,4 +68,6 @@
     }
 
     private Task Start() => Run(() => Client.StartTimerAsync(Order.Id, Guid.Parse(_productId)));
+
+    private Task Stop(WorkTimerDto timer) => Run(() => Client.StopTimerAsync(Order.Id, timer.Id));
 }
