@@ -48,6 +48,10 @@ public class AuthController : ControllerBase
     [HttpPost("login")]
     public IActionResult Login(LoginRequest request) => Ok(new { token = _authService.Login(request.Username, request.Password) });
 
+    // Open to everyone: the website asks before it shows Register, which is only for the very first employee.
+    [HttpGet("registration")]
+    public IActionResult Registration() => Ok(new RegistrationResponse(IsRegistrationOpen()));
+
     [Authorize]
     [HttpGet("me")]
     public IActionResult Me() => Ok(User.Claims.Select(c => new { c.Type, c.Value }));
@@ -66,8 +70,9 @@ public class AuthController : ControllerBase
     // a logged-in employee registers the new one. The very first employee registers without a token.
     // Auth:OpenRegistration=true opens it, for the tests. The authentication reads the token on every request,
     // so User is the logged-in employee here too, although the endpoint has no [Authorize].
-    private bool CanRegister() =>
-        _configuration.GetValue<bool>("Auth:OpenRegistration")
-        || User.Identity?.IsAuthenticated == true
-        || !_users.HasAny();
+    private bool CanRegister() => IsRegistrationOpen() || User.Identity?.IsAuthenticated == true;
+
+    // Without a token: the very first employee, or Auth:OpenRegistration in the tests.
+    private bool IsRegistrationOpen() =>
+        _configuration.GetValue<bool>("Auth:OpenRegistration") || !_users.HasAny();
 }
