@@ -319,4 +319,17 @@ public class AuthApiTests : ApiTestBase
         var body = await response.Content.ReadFromJsonAsync<RegistrationBody>();
         Assert.False(body!.Open);
     }
+
+    [Fact]
+    public async Task GetAuthRegistration_NewShop_ReturnsOpen()
+    {
+        // Arrange: a new shop, with no employees yet
+        using var closed = _factory.WithClosedRegistration();
+
+        // Act
+        var body = await closed.CreateClient().GetFromJsonAsync<RegistrationBody>("/auth/registration");
+
+        // Assert: the first employee can register
+        Assert.True(body!.Open);
+    }
 }
