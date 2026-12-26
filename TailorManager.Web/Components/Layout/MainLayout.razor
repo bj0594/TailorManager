@@ -57,9 +57,12 @@
     }
     @if (Tokens.Role is not null)
     {
-        @* At the bottom: a new employee (registration needs a logged-in employee), and log out. *@
+        @* At the bottom: a new employee for the admin (only the admin adds employees, milestone 4), and log out. *@
         <div class="menu-bottom">
-            <a class="menu-item add-employee" href="register" @onclick="CloseMenu"><span class="icon">➕</span><span class="name">New employee</span></a>
+            @if (Tokens.IsAdmin)
+            {
+                <a class="menu-item add-employee" href="register" @onclick="CloseMenu"><span class="icon">➕</span><span class="name">New employee</span></a>
+            }
             <button class="menu-item logout" @onclick="LogOut"><span class="icon">↩</span><span class="name">Log out</span></button>
         </div>
     }
