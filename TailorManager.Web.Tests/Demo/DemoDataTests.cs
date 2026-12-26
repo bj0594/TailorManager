@@ -81,4 +81,16 @@ public class DemoDataTests
         Assert.Equal((9, 30), (repair.Hour, repair.Minute));
         Assert.Equal((10, 15), (zipper.Hour, zipper.Minute));
     }
+
+    [Fact]
+    public void Fill_TodaysFittings_HasIngridsDress()
+    {
+        // Act
+        DemoData.Fill(_shop);
+
+        // Assert: what the front desk asks for (FrontDeskHomePage, from midnight to midnight here)
+        var today = new DateTimeOffset(DateTime.Today);
+        var fitting = Assert.Single(_shop.Orders.ListFittings(today, today.AddDays(1)));
+        Assert.Equal("Ingrid Berg", fitting.CustomerName);
+    }
 }
