@@ -26,4 +26,21 @@ public class AdminTrackingPageTests : PageTestContext
         // Assert
         page.WaitForAssertion(() => Assert.Equal("1 h 30 min", page.Find(".average .value").TextContent.Trim()));
     }
+
+    [Fact]
+    public void AdminTrackingPage_Report_ShowsOneRowPerEmployee()
+    {
+        // Arrange: Ola has finished two orders, in an hour on average
+        _admin.Report = new WorkTimeReportDto([], [new EmployeeWorkTimeDto(Guid.NewGuid(), "Ola H.", 2, 60)], 60);
+
+        // Act
+        var page = Render<AdminTrackingPage>();
+
+        // Assert
+        page.WaitForAssertion(() =>
+        {
+            var cells = page.FindAll(".employees tbody tr td").Select(c => c.TextContent.Trim());
+            Assert.Equal(new[] { "Ola H.", "2", "1 h" }, cells);
+        });
+    }
 }
