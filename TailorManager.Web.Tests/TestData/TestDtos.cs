@@ -40,6 +40,10 @@ public static class TestDtos
     public static ProductDto ShortenTrousers() => new(Guid.NewGuid(), "Shorten trousers", "Service", 450m, ["Repair", "Reclamation"]);
     public static ProductDto BunadApron() => new(Guid.NewGuid(), "Bunad apron", "Product", 1800m, ["NewGarment"]);
 
+    // An employee as GET /admin/employees sends it, active.
+    public static EmployeeDto NewEmployee(string firstName = "Kari", string role = Roles.FrontDesk) =>
+        new(Guid.NewGuid(), $"{firstName.ToLowerInvariant()}@tailor.no", firstName, "Nordmann", role, false);
+
     // A notification about an order, not read yet.
     public static NotificationDto NewNotification(Guid orderId, string type = "CustomerReplied") =>
         new(Guid.NewGuid(), orderId, Examples.FirstOrderNumber, type, DateTimeOffset.Now, null);
