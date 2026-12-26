@@ -1,3 +1,32 @@
 @page "/admin"
+@inject IAdminClient Admin
 
-<h1>Tracking</h1>
+@* The admin's start page (milestone 4): how fast the work goes, from "Start the work" to "Ready for pickup",
+   on every finished order (GET /admin/work-times). *@
+<div class="page-header">
+    <h1>Tracking</h1>
+    <p class="subtitle">From "Start the work" to "Ready for pickup", on every finished order.</p>
+</div>
+
+@if (_report is not null)
+{
+    <section class="card average">
+        <h2>Average for everyone</h2>
+        <p class="value">@(_report.AverageMinutes is { } minutes ? Duration(minutes) : "No finished orders yet")</p>
+    </section>
+}
+
+@code {
+    private WorkTimeReportDto? _report;
+
+    protected override async Task OnInitializedAsync() => _report = await Admin.GetWorkTimesAsync();
+
+    // A time like "1 h 30 min", "45 min" or "2 h", to the nearest minute.
+    public static string Duration(double minutes)
+    {
+        var total = (int)Math.Round(minutes);
+        var hours = total / 60;
+        var rest = total % 60;
+        return hours == 0 ? $"{rest} min" : rest == 0 ? $"{hours} h" : $"{hours} h {rest} min";
+    }
+}
