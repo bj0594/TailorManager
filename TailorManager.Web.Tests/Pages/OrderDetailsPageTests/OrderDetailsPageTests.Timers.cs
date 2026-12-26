@@ -38,4 +38,19 @@ public partial class OrderDetailsPageTests
         // Assert
         page.WaitForAssertion(() => Assert.Contains((order.Id, timer.Id), _orders.StoppedTimers));
     }
+
+    [Fact]
+    public void OrderDetailsPage_FrontDesk_SeesTheTimeWithoutButtons()
+    {
+        // Arrange: 50 minutes, stopped: three quarters, 600 kr
+        _tokens.Role = Roles.FrontDesk;
+        var order = TestDtos.NewOrder() with { Status = "WaitingForCustomer", Timers = [TestDtos.NewTimer(running: false)] };
+
+        // Act
+        var page = RenderOrder(order);
+
+        // Assert
+        Assert.Contains("0.75 h · 600 kr", page.Find(".work-timers li.stopped").TextContent);
+        Assert.Empty(page.FindAll(".work-timers button"));
+    }
 }
