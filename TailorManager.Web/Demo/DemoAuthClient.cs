@@ -8,7 +8,7 @@ namespace TailorManager.Web.Demo;
 
 // Logs in and registers without the API, for the live demo. The employees live in memory in this browser tab.
 // The rules are the same as in AuthService and AuthController: the email is stored without spaces and in small letters,
-// it can be registered once, and only a logged-in employee registers a new one.
+// it can be registered once, and only a logged-in employee registers a new one: the admin, when the shop has one (milestone 4).
 public class DemoAuthClient : IAuthClient
 {
     private readonly DemoShop _shop;
@@ -23,7 +23,7 @@ public class DemoAuthClient : IAuthClient
     public Task<bool> LoginAsync(string username, string password)
     {
         var user = _shop.Users.GetByUsername(Normalize(username));
-        if (user is null || user.PasswordHash != Hash(password))
+        if (user is null || user.PasswordHash != Hash(password) || user.IsDeactivated)
         {
             return Task.FromResult(false);
         }
@@ -41,6 +41,10 @@ public class DemoAuthClient : IAuthClient
         if (!_tokens.IsLoggedIn)
         {
             return Task.FromResult<string?>("Log in to register an employee.");
+        }
+        if (!_tokens.IsAdmin && _shop.Users.GetByRole(Roles.Admin).Count > 0)
+        {
+            return Task.FromResult<string?>("Only the admin can register employees.");
         }
 
         username = Normalize(username);

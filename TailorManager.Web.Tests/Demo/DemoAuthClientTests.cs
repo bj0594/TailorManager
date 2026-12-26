@@ -149,6 +149,9 @@ public class DemoAuthClientTests : DemoTestBase
         // Arrange: the shop has an admin, and Kari is logged in
         _shop.Users.Add(new User { Id = Guid.NewGuid(), Username = "anne@tailor.no", FirstName = "Anne", LastName = "Berg", Role = Roles.Admin });
         LogIn(_kari);
+        Assert.Equal("Admin", Roles.Admin);
+        Assert.Single(_shop.Users.GetByRole(Roles.Admin));
+        Assert.False(_tokens.IsAdmin);
 
         // Act
         var error = await _client.RegisterAsync("per@tailor.no", "Secret-123", "Per", "Berg", Roles.Workshop);
