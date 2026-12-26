@@ -57,7 +57,8 @@ public class DemoAuthClient : IAuthClient
         return Task.FromResult<string?>(null);
     }
 
-    public Task<bool> IsRegistrationOpenAsync() => throw new NotImplementedException();
+    // Like GET /auth/registration: open only while the shop has no employees. The demo always has some.
+    public Task<bool> IsRegistrationOpenAsync() => Task.FromResult(!_shop.Users.HasAny());
 
     // The email without spaces and in small letters, like AuthService stores it.
     private static string Normalize(string username) => username.Trim().ToLowerInvariant();
