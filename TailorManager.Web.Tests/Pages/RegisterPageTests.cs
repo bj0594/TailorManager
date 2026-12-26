@@ -118,4 +118,18 @@ public class RegisterPageTests : PageTestContext
         Assert.Equal("Only the admin can add employees.", page.Find(".error").TextContent);
         Assert.Empty(page.FindAll("form"));
     }
+
+    [Fact]
+    public void RegisterPage_NotLoggedInAndClosed_ShowsTheMessageInsteadOfTheForm()
+    {
+        // Arrange: the shop has employees, and nobody is logged in
+        _auth.RegistrationOpen = false;
+
+        // Act
+        var page = Render<RegisterPage>();
+
+        // Assert
+        Assert.Empty(page.FindAll("form"));
+        Assert.Contains("Log in to register an employee.", page.Find(".error").TextContent);
+    }
 }
