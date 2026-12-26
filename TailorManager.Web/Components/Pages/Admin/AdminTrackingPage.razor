@@ -31,6 +31,29 @@
             </table>
         </div>
     </section>
+
+    <section class="card finished">
+        <h2>Finished orders</h2>
+        <div class="table-scroll">
+            <table class="report-table">
+                <thead>
+                    <tr><th>Order</th><th>Employee</th><th>Started</th><th>Ready</th><th>Time</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var order in _report.Orders)
+                    {
+                        <tr>
+                            <td><a href="orders/@order.OrderId">@order.OrderNumber</a></td>
+                            <td>@order.EmployeeName</td>
+                            <td>@order.StartedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</td>
+                            <td>@order.ReadyAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</td>
+                            <td>@Duration(order.Minutes)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
 }
 
 @code {
