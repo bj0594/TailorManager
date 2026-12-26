@@ -4,29 +4,37 @@
 @inject TokenStore Tokens
 
 @* A new employee, for FrontDesk or Workshop (milestone 3: a logged-in employee adds the others, and only the very first
-   registers without one). Admin is a choice for the admin, and for the very first employee, who owns the new shop. The work email is what the employee logs in with: no username to make up.
+   registers without one). Milestone 4: only the admin adds employees, and the others get a message instead of the form.
+   Admin is a choice for the admin, and for the very first employee, who owns the new shop. The work email is what the employee logs in with: no username to make up.
    The API's message is shown when it says no, like an email that is taken. *@
 <div class="auth-page">
     <div class="auth-card card">
         <h1>@(Tokens.IsLoggedIn ? "New employee" : "Register")</h1>
-        <form @onsubmit="Register">
-            <label>First name <input id="firstName" @bind="_firstName" autocomplete="given-name" /></label>
-            <label>Last name <input id="lastName" @bind="_lastName" autocomplete="family-name" /></label>
-            <label>Work email <input id="email" type="email" @bind="_username" autocomplete="off" /></label>
-            <label>Password <input id="password" @bind="_password" type="password" autocomplete="new-password" /></label>
-            <label>
-                Part
-                <select id="role" @bind="_role">
-                    <option value="@Roles.FrontDesk">Front desk</option>
-                    <option value="@Roles.Workshop">Workshop</option>
-                    @if (!Tokens.IsLoggedIn || Tokens.IsAdmin)
-                    {
-                        <option value="@Roles.Admin">Admin</option>
-                    }
-                </select>
-            </label>
-            <button type="submit">@(Tokens.IsLoggedIn ? "Add the employee" : "Register")</button>
-        </form>
+        @if (Tokens.IsLoggedIn && !Tokens.IsAdmin)
+        {
+            <p class="error">Only the admin can add employees.</p>
+        }
+        else
+        {
+            <form @onsubmit="Register">
+                <label>First name <input id="firstName" @bind="_firstName" autocomplete="given-name" /></label>
+                <label>Last name <input id="lastName" @bind="_lastName" autocomplete="family-name" /></label>
+                <label>Work email <input id="email" type="email" @bind="_username" autocomplete="off" /></label>
+                <label>Password <input id="password" @bind="_password" type="password" autocomplete="new-password" /></label>
+                <label>
+                    Part
+                    <select id="role" @bind="_role">
+                        <option value="@Roles.FrontDesk">Front desk</option>
+                        <option value="@Roles.Workshop">Workshop</option>
+                        @if (!Tokens.IsLoggedIn || Tokens.IsAdmin)
+                        {
+                            <option value="@Roles.Admin">Admin</option>
+                        }
+                    </select>
+                </label>
+                <button type="submit">@(Tokens.IsLoggedIn ? "Add the employee" : "Register")</button>
+            </form>
+        }
 
         @if (_error is not null)
         {
