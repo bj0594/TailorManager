@@ -34,7 +34,8 @@ public class DemoDataTests
 
         // Assert
         var orders = _shop.Orders.ListOrders();
-        Assert.Equal(4, orders.Count);
+        Assert.Equal(5, orders.Count);
+        Assert.Contains(orders, o => o.Status == OrderStatus.WaitingForFitting);
         Assert.Contains(orders, o => o.Status == OrderStatus.InProgress);
         Assert.Contains(orders, o => o.Status == OrderStatus.ReadyForPickup);
         Assert.Contains(orders, o => o.Status == OrderStatus.Submitted);
