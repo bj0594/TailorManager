@@ -41,7 +41,7 @@ public class MainLayoutTests : PageTestContext
     }
 
     [Fact]
-    public void MainLayout_FrontDesk_ShowsNewOrderNewCustomerNewEmployeeAndLogOutWithIcons()
+    public void MainLayout_FrontDesk_ShowsNewOrderNewCustomerAndLogOutWithIcons()
     {
         // Arrange
         _tokens.Role = Roles.FrontDesk;
@@ -51,7 +51,7 @@ public class MainLayoutTests : PageTestContext
 
         // Assert: down the left side, an icon and a name per item (the logo is the way home)
         var items = layout.FindAll("nav.menu .menu-item");
-        Assert.Equal(new[] { "New order", "New customer", "New employee", "Log out" }, items.Select(i => i.QuerySelector(".name")!.TextContent.Trim()));
+        Assert.Equal(new[] { "New order", "New customer", "Log out" }, items.Select(i => i.QuerySelector(".name")!.TextContent.Trim()));
         Assert.All(items, item => Assert.NotNull(item.QuerySelector(".icon")));
     }
 
@@ -173,10 +173,9 @@ public class MainLayoutTests : PageTestContext
         // Act
         var layout = Render<MainLayout>(p => p.Add(l => l.Body, "<p>page</p>"));
 
-        // Assert: the logo is the way home, and at the bottom are a new employee and log out
+        // Assert: the logo is the way home, and log out is at the bottom
         Assert.Equal(home, layout.Find("nav.menu a.logo").GetAttribute("href"));
         Assert.DoesNotContain(layout.FindAll("nav.menu .menu-item .name"), n => n.TextContent.Trim() == "Home");
-        Assert.Equal("register", layout.Find("nav.menu a.add-employee").GetAttribute("href"));
         Assert.NotNull(layout.Find("nav.menu button.logout"));
     }
 
