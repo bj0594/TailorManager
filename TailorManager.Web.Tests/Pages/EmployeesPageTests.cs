@@ -82,4 +82,24 @@ public class EmployeesPageTests : PageTestContext
         // Assert
         page.WaitForAssertion(() => Assert.Equal("You cannot deactivate yourself.", page.Find(".error").TextContent));
     }
+
+    [Fact]
+    public void EmployeesPage_NewPassword_SendsItAndSaysSo()
+    {
+        // Arrange: Kari forgot her password
+        var kari = TestDtos.NewEmployee("Kari");
+        _admin.Employees.Add(kari);
+        var page = Render<EmployeesPage>();
+
+        // Act
+        page.WaitForElement("tr.employee form.new-password input").Change("New-Secret-1");
+        page.Find("tr.employee form.new-password").Submit();
+
+        // Assert
+        page.WaitForAssertion(() =>
+        {
+            Assert.Contains((kari.Id, "New-Secret-1"), _admin.Passwords);
+            Assert.Equal("Kari can now log in with the new password.", page.Find(".success").TextContent);
+        });
+    }
 }
