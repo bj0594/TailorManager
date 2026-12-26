@@ -1681,3 +1681,198 @@ nav.menu:not(:has(.menu-item)) .logo {
         border-radius: 0;
     }
 }
+
+/* =================================================================================================================
+   Milestone 4: the admin's part switch in the menu, the admin pages (tracking and employees), and the timer on the order.
+   ================================================================================================================= */
+
+/* The three parts the admin works in, under the logo: the one she is in is brass. */
+nav.menu .part-switch {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    margin-bottom: 0.75rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+nav.menu .part-switch .part {
+    width: 100%;
+    min-height: 1.9rem;
+    padding: 0.2rem 0.25rem;
+    font: inherit;
+    font-size: 0.66rem;
+    font-weight: 600;
+    line-height: 1.1;
+    color: #d5dbe4;
+    background: none;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+nav.menu .part-switch .part:hover {
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.08);
+}
+
+nav.menu .part-switch .part[aria-pressed="true"] {
+    color: var(--navy);
+    background: var(--brass);
+    border-color: var(--brass);
+}
+
+/* The admin pages: plain tables in a card, which scroll sideways on a narrow phone instead of squeezing. */
+.table-scroll {
+    overflow-x: auto;
+}
+
+.report-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+}
+
+.report-table th {
+    padding: 0.5rem 0.75rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    text-align: left;
+    white-space: nowrap;
+    color: var(--muted);
+    border-bottom: 1px solid var(--border);
+}
+
+.report-table td {
+    padding: 0.65rem 0.75rem;
+    vertical-align: top;
+    border-bottom: 1px solid var(--border);
+}
+
+.report-table tr:last-child td {
+    border-bottom: none;
+}
+
+.report-table td a {
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.average .value {
+    margin: 0;
+    font-family: var(--serif);
+    font-size: 2rem;
+    color: var(--navy);
+}
+
+/* A deactivated employee is greyed out, but stays in the list so the admin can let them back in. */
+tr.employee.deactivated td {
+    color: var(--muted);
+}
+
+tr.employee.deactivated .state {
+    font-weight: 600;
+    color: var(--danger);
+}
+
+.report-table td.actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 0.5rem;
+}
+
+.report-table details.password {
+    margin: 0;
+}
+
+.report-table form.new-password {
+    display: flex;
+    gap: 0.4rem;
+    margin-top: 0.4rem;
+}
+
+.report-table form.new-password input {
+    min-width: 10rem;
+}
+
+/* The timer on the order, under the products. */
+.work-timers {
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
+}
+
+.work-timers ul {
+    margin: 0 0 0.5rem;
+}
+
+.work-timers li.timer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem 0.75rem;
+    padding: 0.45rem 0;
+}
+
+.work-timers li.timer .product {
+    font-weight: 600;
+}
+
+.work-timers li.timer .time {
+    font-variant-numeric: tabular-nums;
+}
+
+.work-timers li.timer .who {
+    margin-left: auto;
+    font-size: 0.85rem;
+    color: var(--muted);
+}
+
+/* A timer that runs has a brass dot in front, so it is seen at a glance. */
+.work-timers li.timer.running .product::before {
+    content: "";
+    display: inline-block;
+    width: 0.55rem;
+    height: 0.55rem;
+    margin-right: 0.45rem;
+    border-radius: 50%;
+    background: var(--brass);
+}
+
+.work-timers form.start-timer {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+@media (max-width: 560px) {
+    /* On a phone the switch is in the open menu: the three parts side by side, as big as the other items. */
+    nav.menu .part-switch {
+        display: none;
+    }
+
+    nav.menu.open .part-switch {
+        display: flex;
+        flex: 0 0 100%;
+        flex-direction: row;
+        margin: 0.25rem 0 0.5rem;
+    }
+
+    nav.menu.open .part-switch .part {
+        flex: 1;
+        min-height: 2.75rem;
+        font-size: 0.9rem;
+    }
+
+    .report-table form.new-password input {
+        min-width: 0;
+        flex: 1;
+    }
+
+    .work-timers form.start-timer select {
+        flex: 1 0 100%;
+    }
+}
