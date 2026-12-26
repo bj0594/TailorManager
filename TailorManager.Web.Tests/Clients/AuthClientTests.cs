@@ -167,4 +167,18 @@ public class AuthClientTests
         // Assert
         Assert.True(open);
     }
+
+    [Fact]
+    public async Task LoginAsync_RightPassword_StoresTheUsername()
+    {
+        // Arrange: /auth/me sends the username with the type ASP.NET Core gives it
+        _handler.Respond("/auth/login", """{ "token": "abc" }""")
+                .Respond("/auth/me", """[{ "type": "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name", "value": "anne@tailor.no" }]""");
+
+        // Act
+        await _auth.LoginAsync("Anne@Tailor.no", "Secret-123");
+
+        // Assert: as the API stores it
+        Assert.Equal("anne@tailor.no", _tokens.Username);
+    }
 }

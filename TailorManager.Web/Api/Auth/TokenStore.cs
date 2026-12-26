@@ -12,5 +12,7 @@ public class TokenStore
     // True when the account is an admin, who can switch between the three parts. The API lets the admin do all of it.
     public bool IsAdmin { get; set; }
 
+    public string? Username { get; set; }
+
     public bool IsLoggedIn => Token is not null;
 }
