@@ -22,7 +22,16 @@
                         <td>@employee.Username</td>
                         <td>@PartLabel(employee.Role)</td>
                         <td class="state">@(employee.IsDeactivated ? "Deactivated" : "Active")</td>
-                        <td class="actions"></td>
+                        <td class="actions">
+                            @if (employee.IsDeactivated)
+                            {
+                                <button type="button" class="activate button-small button-secondary" @onclick="() => SetDeactivated(employee, false)">Let back in</button>
+                            }
+                            else
+                            {
+                                <button type="button" class="deactivate button-small button-secondary" @onclick="() => SetDeactivated(employee, true)">Deactivate</button>
+                            }
+                        </td>
                     </tr>
                 }
             </tbody>
@@ -34,6 +43,13 @@
     private List<EmployeeDto> _employees = [];
 
     protected override async Task OnInitializedAsync() => _employees = await Admin.ListEmployeesAsync();
+
+    // Deactivates an employee who left (or lets them back in), and reads the list again.
+    private async Task SetDeactivated(EmployeeDto employee, bool isDeactivated)
+    {
+        await Admin.SetDeactivatedAsync(employee.Id, isDeactivated);
+        _employees = await Admin.ListEmployeesAsync();
+    }
 
     private static string PartLabel(string role) => role switch
     {
