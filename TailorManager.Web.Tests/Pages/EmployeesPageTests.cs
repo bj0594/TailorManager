@@ -33,4 +33,23 @@ public class EmployeesPageTests : PageTestContext
             Assert.Contains("Workshop", rows[1].TextContent);
         });
     }
+
+    [Fact]
+    public void EmployeesPage_Deactivate_SendsItAndShowsDeactivated()
+    {
+        // Arrange: Kari has left the shop
+        var kari = TestDtos.NewEmployee("Kari");
+        _admin.Employees.Add(kari);
+        var page = Render<EmployeesPage>();
+
+        // Act
+        page.WaitForElement("tr.employee button.deactivate").Click();
+
+        // Assert
+        page.WaitForAssertion(() =>
+        {
+            Assert.Contains((kari.Id, true), _admin.Deactivations);
+            Assert.Equal("Deactivated", page.Find("tr.employee .state").TextContent);
+        });
+    }
 }
