@@ -54,4 +54,16 @@ public class DemoDataTests
         Assert.Equal(2, ola.Orders);
         Assert.True(ola.AverageMinutes > 60);
     }
+
+    [Fact]
+    public void Fill_Bunad_HasATimerThatRuns()
+    {
+        // Act
+        DemoData.Fill(_shop);
+
+        // Assert: Ola started it 50 minutes ago, so Stop asks the customer about three quarters
+        var timer = _shop.Orders.ListOrders().SelectMany(o => o.Timers).Single();
+        Assert.True(timer.IsRunning);
+        Assert.Equal(ProductCatalog.TailoringByTheHour.Id, timer.ProductId);
+    }
 }
