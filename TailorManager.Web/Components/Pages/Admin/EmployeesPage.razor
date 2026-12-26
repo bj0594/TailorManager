@@ -1,3 +1,44 @@
 @page "/admin/employees"
+@inject IAdminClient Admin
 
-<h1>Employees</h1>
+@* The admin's page for the employees (milestone 4): deactivate one who has left, let them back in, or give one a new
+   password. New employees are added on the register page, like before. *@
+<div class="page-header">
+    <h1>Employees</h1>
+    <p class="subtitle">Deactivate an employee who has left, or give one a new password. New employees are added under <a href="register">New employee</a>.</p>
+</div>
+
+<section class="card employees-card">
+    <div class="table-scroll">
+        <table class="report-table">
+            <thead>
+                <tr><th>Name</th><th>Work email</th><th>Part</th><th>Status</th><th></th></tr>
+            </thead>
+            <tbody>
+                @foreach (var employee in _employees)
+                {
+                    <tr class="employee @(employee.IsDeactivated ? "deactivated" : "")">
+                        <td>@employee.FirstName @employee.LastName</td>
+                        <td>@employee.Username</td>
+                        <td>@PartLabel(employee.Role)</td>
+                        <td class="state">@(employee.IsDeactivated ? "Deactivated" : "Active")</td>
+                        <td class="actions"></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>
+
+@code {
+    private List<EmployeeDto> _employees = [];
+
+    protected override async Task OnInitializedAsync() => _employees = await Admin.ListEmployeesAsync();
+
+    private static string PartLabel(string role) => role switch
+    {
+        Roles.FrontDesk => "Front desk",
+        Roles.Workshop => "Workshop",
+        _ => role
+    };
+}
