@@ -16,5 +16,6 @@ public class DemoProductsClient : IProductsClient
     public Task<List<ProductDto>> ListProductsAsync(string? orderType = null) =>
         DemoApi.Answer<List<ProductDto>>(() => _shop.Products.ListProducts(orderType is null ? null : Enum.Parse<OrderType>(orderType)));
 
-    public Task<List<ProductDto>> ListHourlyAsync() => Task.FromResult(new List<ProductDto>());
+    public Task<List<ProductDto>> ListHourlyAsync() =>
+        DemoApi.Answer<List<ProductDto>>(() => _shop.Products.ListHourly());
 }
