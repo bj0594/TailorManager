@@ -35,6 +35,10 @@ public class AuthController : ControllerBase
         {
             return StatusCode(StatusCodes.Status403Forbidden, "Only an admin can register an admin.");
         }
+        if (!CanRegisterEmployees())
+        {
+            return StatusCode(StatusCodes.Status403Forbidden, "Only the admin can register employees.");
+        }
         var user = _authService.Register(request.Username, request.Password, request.FirstName, request.LastName, request.Role);
         return StatusCode(StatusCodes.Status201Created, new { user.Id, user.Username });
     }
@@ -52,6 +56,11 @@ public class AuthController : ControllerBase
     // gets its first one from any employee who can register.
     private bool CanRegisterAdmin() =>
         User.IsInRole(Roles.Admin) || _users.GetByRole(Roles.Admin).Count == 0;
+
+    // When the shop has an admin, only the admin adds employees (milestone 4). A shop without one keeps the rule from
+    // milestone 3 until it gets its first admin. Without a token, CanRegister has decided already.
+    private bool CanRegisterEmployees() =>
+        User.Identity?.IsAuthenticated != true || User.IsInRole(Roles.Admin) || _users.GetByRole(Roles.Admin).Count == 0;
 
     // Registration is closed (§6, milestone 3), so nobody can give themselves access to the customers:
     // a logged-in employee registers the new one. The very first employee registers without a token.
