@@ -66,4 +66,18 @@ public class DemoDataTests
         Assert.True(timer.IsRunning);
         Assert.Equal(ProductCatalog.TailoringByTheHour.Id, timer.ProductId);
     }
+
+    [Fact]
+    public void Fill_FinishedOrders_StartInTheWorkingDay()
+    {
+        // Act
+        DemoData.Fill(_shop);
+
+        // Assert: the times on the tracking page are in the working day here, whenever the demo is opened
+        var orders = _shop.Orders.GetWorkTimes().Orders;
+        var repair = orders.Single(o => o.OrderNumber == 1002).StartedAt.LocalDateTime;
+        var zipper = orders.Single(o => o.OrderNumber == 1004).StartedAt.LocalDateTime;
+        Assert.Equal((9, 30), (repair.Hour, repair.Minute));
+        Assert.Equal((10, 15), (zipper.Hour, zipper.Minute));
+    }
 }
