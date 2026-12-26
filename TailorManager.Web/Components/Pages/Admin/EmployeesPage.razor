@@ -12,6 +12,10 @@
 {
     <p class="error">@_error</p>
 }
+@if (_saved is not null)
+{
+    <p class="success">@_saved</p>
+}
 
 <section class="card employees-card">
     <div class="table-scroll">
@@ -36,6 +40,14 @@
                             {
                                 <button type="button" class="deactivate button-small button-secondary" @onclick="() => SetDeactivated(employee, true)">Deactivate</button>
                             }
+                            <details class="password">
+                                <summary>New password</summary>
+                                <form class="new-password" @onsubmit="() => SetPassword(employee)">
+                                    <input type="password" autocomplete="new-password" aria-label="New password for @employee.FirstName"
+                                           value="@_passwords.GetValueOrDefault(employee.Id)" @onchange="e => _passwords[employee.Id] = e.Value?.ToString() ?? string.Empty" />
+                                    <button type="submit" class="button-small">Save</button>
+                                </form>
+                            </details>
                         </td>
                     </tr>
                 }
@@ -50,6 +62,10 @@
     // The API's message when it says no, like "You cannot deactivate yourself."
     private string? _error;
 
+    // What the admin is typing as the new password on each row, and the line that says it was saved.
+    private readonly Dictionary<Guid, string> _passwords = new();
+    private string? _saved;
+
     protected override async Task OnInitializedAsync() => _employees = await Admin.ListEmployeesAsync();
 
     // Deactivates an employee who left (or lets them back in), and reads the list again.
@@ -60,6 +76,29 @@
         {
             await Admin.SetDeactivatedAsync(employee.Id, isDeactivated);
             _employees = await Admin.ListEmployeesAsync();
+        }
+        catch (HttpRequestException ex)
+        {
+            _error = ex.Message;
+        }
+    }
+
+    // A new password for an employee who forgot theirs. The field is emptied after.
+    private async Task SetPassword(EmployeeDto employee)
+    {
+        _error = null;
+        _saved = null;
+        var password = _passwords.GetValueOrDefault(employee.Id) ?? "";
+        if (string.IsNullOrWhiteSpace(password))
+        {
+            _error = "Write the new password.";
+            return;
+        }
+        try
+        {
+            await Admin.SetPasswordAsync(employee.Id, password);
+            _passwords.Remove(employee.Id);
+            _saved = $"{employee.FirstName} can now log in with the new password.";
         }
         catch (HttpRequestException ex)
         {
