@@ -47,6 +47,7 @@ else
                         <tr><td colspan="3">Order total</td><td>@((_item.Lines ?? []).Sum(l => l.LineTotal)) kr</td></tr>
                     </tfoot>
                 </table>
+                <WorkTimers Order="_item" Run="Run" CanUse="Tokens.Role == Roles.Workshop" />
                 @if (Tokens.Role == Roles.Workshop && Is("InProgress", "WaitingForCustomer"))
                 {
                     <details class="propose-change">

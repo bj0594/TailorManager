@@ -1,0 +1,51 @@
+@using System.Globalization
+@inject IOrdersClient Client
+@inject IProductsClient Products
+
+@* Work by the hour (milestone 4): a timer on a product with a price per hour. Stop asks the customer about the whole
+   quarters, like any other change, and the approved amount becomes a line. Only the workshop starts and stops it. *@
+@if (CanStart)
+{
+    <section class="work-timers">
+        <h3>Work by the hour</h3>
+        <form class="start-timer" @onsubmit="Start">
+            <select class="hourly" aria-label="Work by the hour" @bind="_productId">
+                @foreach (var product in _hourly)
+                {
+                    <option value="@product.Id">@product.Name (@product.Price kr per hour)</option>
+                }
+            </select>
+            <button type="submit" class="button-small">Start the timer</button>
+        </form>
+        <p class="hint">Only whole quarters count. Stop asks the customer about the price before it is added.</p>
+    </section>
+}
+
+@code {
+    [Parameter, EditorRequired] public OrderDto Order { get; set; } = default!;
+
+    // The page's Run: sends the action, reads the order again, and shows the API's message when it says no.
+    [Parameter, EditorRequired] public Func<Func<Task>, Task<bool>> Run { get; set; } = default!;
+
+    // True for the workshop (and the admin in the workshop part).
+    [Parameter] public bool CanUse { get; set; }
+
+    private List<ProductDto> _hourly = [];
+
+    // The picked product's id as text, like the other selects.
+    private string _productId = "";
+
+    // A timer can start when the work is in progress and no timer runs.
+    private bool CanStart => CanUse && Order.Status == "InProgress" && !(Order.Timers ?? []).Any(t => t.IsRunning);
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (CanUse)
+        {
+            _hourly = await Products.ListHourlyAsync();
+            _productId = _hourly.FirstOrDefault()?.Id.ToString() ?? "";
+        }
+    }
+
+    private Task Start() => Run(() => Client.StartTimerAsync(Order.Id, Guid.Parse(_productId)));
+}
