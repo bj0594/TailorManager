@@ -16,6 +16,7 @@ Parts of the system:
 
 - FrontDesk (registers incoming orders, handles payment and delivers completed orders)
 - Workshop (processes orders, schedules fittings and communicates with customers)
+- Admin (milestone 4: the owner, who switches between the admin pages, FrontDesk and Workshop, and does what both parts do)
 
 Main flow (FrontDesk): an employee registers or finds a customer, creates an order with its work description and agreed price, submits it to the Workshop, and later registers payment, or confirms that nothing is due, before delivering the order.
 
@@ -121,6 +122,27 @@ Rules (milestone 3):
 - An invoice is paid with a transaction reference, like a payment at the counter, and the payment points to the invoice. The full payment at pickup takes what is left, and marks the open invoices paid.
 - The signature must be a PNG picture, and the signer's name is required. The text the customer signed is made by Core from the order, with the privacy notice.
 - A customer can only be anonymized when every order is delivered. The amounts, the invoices and the payments are kept (the bookkeeping rules), the name, the contact details, the measurements, the signatures and the message texts are removed.
+
+Milestone 4 (MUST):
+
+- (Admin) An admin role, which switches between the admin part, FrontDesk and Workshop in the menu. FrontDesk and Workshop only see their own part
+- (Admin) A tracking page: how fast each employee is on the orders, from "Start the work" to "Ready for pickup", with the average per employee and for everyone
+- (Admin) Deactivate an employee who has left (and let them back in), and give an employee a new password
+- (Admin) Only the admin adds new employees, once the shop has an admin
+- (Workshop) A timer on an order, linked to a product with a price per hour. Stop asks the customer about the amount: whole quarters at the price per hour
+- The login allows a few tries a minute from one address (brute force)
+- Demo data: the admin (admin@tailor.no), and in the live demo finished orders for the tracking page and a timer that runs
+
+Rules (milestone 4):
+
+- When the shop has an admin, only the admin registers employees, admins included. A shop without an admin (a new shop, or one from before the Admin role) keeps the rule from milestone 3, so a logged-in employee can register the first admin.
+- A deactivated employee cannot log in, and a token they already have stops working at once. The admin cannot deactivate themselves. The history keeps the employee's name.
+- The tracking counts an order from the first StatusChanged to InProgress to the first StatusChanged to ReadyForPickup after it. The employee is the one who marked it ready. An order that is not ready yet is left out.
+- A timer is started on an order in progress, on a product of the kind Hourly, and an order has at most one timer running.
+- Only whole quarters count: the minutes from start to stop divided by 15, rounded down (16 minutes is one quarter, 14 minutes is none). The amount is the quarters at the price per hour divided by 4.
+- Stopping a timer with at least one quarter asks the customer in a decision request with the product and the amount, like any other change. The approved amount becomes a line, "<product>, <hours> h". Under a quarter, the timer stops without a request.
+- An order cannot be marked ready for pickup (also by hand), or be cancelled, while a timer runs.
+- The login allows Auth:LoginPermitLimit tries a minute (5) from one address. The next try gets 429 Too Many Requests.
 
 Later / bonus (NOT NOW):
 
@@ -407,6 +429,7 @@ erDiagram
 Users is its own table. The history stores the employee's id and display name, so Order has no foreign key to User either.
 Products and Notifications are tables of their own (milestone 2). An order line copies the product's name and price, so a later change to the product does not change the order. The ProductId is kept to show where the line came from. The order's number, due date and assigned employee are columns on Orders.
 The history, the payments, the decision requests, the approvals, the price adjustments, the fittings and the communications are tables of their own, with OrderId as the foreign key. Milestone 3 adds Measurements, Signatures (the picture as bytes) and Invoices the same way, and InvoiceId and PaidAt on Payments. They are read with the order (`Include` in `EfOrderRepository`).
+Milestone 4 adds WorkTimers the same way (the migration AddWorkTimers), IsDeactivated on Users (AddUserDeactivation), and the two products by the hour in the seeded product list (AddHourlyProducts). The work times are read from the history, so they need no table.
 
 ### Order status
 
@@ -430,6 +453,8 @@ stateDiagram-v2
     ReadyForPickup --> Cancelled
     Cancelled --> [*]
 ```
+
+Milestone 4: a timer that runs stops ReadyForPickup (also by hand) and Cancelled, and stopping it with at least one quarter moves the order to WaitingForCustomer, like a decision request.
 
 Milestone 3: an employee can also set any open status by hand (Submitted, InProgress, WaitingForCustomer, WaitingForFitting, ReadyForPickup), for the cases the arrows do not cover, like a fitting that was not needed. Delivered and Cancelled still need the payment or a reason, and the change is in the history like every other status change.
 
@@ -543,6 +568,9 @@ flowchart LR
 | OrderLine | Id (Guid), ProductId (Guid?), Description (string), Quantity (int), UnitPrice (decimal), DecisionRequestId (Guid?, the request the line was approved in), LineTotal (decimal, calculated) |
 | Product | Id (Guid), Name (string), Kind (ProductKind), Price (decimal), OrderTypes (List<OrderType>) |
 | Notification | Id (Guid), EmployeeId (Guid), OrderId (Guid), OrderNumber (int), Type (NotificationType), CreatedAt (DateTimeOffset), ReadAt (DateTimeOffset?) |
+| WorkTimer (milestone 4) | Id (Guid), ProductId (Guid), ProductName (string), PricePerHour (decimal), EmployeeId (Guid), EmployeeName (string), StartedAt (DateTimeOffset), StoppedAt (DateTimeOffset?), DecisionRequestId (Guid?), IsRunning (bool, calculated), Quarters (int, calculated), Hours (decimal, calculated), Amount (decimal, calculated). On Order as Timers (List<WorkTimer>) |
+| WorkTimeReport (record, milestone 4) | Orders (List<OrderWorkTime>: OrderId, OrderNumber, EmployeeId, EmployeeName, StartedAt, ReadyAt, Minutes calculated), Employees (List<EmployeeWorkTime>: EmployeeId, EmployeeName, Orders, AverageMinutes), AverageMinutes (double?) |
+| User | Id (Guid), Username (string), PasswordHash (string), FirstName (string), LastName (string), Role (string: FrontDesk, Workshop or Admin), IsDeactivated (bool, milestone 4) |
 | NewOrderLine (record) | ProductId (Guid?), Description (string?), Quantity (int), UnitPrice (decimal?) |
 | OrderFilter (record) | Status (OrderStatus?), CustomerId (Guid?), AssignedEmployeeId (Guid?), ReadyForPickupBefore (DateTimeOffset?), Sort (OrderSort) |
 | StatusCount (record) | Status (OrderStatus), Payable (int), Covered (int) |
@@ -552,7 +580,7 @@ flowchart LR
 | --- | --- |
 | OrderType | NewGarment, Repair, Reclamation |
 | OrderStatus | Submitted, InProgress, WaitingForCustomer, WaitingForFitting, ReadyForPickup, Delivered, Cancelled (milestone 3) |
-| ActivityType | OrderCreated, InitialApprovalRecorded, StatusChanged, WorkNoteAdded, CustomerDecisionRequested, CustomerDecisionRecorded, FittingScheduled, FittingCompleted, CommunicationRecorded, PriceAdjusted, InspectionFeeAgreementRecorded, NotificationRequested, PaymentReceived, OrderAssigned, LineAdded, CommunicationFailed, MeasurementRecorded, InvoiceSent, CustomerAnonymized, DueDateChanged |
+| ActivityType | OrderCreated, InitialApprovalRecorded, StatusChanged, WorkNoteAdded, CustomerDecisionRequested, CustomerDecisionRecorded, FittingScheduled, FittingCompleted, CommunicationRecorded, PriceAdjusted, InspectionFeeAgreementRecorded, NotificationRequested, PaymentReceived, OrderAssigned, LineAdded, CommunicationFailed, MeasurementRecorded, InvoiceSent, CustomerAnonymized, DueDateChanged, TimerStarted, TimerStopped (milestone 4) |
 | InvoiceStatus | Sent, Paid |
 | ApprovalMethod | SignedForm, Email, SMS, InPerson (milestone 3) |
 | ApprovalScope | InitialOrder, WorkChange, InspectionFee |
@@ -561,7 +589,7 @@ flowchart LR
 | CommunicationDirection | Incoming, Outgoing |
 | CommunicationSource | Manual, Automated, Customer |
 | CommunicationOutcome | Queued, Sent, Delivered, Received, Failed |
-| ProductKind | Product, Service |
+| ProductKind | Product, Service, Hourly (milestone 4: the price is per hour) |
 | NotificationType | CustomerReplied, OrderTakenOver |
 | OrderSort | Oldest, Newest, DueDate |
 
@@ -1947,6 +1975,64 @@ Manual checks (milestone 2):
 - [ ] Manual: with Docker Compose, log in as ola@tailor.no: the Workshop menu shows the numbers at once, without reloading
 - [ ] Manual: with Docker Compose on http://localhost:5100, the browser calls the API (F12, Network: localhost:8080), and the console shows no CORS error
 
+### (Admin) The Admin role
+
+- [x] API: register an admin → 201 Created (PostAuthRegister_AdminRole_ReturnsCreated)
+- [x] API: an employee registers an admin when there is one → 403, and the first admin when there is none → 201
+- [x] API: the admin uses the FrontDesk and Workshop endpoints (PostCustomers_AsAdmin_ReturnsCreated, PatchStart_AsAdmin_ReturnsOk)
+- [x] Web client: an admin logs in, starts in the admin part and is IsAdmin (AuthClient and DemoAuthClient)
+- [x] Web: the admin goes to /admin after the login, and the logo leads there
+- [x] Web: the part switch for the admin, which moves to the part's menu and start page. FrontDesk has no switch, and Log out forgets the admin
+- [x] API: when the shop has an admin, only the admin registers employees (PostAuthRegister_EmployeeWhenThereIsAnAdmin_ReturnsForbidden, PostAuthRegister_AdminAddsAnEmployee_ReturnsCreated)
+- [x] Web: New employee is in the menu only for the admin, the register page tells the others that only the admin adds employees, and the admin can pick the Admin part
+- [x] Web demo: the same rule in DemoAuthClient
+- [x] Web demo: admin@tailor.no, and the button "Anne, admin" in the banner
+- [x] API: with Demo:SeedData, the admin logs in
+
+### (Admin) The employees
+
+- [x] EF: Update, GetById and GetAll in IUserRepository (UserRepositoryContractTests against the fake and PostgreSQL)
+- [x] API: a deactivated employee cannot log in, and their token stops working at once
+- [x] API: GET /admin/employees → 200 without the password hashes, and 403 for FrontDesk
+- [x] API: PATCH /admin/employees/{employeeId}/deactivated → 200, and 409 for the admin herself
+- [x] API: PUT /admin/employees/{employeeId}/password → 200, and the employee logs in with it
+- [x] Web client: AdminClient and DemoAdminClient (the list, deactivate, a new password)
+- [x] Web: /admin/employees shows the employees, Deactivate and Let back in, New password, the API's message, and nothing for FrontDesk
+
+### (Admin) The tracking page
+
+- [x] Core: the minutes from "Start the work" to "Ready for pickup", an order not ready left out, the average per employee and for everyone (GetWorkTimes)
+- [x] API: GET /admin/work-times → 200 with the finished order
+- [x] Web client: GetWorkTimesAsync (AdminClient and DemoAdminClient)
+- [x] Web: /admin shows the average, a row per employee, the finished orders with a link, and nothing for FrontDesk or Workshop
+- [x] Web demo: two finished orders for Ola, with real times (DemoClock)
+
+### (Workshop) The timer for work by the hour
+
+- [x] Core: the products by the hour (ListHourly)
+- [x] Core: start a timer on an hourly product, only in progress, only Hourly, one at a time
+- [x] Core: stop after 50 minutes asks the customer for three quarters, under 15 minutes asks nothing, and a stopped timer cannot stop again
+- [x] Core: the approved amount is a line with the hours
+- [x] Core: Ready for pickup (also by hand) and Cancel fail while a timer runs
+- [x] EF: the timers are stored (Update_NewTimer_IsStored)
+- [x] API: POST /orders/{orderId}/timers, POST /orders/{orderId}/timers/{timerId}/stop, GET /products/hourly, and 403 for FrontDesk
+- [x] Web client: StartTimerAsync, StopTimerAsync and ListHourlyAsync, in the real and the demo clients
+- [x] Web: the workshop starts and stops the timer on the order page, FrontDesk sees the time without buttons, and the timeline has a clock
+- [x] Web demo: the bunad has a timer that runs
+
+### The login is limited
+
+- [x] API: the third try in a minute with a limit of two → 429 (PostAuthLogin_TooManyTries_ReturnsTooManyRequests)
+
+### Milestone 4 by hand
+
+- [ ] Manual: in the live demo as Anne, admin: the tracking page shows Ola with two orders, the switch moves to Front desk and Workshop, New employee is in the menu, and Log out removes it
+- [ ] Manual: as Kari, the menu has no New employee, and /register says that only the admin adds employees
+- [ ] Manual: as Anne, deactivate Kari, and log in as Kari: Wrong email or password. Let her back in, and give her a new password
+- [ ] Manual: as Ola, open the bunad (Østlandsk bunad): Stop the timer, and the order waits for the customer with 600 kr. Record the answer and approve it: the line "Tailoring work, per hour, 0.75 h"
+- [ ] Manual: on a phone, the switch is in the open menu, and the tables on the admin pages scroll sideways
+- [ ] Manual: with Docker Compose, log in as admin@tailor.no (a database from before needs `docker compose down -v` first, or Kari registers the first admin in TailorManager.Api.http)
+
 ## 6 Questions, assumptions and decisions
 
 Decisions:
@@ -2050,6 +2136,14 @@ Assumptions:
 
 Limitations:
 
+- Decision (milestone 4): Admin is its own role. The API lets it in on every FrontDesk and Workshop endpoint (Roles.FrontDeskOrAdmin and Roles.WorkshopOrAdmin), so the website only changes what it shows: TokenStore.Role is the part the user sees, and IsAdmin says the account may switch. FrontDesk and Workshop see their own part, as before
+- Decision (milestone 4): when the shop has an admin, only the admin registers employees. A shop without an admin keeps the rule from milestone 3, so any logged-in employee can register the first admin. Otherwise a database from before the Admin role could never get one. The website shows New employee only to the admin, so in such a shop the first admin is registered with TailorManager.Api.http
+- Decision (milestone 4): a deactivated employee is kept, not deleted, so the history and the work times keep the name. The token is checked against the user on every request (OnTokenValidated), so the deactivation works at once and not after the hour the token lasts
+- Decision (milestone 4): the tracking counts from "Start the work" to "Ready for pickup", read from the StatusChanged lines in the history, so it needs no new data and works for the orders from before. The time a decision or a fitting waits is part of it
+- Decision (milestone 4): the timer is linked to a product of the kind Hourly in the fixed list, and copies its name and price, like an order line. Only whole quarters count (rounded down), and the customer approves the amount like any other change, so the price never changes without a written answer (§2)
+- Decision (milestone 4): the rate limit on /auth/login is the one built into ASP.NET Core, a fixed window per IP address. The tests set a high limit (Auth:LoginPermitLimit), since they log in many times from the same address
+- Decision (milestone 4, live demo): DemoClock moves the time back while DemoData fills the shop, so the tracking page and the timer have real times. The API's demo data uses the real clock
+- Limitation (milestone 4): the login page says "Wrong email or password." also after too many tries (429) and for a deactivated account
 - Limitation: the login is lost when the page is reloaded (the token is kept in memory while the tab is open).
 - Decision (live demo): the banner has a button per employee, which logs in with DemoData and goes to the start page, so a visitor can try both parts without typing. It gets LoggedIn from MainLayout as a parameter, so it is drawn again after a login
 - ~~Decision: on a phone (up to 560 px), the menu down the side is a bar at the bottom~~ (replaced: the Workshop has seven items, which did not fit, and the bar had no way home)
@@ -2065,7 +2159,7 @@ Limitations:
 
 Questions:
 
-- Question: does someone give employees access while the system runs (an admin), or are the users set up once? (the shop)
+- Question: does someone give employees access while the system runs (an admin), or are the users set up once? (the shop) Milestone 4: an admin, who adds employees, deactivates employees who leave and gives new passwords.
 - Question: where should the system run in production? (the shop)
 - Question: which details are required for a new garment order, and which for a repair? (the shop)
 - Question: should the address be one field, or street, postal code and city? (the shop)
