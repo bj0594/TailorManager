@@ -7,4 +7,7 @@ public interface IAuthClient
 
     // Returns null when the user is created, or the message to show when the API says no.
     Task<string?> RegisterAsync(string username, string password, string firstName, string lastName, string role);
+
+    // True when someone without a token can register: the very first employee of a new shop (GET /auth/registration).
+    Task<bool> IsRegistrationOpenAsync();
 }

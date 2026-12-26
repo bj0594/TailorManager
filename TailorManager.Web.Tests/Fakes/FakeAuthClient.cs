@@ -3,7 +3,7 @@ using TailorManager.Web.Api;
 namespace TailorManager.Web.Tests;
 
 // Answers what the test asks for: Succeeds = true or false, and Error is the message a failed registration gives.
-// LastUsername and LastPassword are the last login.
+// LastUsername and LastPassword are the last login. RegistrationOpen is the answer to IsRegistrationOpenAsync.
 public class FakeAuthClient : IAuthClient
 {
     public bool Succeeds { get; set; }
@@ -19,4 +19,8 @@ public class FakeAuthClient : IAuthClient
     }
 
     public Task<string?> RegisterAsync(string username, string password, string firstName, string lastName, string role) => Task.FromResult<string?>(Succeeds ? null : Error);
+
+    public bool RegistrationOpen { get; set; } = true;
+
+    public Task<bool> IsRegistrationOpenAsync() => Task.FromResult(RegistrationOpen);
 }

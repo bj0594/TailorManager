@@ -49,6 +49,8 @@ public class AuthClient : IAuthClient
         return text.StartsWith('{') ? "Fill in every field." : text.Trim('"');
     }
 
+    public Task<bool> IsRegistrationOpenAsync() => throw new NotImplementedException();
+
     private record LoginResponse(string Token);
     private record ClaimResponse(string Type, string Value);
 }

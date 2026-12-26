@@ -154,4 +154,17 @@ public class AuthClientTests
         Assert.True(_tokens.IsAdmin);
         Assert.Equal(Roles.Admin, _tokens.Role);
     }
+
+    [Fact]
+    public async Task IsRegistrationOpenAsync_NewShop_ReturnsTrue()
+    {
+        // Arrange
+        _handler.Respond("/auth/registration", """{ "open": true }""");
+
+        // Act
+        var open = await _auth.IsRegistrationOpenAsync();
+
+        // Assert
+        Assert.True(open);
+    }
 }

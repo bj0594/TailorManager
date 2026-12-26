@@ -57,6 +57,8 @@ public class DemoAuthClient : IAuthClient
         return Task.FromResult<string?>(null);
     }
 
+    public Task<bool> IsRegistrationOpenAsync() => throw new NotImplementedException();
+
     // The email without spaces and in small letters, like AuthService stores it.
     private static string Normalize(string username) => username.Trim().ToLowerInvariant();
 
