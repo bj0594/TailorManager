@@ -332,4 +332,17 @@ public class AuthApiTests : ApiTestBase
         // Assert: the first employee can register
         Assert.True(body!.Open);
     }
+
+    [Fact]
+    public async Task GetAuthMe_WithToken_TheUsernameTypeEndsWithName()
+    {
+        // Arrange
+        var client = await AuthHelper.CreateLoggedInClientAsync(_factory, "owner");
+
+        // Act
+        var claims = await client.GetFromJsonAsync<List<ClaimResponse>>("/auth/me");
+
+        // Assert: the website finds the username by the type, like the role
+        Assert.Contains(claims!, c => c.Value == "owner" && c.Type.EndsWith("/name"));
+    }
 }
