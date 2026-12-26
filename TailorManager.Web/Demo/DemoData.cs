@@ -36,19 +36,35 @@ public static class DemoData
         orders.SendInvoice(bunad.Id, "Forskudd stoff", 5000m, today.AddDays(14), DemoShop.AccountNumber, kari);
         orders.StartOrder(bunad.Id, ola);
 
-        // A repair that is ready for pickup, for a customer with only a phone number.
+        // A repair that is ready for pickup, for a customer with only a phone number. Started three days ago, and ready
+        // 3 hours and 20 minutes later, so the tracking page has a real time (the clock is set back while it happens).
         var per = customers.AddCustomer("Per Olsen", "41234567", "", "");
+        shop.Clock.Offset = TimeSpan.FromDays(-3);
         var repair = orders.AddOrder(per.Id, OrderType.Repair, "Sy i sølvknapper på vesten",
             [new NewOrderLine(ProductCatalog.SewOnSilverButtons.Id, null, 1, null)], null, null, kari);
         orders.RecordSignature(repair.Id, per.Name, SignaturePng, null, kari);
         orders.StartOrder(repair.Id, ola);
+        shop.Clock.Offset += TimeSpan.FromMinutes(200);
         orders.MarkReadyForPickup(repair.Id, ola);
+        shop.Clock.Offset = TimeSpan.Zero;
 
         // A new repair at the counter, waiting for the workshop.
         var ingrid = customers.AddCustomer("Ingrid Berg", "92345678", "ingrid@example.com", "Kirkeveien 5, 0368 Oslo");
         var hem = orders.AddOrder(ingrid.Id, OrderType.Repair, "Legg opp skjørtet 3 cm",
             [new NewOrderLine(null, "Legge opp bunadskjørt", 1, 650m)], null, today.AddDays(7), kari);
         orders.RecordSignature(hem.Id, ingrid.Name, SignaturePng, null, kari);
+
+        // A zipper that was done in 1 hour and 45 minutes last week, paid and delivered.
+        var lars = customers.AddCustomer("Lars Moen", "47654321", "", "");
+        shop.Clock.Offset = TimeSpan.FromDays(-6);
+        var zipper = orders.AddOrder(lars.Id, OrderType.Repair, "Ny glidelås i jakken",
+            [new NewOrderLine(ProductCatalog.ReplaceZipper.Id, null, 1, null)], null, null, kari);
+        orders.RecordSignature(zipper.Id, lars.Name, SignaturePng, null, kari);
+        orders.StartOrder(zipper.Id, ola);
+        shop.Clock.Offset += TimeSpan.FromMinutes(105);
+        orders.MarkReadyForPickup(zipper.Id, ola);
+        orders.RegisterPayment(zipper.Id, ProductCatalog.ReplaceZipper.Price, "DEMO-1001", kari);
+        shop.Clock.Offset = TimeSpan.Zero;
     }
 
     private static User AddEmployee(DemoShop shop, string email, string firstName, string lastName, string role)

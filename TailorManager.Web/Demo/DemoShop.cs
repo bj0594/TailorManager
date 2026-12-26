@@ -17,6 +17,9 @@ public class DemoShop
     public ProductService Products { get; }
     public NotificationService Notifications { get; }
 
+    // The time the services write in the history. DemoData moves it back while it fills the shop.
+    public DemoClock Clock { get; } = new();
+
     public DemoShop()
     {
         var customers = new FakeCustomerRepository();
@@ -24,7 +27,7 @@ public class DemoShop
         var products = new FakeProductRepository();
         var notifications = new FakeNotificationRepository();
         Customers = new CustomerService(customers);
-        Orders = new OrderService(orders, customers, products, notifications);
+        Orders = new OrderService(orders, customers, products, notifications, Clock);
         Products = new ProductService(products);
         Notifications = new NotificationService(notifications);
     }

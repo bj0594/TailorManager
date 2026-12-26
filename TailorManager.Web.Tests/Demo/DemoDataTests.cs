@@ -4,7 +4,7 @@ using TailorManager.Web.Demo;
 
 namespace TailorManager.Web.Tests;
 
-// The live demo starts like the API's demo data: Kari and Ola, and three customers with an order each.
+// The live demo starts like the API's demo data: Kari, Ola and the admin, and four customers with an order each.
 public class DemoDataTests
 {
     private readonly DemoShop _shop = new();
@@ -34,10 +34,11 @@ public class DemoDataTests
 
         // Assert
         var orders = _shop.Orders.ListOrders();
-        Assert.Equal(3, orders.Count);
+        Assert.Equal(4, orders.Count);
         Assert.Contains(orders, o => o.Status == OrderStatus.InProgress);
         Assert.Contains(orders, o => o.Status == OrderStatus.ReadyForPickup);
         Assert.Contains(orders, o => o.Status == OrderStatus.Submitted);
+        Assert.Contains(orders, o => o.Status == OrderStatus.Delivered);
     }
 
     [Fact]
