@@ -1,5 +1,6 @@
 @page "/admin"
 @inject IAdminClient Admin
+@inject TokenStore Tokens
 
 @* The admin's start page (milestone 4): how fast the work goes, from "Start the work" to "Ready for pickup",
    on every finished order (GET /admin/work-times). *@
@@ -8,7 +9,11 @@
     <p class="subtitle">From "Start the work" to "Ready for pickup", on every finished order.</p>
 </div>
 
-@if (_report is not null)
+@if (!Tokens.IsAdmin)
+{
+    <p class="error">Only the admin can see this page.</p>
+}
+else if (_report is not null)
 {
     <section class="card average">
         <h2>Average for everyone</h2>
@@ -59,7 +64,14 @@
 @code {
     private WorkTimeReportDto? _report;
 
-    protected override async Task OnInitializedAsync() => _report = await Admin.GetWorkTimesAsync();
+    // Only the admin asks: the API answers the others with 403.
+    protected override async Task OnInitializedAsync()
+    {
+        if (Tokens.IsAdmin)
+        {
+            _report = await Admin.GetWorkTimesAsync();
+        }
+    }
 
     // A time like "1 h 30 min", "45 min" or "2 h", to the nearest minute.
     public static string Duration(double minutes)
