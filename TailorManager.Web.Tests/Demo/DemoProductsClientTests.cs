@@ -19,4 +19,18 @@ public class DemoProductsClientTests : DemoTestBase
         Assert.Equal(ProductCatalog.All.Count(p => p.OrderTypes.Contains(OrderType.Repair)), products.Count);
         Assert.All(products, p => Assert.Contains("Repair", p.OrderTypes));
     }
+
+    [Fact]
+    public async Task ListHourlyAsync_Always_ReturnsTheWorkByTheHour()
+    {
+        // Arrange
+        var client = new DemoProductsClient(_shop);
+
+        // Act
+        var products = await client.ListHourlyAsync();
+
+        // Assert
+        Assert.Equal(2, products.Count);
+        Assert.All(products, p => Assert.Equal("Hourly", p.Kind));
+    }
 }
