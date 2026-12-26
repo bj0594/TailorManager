@@ -22,4 +22,20 @@ public partial class OrderDetailsPageTests
         // Assert
         page.WaitForAssertion(() => Assert.Contains((order.Id, hourly.Id), _orders.StartedTimers));
     }
+
+    [Fact]
+    public void OrderDetailsPage_StopTheTimer_SendsIt()
+    {
+        // Arrange: the timer has run for 20 minutes
+        _tokens.Role = Roles.Workshop;
+        var timer = TestDtos.NewTimer(running: true);
+        var order = TestDtos.NewOrder() with { Status = "InProgress", Timers = [timer] };
+        var page = RenderOrder(order);
+
+        // Act
+        page.Find(".work-timers button.stop").Click();
+
+        // Assert
+        page.WaitForAssertion(() => Assert.Contains((order.Id, timer.Id), _orders.StoppedTimers));
+    }
 }
