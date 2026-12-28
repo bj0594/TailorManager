@@ -185,4 +185,21 @@ public partial class OrderDetailsPageTests
         Assert.Empty(page.FindAll("ul.communications"));
         Assert.DoesNotContain(page.FindAll("h2"), heading => heading.TextContent is "Approvals" or "Communication");
     }
+
+    [Fact]
+    public void OrderDetailsPage_MyOrder_HasNoTakeButton()
+    {
+        // Arrange: Ola has the order already
+        _tokens.Role = Roles.Workshop;
+        var ola = Guid.NewGuid();
+        _tokens.UserId = ola;
+        var order = TestDtos.NewOrder() with { Status = "InProgress", AssignedEmployeeId = ola, AssignedEmployeeName = "Ola N." };
+
+        // Act
+        var page = RenderOrder(order);
+
+        // Assert
+        Assert.Contains("Ola N.", page.Find(".assigned").TextContent);
+        Assert.Empty(page.FindAll(".order-info button.take"));
+    }
 }
