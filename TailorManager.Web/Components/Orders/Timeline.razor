@@ -37,7 +37,13 @@
     // The page's Run, for Approve, Reject and Complete on the lines of a pending request and an open fitting.
     [Parameter, EditorRequired] public Func<Func<Task>, Task<bool>> Run { get; set; } = default!;
 
-    private IEnumerable<OrderHistoryDto> Entries() => (Order.History ?? []).OrderByDescending(h => h.OccurredAt);
+    // Newest first. Lines with the same time (the demo does several things in one moment) keep the order they were
+    // added in, turned round, so the last one added is on top.
+    private IEnumerable<OrderHistoryDto> Entries() =>
+        (Order.History ?? []).Select((entry, index) => (entry, index))
+            .OrderByDescending(e => e.entry.OccurredAt)
+            .ThenByDescending(e => e.index)
+            .Select(e => e.entry);
 
     // What the line is about: the note, the message (from CommunicationEntry, by RelatedEntityId), or the status change.
     private string? Details(OrderHistoryDto entry)
