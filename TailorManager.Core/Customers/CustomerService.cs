@@ -46,6 +46,12 @@ public class CustomerService
     {
         Require(name, "name");
         Require(phone, "phone");
+
+        // A number the SMS can reach: at least 8 digits, and no letters (spaces, +, - and brackets are fine).
+        if (phone.Any(char.IsLetter) || PhoneNumber.Digits(phone).Length < 8)
+        {
+            throw new ArgumentException("The phone number is not valid.");
+        }
     }
 
     // The message names the field, so the website can show which one is missing.
