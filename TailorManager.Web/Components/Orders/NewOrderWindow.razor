@@ -106,8 +106,12 @@
                     <input id="workDescription" @bind="_workDescription" placeholder="Work description" />
                     <label>
                         Due date (optional)
-                        <input id="dueDate" type="date" @bind="_dueDate" />
+                        <input id="dueDate" type="date" @bind="_dueDate" min="@Today.ToString("yyyy-MM-dd")" />
                     </label>
+                    @if (DueDateHasPassed())
+                    {
+                        <p class="error due-date-error">The due date has passed.</p>
+                    }
                 }
 
                 @if (_step == 5)
@@ -238,6 +242,10 @@
     private string _workDescription = "";
     private DateOnly? _dueDate;
 
+    // Like the rule in Core: a due date cannot be before today. The step says so before the customer signs.
+    private static DateOnly Today => DateOnly.FromDateTime(DateTime.Today);
+    private bool DueDateHasPassed() => _dueDate < Today;
+
     // Step 5: the customer's orders, and the one this order is linked to ("" for none).
     private List<OrderDto> _earlierOrders = [];
     private string _relatedOrderId = "";
@@ -261,7 +269,7 @@
         1 => _type != "",
         2 => _customer is not null,
         3 => _lines.Count > 0,
-        4 => !string.IsNullOrWhiteSpace(_workDescription),
+        4 => !string.IsNullOrWhiteSpace(_workDescription) && !DueDateHasPassed(),
         5 => _type != "Reclamation" || _relatedOrderId != "",
         6 => _inspectionFee is null or >= 0,
         7 => true,
