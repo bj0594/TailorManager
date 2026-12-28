@@ -17,6 +17,7 @@ public class RegisterPageTests : PageTestContext
         var page = Render<RegisterPage>();
 
         // Act
+        FillIn(page);
         page.Find("form").Submit();
 
         // Assert
@@ -32,6 +33,7 @@ public class RegisterPageTests : PageTestContext
         var page = Render<RegisterPage>();
 
         // Act
+        FillIn(page);
         page.Find("form").Submit();
 
         // Assert
@@ -47,6 +49,7 @@ public class RegisterPageTests : PageTestContext
         var page = Render<RegisterPage>();
 
         // Act
+        FillIn(page);
         page.Find("form").Submit();
 
         // Assert
@@ -131,5 +134,32 @@ public class RegisterPageTests : PageTestContext
         // Assert
         Assert.Empty(page.FindAll("form"));
         Assert.Contains("Log in to register an employee.", page.Find(".error").TextContent);
+    }
+
+    [Fact]
+    public void RegisterPage_EmptyField_SaysSoAndSendsNothing()
+    {
+        // Arrange: the API would say yes
+        _auth.Succeeds = true;
+        var navigation = UseBasePath();
+        var page = Render<RegisterPage>();
+
+        // Act: everything but the last name
+        FillIn(page);
+        page.Find("#lastName").Change("");
+        page.Find("form").Submit();
+
+        // Assert: the page stays, and says what is missing
+        page.WaitForAssertion(() => Assert.Equal("Fill in every field.", page.Find(".error").TextContent));
+        Assert.DoesNotContain("/login", navigation.Uri);
+    }
+
+    // The four fields, so the page sends the form to the client.
+    private static void FillIn(IRenderedComponent<RegisterPage> page)
+    {
+        page.Find("#firstName").Change("Per");
+        page.Find("#lastName").Change("Berg");
+        page.Find("#email").Change("per@tailor.no");
+        page.Find("#password").Change("Secret-123");
     }
 }
