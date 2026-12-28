@@ -166,4 +166,19 @@ public class DemoAuthClientTests : DemoTestBase
         // Assert
         Assert.False(open);
     }
+
+    [Fact]
+    public async Task LoginAsync_RegisteredEmployee_StoresTheUsername()
+    {
+        // Arrange
+        LogIn(_kari);
+        await _client.RegisterAsync("per@tailor.no", "Secret-123", "Per", "Berg", Roles.Workshop);
+        _tokens.Token = null;
+
+        // Act
+        await _client.LoginAsync("Per@Tailor.no", "Secret-123");
+
+        // Assert
+        Assert.Equal("per@tailor.no", _tokens.Username);
+    }
 }
