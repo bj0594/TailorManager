@@ -25,14 +25,21 @@
 
         <section class="card notifications">
             <h2>My notifications</h2>
-            <ul>
-                @foreach (var notification in _notifications)
-                {
-                    <li class="@(notification.ReadAt is null ? "unread" : "read")">
-                        <button class="open" @onclick="() => Open(notification)">Order @notification.OrderNumber: @Describe(notification)</button>
-                    </li>
-                }
-            </ul>
+            @if (_notifications.Count == 0)
+            {
+                <p class="list-empty">No notifications</p>
+            }
+            else
+            {
+                <ul>
+                    @foreach (var notification in _notifications)
+                    {
+                        <li class="@(notification.ReadAt is null ? "unread" : "read")">
+                            <button class="open" @onclick="() => Open(notification)">Order @notification.OrderNumber: @Describe(notification)</button>
+                        </li>
+                    }
+                </ul>
+            }
         </section>
 
         <section class="card urgent">
