@@ -167,4 +167,20 @@ public class AdminApiTests : ApiTestBase
         Assert.Equal(order.Id, finished.OrderId);
         Assert.Equal("Anne B.", Assert.Single(report.Employees).EmployeeName);
     }
+
+    [Fact]
+    public async Task PutEmployeePassword_ShortPassword_SaysHowLong()
+    {
+        // Arrange
+        var admin = await _factory.LogInAsAdminAsync();
+        await _factory.LogInAsFrontDeskAsync();
+        var kariId = await EmployeeIdAsync(admin, "kari");
+
+        // Act
+        var response = await admin.PutAsJsonAsync($"/admin/employees/{kariId}/password", new { password = "Kort-12" });
+
+        // Assert
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal("The password must be at least 8 characters.", (await response.Content.ReadAsStringAsync()).Trim('"'));
+    }
 }
