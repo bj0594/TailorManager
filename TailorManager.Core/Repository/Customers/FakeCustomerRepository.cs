@@ -9,8 +9,11 @@ public class FakeCustomerRepository : ICustomerRepository
 
     public List<Customer> GetAll() => _customers.ToList();
 
+    // A part of the name, or the whole phone number or email, without caring about capital letters.
     public IReadOnlyList<Customer> Find(string searchTerm) =>
-        _customers.Where(c => c.Name == searchTerm || c.Phone == searchTerm || c.Email == searchTerm).ToList();
+        _customers.Where(c => c.Name.Contains(searchTerm, StringComparison.OrdinalIgnoreCase)
+                              || c.Phone == searchTerm
+                              || string.Equals(c.Email, searchTerm, StringComparison.OrdinalIgnoreCase)).ToList();
 
     public Customer? GetById(Guid id) => _customers.FirstOrDefault(c => c.Id == id);
 

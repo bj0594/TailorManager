@@ -19,8 +19,15 @@ public class EfCustomerRepository : ICustomerRepository
     public List<Customer> GetAll() => _db.Customers.ToList();
 
     // The search runs in the database (§5, Find customers).
-    public IReadOnlyList<Customer> Find(string searchTerm) =>
-        _db.Customers.Where(c => c.Name == searchTerm || c.Phone == searchTerm || c.Email == searchTerm).ToList();
+    // Like the fake: a part of the name, or the whole phone number or email. lower() in the database, so capital
+    // letters do not matter.
+    public IReadOnlyList<Customer> Find(string searchTerm)
+    {
+        var term = searchTerm.ToLowerInvariant();
+        return _db.Customers
+            .Where(c => c.Name.ToLower().Contains(term) || c.Phone == searchTerm || c.Email.ToLower() == term)
+            .ToList();
+    }
 
     public Customer? GetById(Guid id) => _db.Customers.Find(id);
 
