@@ -54,7 +54,7 @@ else
                                 @if (_passwordFor == employee.Id)
                                 {
                                     <form class="new-password" @onsubmit="() => SetPassword(employee)">
-                                        <input type="password" autocomplete="new-password" aria-label="New password for @employee.FirstName"
+                                        <input type="password" autocomplete="new-password" aria-label="New password for @employee.FirstName" placeholder="At least 8 characters"
                                                value="@_passwords.GetValueOrDefault(employee.Id)" @onchange="e => _passwords[employee.Id] = e.Value?.ToString() ?? string.Empty" />
                                         <button type="submit" class="button-small">Save</button>
                                     </form>
