@@ -28,6 +28,7 @@ public class AuthService
     // small letters, and the login finds it however it is typed.
     public User Register(string username, string password, string firstName, string lastName, string role)
     {
+        PasswordRule.Require(password);
         username = Normalize(username);
         if (_users.GetByUsername(username) is not null)
         {
