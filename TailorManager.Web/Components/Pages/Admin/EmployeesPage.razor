@@ -28,7 +28,7 @@ else
         <div class="table-scroll">
             <table class="report-table">
                 <thead>
-                    <tr><th>Name</th><th>Work email</th><th>Part</th><th>Status</th><th></th></tr>
+                    <tr><th>Name</th><th>Work email</th><th>Part</th><th>Status</th><th></th><th></th></tr>
                 </thead>
                 <tbody>
                     @foreach (var employee in _employees)
@@ -38,7 +38,7 @@ else
                             <td>@employee.Username</td>
                             <td>@PartLabel(employee.Role)</td>
                             <td class="state">@(employee.IsDeactivated ? "Deactivated" : "Active")</td>
-                            <td class="actions">
+                            <td class="access">
                                 @if (employee.IsDeactivated)
                                 {
                                     <button type="button" class="activate button-small button-secondary" @onclick="() => SetDeactivated(employee, false)">Let back in</button>
@@ -47,6 +47,8 @@ else
                                 {
                                     <button type="button" class="deactivate button-small button-secondary" @onclick="() => SetDeactivated(employee, true)">Deactivate</button>
                                 }
+                            </td>
+                            <td class="password">
                                 <details class="password">
                                     <summary>New password</summary>
                                     <form class="new-password" @onsubmit="() => SetPassword(employee)">

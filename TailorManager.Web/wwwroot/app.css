@@ -1777,11 +1777,8 @@ tr.employee.deactivated .state {
     color: var(--danger);
 }
 
-.report-table td.actions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-start;
-    gap: 0.5rem;
+.report-table td.access {
+    white-space: nowrap;
 }
 
 .report-table details.password {
