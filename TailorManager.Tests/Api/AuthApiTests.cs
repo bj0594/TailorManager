@@ -358,4 +358,22 @@ public class AuthApiTests : ApiTestBase
         // Assert: the employee's id (sub in the token), which the website compares with the order's employee
         Assert.Contains(claims!, c => c.Type.EndsWith("/nameidentifier") && Guid.TryParse(c.Value, out _));
     }
+
+    [Fact]
+    public async Task PostAuthRegister_ShortPassword_SaysHowLong()
+    {
+        // Act
+        var response = await _client.PostAsJsonAsync("/auth/register", new
+        {
+            Username = "owner",
+            Password = "Kort-12",
+            FirstName = Examples.EmployeeFirstName,
+            LastName = Examples.EmployeeLastName,
+            Role = Roles.FrontDesk
+        });
+
+        // Assert
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal("The password must be at least 8 characters.", (await response.Content.ReadAsStringAsync()).Trim('"'));
+    }
 }
