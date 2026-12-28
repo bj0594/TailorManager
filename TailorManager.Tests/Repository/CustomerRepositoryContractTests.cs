@@ -75,6 +75,23 @@ public abstract class CustomerRepositoryContractTests
         Assert.Equal(match.Id, Assert.Single(found).Id);
     }
 
+    [Fact]
+    public void Find_PartOfTheNameInOtherLetters_FindsTheCustomer()
+    {
+        // Arrange: a name nobody else has, because the EF tests share one database
+        var repository = CreateRepository();
+        var part = Guid.NewGuid().ToString("N")[..10];
+        var match = TestData.NewCustomer($"Anna {part} Hansen");
+        repository.Add(match);
+        repository.Add(TestData.NewCustomer(Examples.OtherCustomerName));
+
+        // Act: the front desk types a part of the name, in capital letters
+        var found = repository.Find(part.ToUpperInvariant());
+
+        // Assert
+        Assert.Equal(match.Id, Assert.Single(found).Id);
+    }
+
     [Theory]
     [InlineData("phone")]
     [InlineData("email")]
