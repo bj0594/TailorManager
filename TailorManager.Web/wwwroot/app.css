@@ -1224,6 +1224,22 @@ img.signature {
     max-width: 28rem;
 }
 
+/* What the customer signs for, above the lines: the customer, the type, the work and the due date. */
+.step-content dl.order-summary {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.25rem 1rem;
+    margin: 0 0 1rem;
+}
+
+.step-content dl.order-summary dt {
+    font-weight: 600;
+}
+
+.step-content dl.order-summary dd {
+    margin: 0;
+}
+
 .step-content table.summary {
     width: 100%;
     border-collapse: collapse;

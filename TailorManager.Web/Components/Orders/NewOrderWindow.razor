@@ -139,6 +139,16 @@
                 @* The summary, and again on the signature step, so the customer sees what they sign. *@
                 @if (_step >= 7)
                 {
+                    <dl class="order-summary">
+                        <dt>Customer</dt>
+                        <dd>@(_customer?.Name), @(_customer?.Phone)</dd>
+                        <dt>Type</dt>
+                        <dd>@TypeLabel()</dd>
+                        <dt>Work</dt>
+                        <dd>@_workDescription</dd>
+                        <dt>Due</dt>
+                        <dd>@(_dueDate?.ToString("dd.MM.yyyy") ?? "No due date")</dd>
+                    </dl>
                     <table class="summary">
                         @foreach (var line in _lines)
                         {
@@ -241,6 +251,13 @@
     // Step 4: the work description, and a due date if the customer has one.
     private string _workDescription = "";
     private DateOnly? _dueDate;
+
+    // The type as the first step shows it.
+    private string TypeLabel() => _type switch
+    {
+        "NewGarment" => "New garment",
+        _ => _type
+    };
 
     // Like the rule in Core: a due date cannot be before today. The step says so before the customer signs.
     private static DateOnly Today => DateOnly.FromDateTime(DateTime.Today);
