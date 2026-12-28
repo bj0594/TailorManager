@@ -118,4 +118,25 @@ public class EmployeesPageTests : PageTestContext
         Assert.Equal("Only the admin can see this page.", page.Find(".error").TextContent);
         Assert.Empty(page.FindAll("tr.employee"));
     }
+
+    [Fact]
+    public void EmployeesPage_OwnRow_HasNoDeactivateButton()
+    {
+        // Arrange: Anne is the admin who is logged in
+        _tokens.Username = "anne@tailor.no";
+        _admin.Employees.Add(TestDtos.NewEmployee("Anne", Roles.Admin));
+        _admin.Employees.Add(TestDtos.NewEmployee("Kari"));
+
+        // Act
+        var page = Render<EmployeesPage>();
+
+        // Assert
+        page.WaitForAssertion(() =>
+        {
+            var rows = page.FindAll("tr.employee");
+            Assert.Equal(2, rows.Count);
+            Assert.Null(rows[0].QuerySelector("button.deactivate"));
+            Assert.NotNull(rows[1].QuerySelector("button.deactivate"));
+        });
+    }
 }
