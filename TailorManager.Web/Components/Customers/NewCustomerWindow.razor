@@ -1,5 +1,6 @@
 @* A window over the page with the customer form (§4, Web pages): opened from the menu.
-   The X closes it without adding anything. The same form is step 2 in NewOrderWindow. *@
+   The X closes it without adding anything. The same form is step 2 in NewOrderWindow. When the customer is added,
+   the window says so, and Close closes it. *@
 <div class="window-backdrop">
     <div class="window new-customer-window">
         <header>
@@ -7,12 +8,19 @@
             <button class="close" @onclick="OnClose" title="Close">✕</button>
         </header>
 
-        @if (_error is not null)
+        @if (_added is not null)
         {
-            <p class="error">@_error</p>
+            <p class="success">@_added.Name is added. Find them in the search, or choose them in a new order.</p>
+            <button class="done" @onclick="OnClose">Close</button>
         }
-
-        <NewCustomerForm OnAdded="Added" OnError="ShowError" />
+        else
+        {
+            if (_error is not null)
+            {
+                <p class="error">@_error</p>
+            }
+            <NewCustomerForm OnAdded="Added" OnError="ShowError" />
+        }
     </div>
 </div>
 
@@ -23,5 +31,12 @@
 
     private void ShowError(string message) => _error = message;
 
-    private Task Added(CustomerDto customer) => OnClose.InvokeAsync();
+    // The customer that was just added: the window says so instead of showing the form again.
+    private CustomerDto? _added;
+
+    private void Added(CustomerDto customer)
+    {
+        _error = null;
+        _added = customer;
+    }
 }
