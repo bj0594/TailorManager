@@ -23,6 +23,11 @@ Errors: 400 Bad Request + validation problem (a field is missing or empty)
         401 Unauthorized + "Log in to register an employee." (no token, and there are employees already; milestone 3)
         403 Forbidden + "Only an admin can register an admin." (role is Admin, the shop has an admin, and the token is not an admin's; milestone 4)
         403 Forbidden + "Only the admin can register employees." (a token that is not an admin's, and the shop has an admin; milestone 4)
+
+GET /auth/registration
+Request: none
+Response: 200 OK + { "open": true }
+Note: open is true when someone without a token can register, that is while the shop has no employees. The website shows Register only then.
         409 Conflict + "That email is already registered."
 
 POST /auth/login

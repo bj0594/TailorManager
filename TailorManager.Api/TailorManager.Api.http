@@ -4,6 +4,9 @@
 ### The API and its dependencies are healthy
 GET {{host}}/health
 
+### Can someone register without a token? true until the first employee is registered
+GET {{host}}/auth/registration
+
 ### Register the first employee (no token: only the very first one can; 409 the second time: the username is taken)
 POST {{host}}/auth/register
 Content-Type: application/json

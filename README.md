@@ -63,7 +63,7 @@ The last step of a new order is the customer's signature. To try the flow withou
 
 https://bj0594.github.io/TailorManager/ is the same website, published by `.github/workflows/pages.yml` on each push to `master`. GitHub Pages only serves files, so there is no API and no database: the workflow writes `"Demo": true` to `appsettings.json`, and `Program.cs` gives the pages the demo clients in `TailorManager.Web/Demo` instead of the API clients. They call the services in `TailorManager.Core` with the in-memory repositories, like the controllers do, so the rules, the answers and the error messages are the same.
 
-The demo starts with the same employees and customers as the demo data above, and the banner at the top has a button per employee, so you can log in without typing. Everything lives in the browser tab: reloading the page starts the demo over, and no SMS or email is sent (the messages stay queued on the order). To try the demo locally, add `"Demo": true` to `TailorManager.Web/wwwroot/appsettings.json` and run `dotnet run --project TailorManager.Web` (take the line out again before you commit).
+The demo starts with the same employees and customers as the demo data above, and a little more for the admin's pages: the finished orders have times in the working day for the tracking page, Lars has a zipper that was done and delivered last week, Ingrid has a dress with a fitting today, and the timer on Anna's bunad has run for 50 minutes. The banner at the top has a button per employee, so you can log in without typing. Everything lives in the browser tab: reloading the page starts the demo over, and no SMS or email is sent (the messages stay queued on the order). To try the demo locally, add `"Demo": true` to `TailorManager.Web/wwwroot/appsettings.json` and run `dotnet run --project TailorManager.Web` (take the line out again before you commit).
 
 ## Database
 
@@ -89,7 +89,7 @@ dotnet ef migrations add <MigrationName> --project TailorManager.Infrastructure 
 
 ## Log in
 
-Registration is closed (milestone 3): the very first employee registers without a token, and after that a logged-in employee registers the others (New employee at the bottom of the menu in the website, or with the token in Scalar). Employees log in with their work email; the API calls it `username`, and finds it however it is typed.
+Registration is closed (milestone 3): the very first employee registers without a token, and after that a logged-in employee registers the others (New employee at the bottom of the menu in the website, or with the token in Scalar). The start page only shows **Register** while the shop has no employees (`GET /auth/registration`). Employees log in with their work email; the API calls it `username`, and finds it however it is typed.
 
 1. Register: `POST /auth/register` with `{ "username": "<work email>", "password": "<password>", "firstName": "<first name>", "lastName": "<last name>", "role": "FrontDesk" }`. The role is `FrontDesk`, `Workshop` or `Admin`. When the shop has an admin, only the admin registers employees. Until then, a logged-in employee can, so a shop from before can register its first admin.
 2. Log in: `POST /auth/login` with the same body, and copy `token` from the response.
@@ -142,7 +142,7 @@ In Docker Compose it is the environment variable `Invoice__AccountNumber`. The s
 
 - **Admin** is the owner. The menu has a switch between **Admin**, **Front desk** and **Workshop**, and the admin can do what both parts do. Kari and Ola only see their own part.
 - **Tracking** (`/admin`) shows how fast the work goes, from **Start the work** to **Ready for pickup**: per finished order, the average per employee, and for everyone.
-- **Employees** (`/admin/employees`) deactivates an employee who has left (and lets them back in), and gives one a new password. A deactivated employee is out at once, also with a token from before.
+- **Employees** (`/admin/employees`) deactivates an employee who has left (and lets them back in), and gives one a new password. A deactivated employee is out at once, also with a token from before. The admin's own row has no **Deactivate**.
 - **New employee** is only in the admin's menu: when the shop has an admin, only the admin adds employees.
 - **Work by the hour**: on an order in progress, the workshop starts a timer on a product with a price per hour (**Tailoring work, per hour** or **Embroidery, per hour**). **Stop** counts the whole quarters (rounded down), and asks the customer about the amount, like any other change.
 - The login allows 5 tries a minute from one address (`Auth:LoginPermitLimit` in `appsettings.json`), then 429.
