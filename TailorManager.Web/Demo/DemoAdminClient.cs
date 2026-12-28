@@ -38,10 +38,7 @@ public class DemoAdminClient : IAdminClient
     public Task SetPasswordAsync(Guid id, string password) =>
         DemoApi.Run(() =>
         {
-            if (string.IsNullOrWhiteSpace(password))
-            {
-                throw new ArgumentException("The password is required.");
-            }
+            PasswordRule.Require(password);
             Employee(id).PasswordHash = DemoAuthClient.Hash(password);
         });
 
