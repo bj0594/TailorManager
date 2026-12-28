@@ -42,6 +42,16 @@ public partial class OrderDetailsPageTests : PageTestContext
     }
 
     [Fact]
+    public void OrderDetailsPage_CustomerWithAddress_ShowsTheAddress()
+    {
+        // Act
+        var page = RenderOrder(TestDtos.NewOrder());
+
+        // Assert
+        Assert.Contains(Examples.CustomerAddress, page.Find(".customer").TextContent);
+    }
+
+    [Fact]
     public void OrderDetailsPage_ClickStart_SendsItToTheApi()
     {
         // Arrange
