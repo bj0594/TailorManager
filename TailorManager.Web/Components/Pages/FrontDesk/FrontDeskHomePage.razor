@@ -13,8 +13,10 @@
     <div class="home-main">
         <section class="card search-card">
             <h2>Search</h2>
-            <input id="search" @bind="_search" placeholder="Name, phone, email or order number" />
-            <button id="search-button" @onclick="Search">Search</button>
+            <form class="search" @onsubmit="Search">
+                <input id="search" @bind="_search" placeholder="Name, phone, email or order number" />
+                <button id="search-button" type="button" @onclick="Search">Search</button>
+            </form>
 
             @if (_error is not null)
             {
