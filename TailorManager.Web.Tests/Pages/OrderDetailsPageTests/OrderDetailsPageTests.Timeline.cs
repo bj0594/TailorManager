@@ -155,4 +155,27 @@ public partial class OrderDetailsPageTests
         Assert.Equal("⏱", entry.QuerySelector(".icon")!.TextContent);
         Assert.Contains("Tailoring work, per hour", entry.TextContent);
     }
+
+    [Fact]
+    public void OrderDetailsPage_TimelineAtTheSameTime_ShowsTheLastAddedFirst()
+    {
+        // Arrange: the order was created and started in the same moment, as in the demo
+        var now = DateTimeOffset.Now;
+        var order = TestDtos.NewOrder() with
+        {
+            History =
+            [
+                new("OrderCreated", now, "Kari N.", null),
+                new("StatusChanged", now, "Ola N.", null, null, "Submitted", "InProgress")
+            ]
+        };
+
+        // Act
+        var page = RenderOrder(order);
+
+        // Assert: newest first, also when the times are the same
+        var entries = page.FindAll(".timeline li.entry");
+        Assert.Contains("StatusChanged", entries[0].ClassName);
+        Assert.Contains("OrderCreated", entries[1].ClassName);
+    }
 }
