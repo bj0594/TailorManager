@@ -69,4 +69,14 @@ public class DemoAdminClientTests : DemoTestBase
         // Assert
         Assert.True(await new DemoAuthClient(_shop, new()).LoginAsync(_kari.Username, "New-Secret-1"));
     }
+
+    [Fact]
+    public async Task SetPasswordAsync_ShortPassword_SaysHowLong()
+    {
+        // Act
+        var ex = await Assert.ThrowsAsync<HttpRequestException>(() => _client.SetPasswordAsync(_kari.Id, "Kort-12"));
+
+        // Assert: like the API's 400
+        Assert.Equal("The password must be at least 8 characters.", ex.Message);
+    }
 }
