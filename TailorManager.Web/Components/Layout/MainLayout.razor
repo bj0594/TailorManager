@@ -70,7 +70,10 @@
 
 <main>
     <DemoBanner LoggedIn="Tokens.IsLoggedIn" />
-    @Body
+    @if (_showPage)
+    {
+        @Body
+    }
 </main>
 </div>
 
@@ -92,6 +95,9 @@ else if (_window == Window.NewOrder)
 @code {
     // The pages anyone can open: the start page, login and register. Every other page needs a login (§5, Pages require login).
     private static readonly string[] OpenPages = ["", "login", "register"];
+
+    // False on the way to the login: the page is not shown, so it does not ask the API for anything without a token.
+    private bool _showPage = true;
 
     // The parts the admin switches between, with the text on the button and its class.
     private static readonly (string Part, string Label, string Css)[] Parts =
@@ -155,7 +161,8 @@ else if (_window == Window.NewOrder)
     protected override async Task OnParametersSetAsync()
     {
         var page = Navigation.ToBaseRelativePath(Navigation.Uri).Split('?', '#')[0].TrimEnd('/');
-        if (!Tokens.IsLoggedIn && !OpenPages.Contains(page))
+        _showPage = Tokens.IsLoggedIn || OpenPages.Contains(page);
+        if (!_showPage)
         {
             Navigation.NavigateTo("login");
             return;
