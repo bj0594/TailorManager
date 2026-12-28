@@ -25,12 +25,14 @@ public class AuthClient : IAuthClient
         var body = await response.Content.ReadFromJsonAsync<LoginResponse>();
         _tokens.Token = body!.Token;
 
-        // Asks the API who is logged in, and keeps the role and the username.
+        // Asks the API who is logged in, and keeps the role, the username and the id.
         _http.UseToken(_tokens);
         var claims = await _http.GetFromJsonAsync<List<ClaimResponse>>("auth/me");
         _tokens.Role = claims?.FirstOrDefault(c => c.Type == "role" || c.Type.EndsWith("/role"))?.Value;
         _tokens.IsAdmin = _tokens.Role == Roles.Admin;
         _tokens.Username = claims?.FirstOrDefault(c => c.Type == "unique_name" || c.Type.EndsWith("/name"))?.Value;
+        var id = claims?.FirstOrDefault(c => c.Type == "sub" || c.Type.EndsWith("/nameidentifier"))?.Value;
+        _tokens.UserId = Guid.TryParse(id, out var userId) ? userId : null;
         return true;
     }
 

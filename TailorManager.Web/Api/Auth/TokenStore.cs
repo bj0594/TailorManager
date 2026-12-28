@@ -15,6 +15,7 @@ public class TokenStore
     // The logged-in employee's work email, as the API stores it. The employees page has no Deactivate on their own row.
     public string? Username { get; set; }
 
+    // The logged-in employee's id. The order page has no Take the order on an order that is theirs already.
     public Guid? UserId { get; set; }
 
     public bool IsLoggedIn => Token is not null;
