@@ -139,7 +139,7 @@ else
 
                 <div class="row">
                     <p class="assigned">Employee: @(_item.AssignedEmployeeName ?? "Nobody yet")</p>
-                    @if (Tokens.Role == Roles.Workshop && !IsClosed())
+                    @if (Tokens.Role == Roles.Workshop && !IsClosed() && !IsMine())
                     {
                         <button class="take button-small" @onclick="TakeOrder">Take the order</button>
                     }
@@ -237,6 +237,9 @@ else
 
     // A delivered or cancelled order is closed: the page shows no actions that would change it (milestone 3).
     private bool IsClosed() => Is("Delivered", "Cancelled");
+
+    // The order is the logged-in employee's already: then Take the order is not shown.
+    private bool IsMine() => _item!.AssignedEmployeeId is { } id && id == Tokens.UserId;
 
     // The first fitting that is not completed.
     private FittingDto? NextFitting() =>
