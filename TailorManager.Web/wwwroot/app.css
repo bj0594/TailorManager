@@ -1781,8 +1781,41 @@ tr.employee.deactivated .state {
     white-space: nowrap;
 }
 
-.report-table details.password {
-    margin: 0;
+/* New password looks like the + of a details, but the page opens and closes the form itself. */
+.report-table button.show-password {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0;
+    background: none;
+    border: 0;
+    font: inherit;
+    font-weight: 600;
+    color: var(--navy);
+    cursor: pointer;
+}
+
+.report-table button.show-password::before {
+    content: "+";
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.2rem;
+    height: 1.2rem;
+    font-size: 0.9rem;
+    color: var(--brass);
+    border: 1px solid var(--brass);
+    border-radius: 50%;
+}
+
+.report-table button.show-password.open::before {
+    content: "−";
+}
+
+.report-table button.show-password:hover {
+    background: none;
+    border: 0;
+    text-decoration: underline;
 }
 
 .report-table form.new-password {

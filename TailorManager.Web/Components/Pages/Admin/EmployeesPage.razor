@@ -49,14 +49,16 @@ else
                                 }
                             </td>
                             <td class="password">
-                                <details class="password">
-                                    <summary>New password</summary>
+                                <button type="button" class="show-password @(_passwordFor == employee.Id ? "open" : "")"
+                                        @onclick="() => TogglePassword(employee)">New password</button>
+                                @if (_passwordFor == employee.Id)
+                                {
                                     <form class="new-password" @onsubmit="() => SetPassword(employee)">
                                         <input type="password" autocomplete="new-password" aria-label="New password for @employee.FirstName"
                                                value="@_passwords.GetValueOrDefault(employee.Id)" @onchange="e => _passwords[employee.Id] = e.Value?.ToString() ?? string.Empty" />
                                         <button type="submit" class="button-small">Save</button>
                                     </form>
-                                </details>
+                                }
                             </td>
                         </tr>
                     }
@@ -75,6 +77,12 @@ else
     // What the admin is typing as the new password on each row, and the line that says it was saved.
     private readonly Dictionary<Guid, string> _passwords = new();
     private string? _saved;
+
+    // The row whose New password form is open, or null. Saving closes it.
+    private Guid? _passwordFor;
+
+    private void TogglePassword(EmployeeDto employee) =>
+        _passwordFor = _passwordFor == employee.Id ? null : employee.Id;
 
     // Only the admin asks: the API answers the others with 403.
     protected override async Task OnInitializedAsync()
@@ -100,7 +108,7 @@ else
         }
     }
 
-    // A new password for an employee who forgot theirs. The field is emptied after.
+    // A new password for an employee who forgot theirs. The field is emptied and the form closed after.
     private async Task SetPassword(EmployeeDto employee)
     {
         _error = null;
@@ -115,6 +123,7 @@ else
         {
             await Admin.SetPasswordAsync(employee.Id, password);
             _passwords.Remove(employee.Id);
+            _passwordFor = null;
             _saved = $"{employee.FirstName} can now log in with the new password.";
         }
         catch (HttpRequestException ex)
