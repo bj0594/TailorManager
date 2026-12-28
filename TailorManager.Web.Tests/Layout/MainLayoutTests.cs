@@ -395,4 +395,18 @@ public class MainLayoutTests : PageTestContext
         // Assert
         Assert.Null(_tokens.UserId);
     }
+
+    [Fact]
+    public void MainLayout_LoggedOutOnAPage_ShowsNotThePage()
+    {
+        // Arrange: nobody is logged in, like after Log out and Back in the browser
+        var navigation = UseBasePath();
+        navigation.NavigateTo("workshop");
+
+        // Act
+        var layout = Render<MainLayout>(p => p.Add(l => l.Body, "<p class=\"page\">page</p>"));
+
+        // Assert: the page is not shown on the way to the login, so it asks the API for nothing
+        Assert.Empty(layout.FindAll("p.page"));
+    }
 }
