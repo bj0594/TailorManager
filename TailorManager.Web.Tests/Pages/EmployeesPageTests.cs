@@ -139,4 +139,23 @@ public class EmployeesPageTests : PageTestContext
             Assert.NotNull(rows[1].QuerySelector("button.deactivate"));
         });
     }
+
+    [Fact]
+    public void EmployeesPage_EachRow_HasAccessAndPasswordInTheirOwnCells()
+    {
+        // Arrange: Anne, without Deactivate, and Kari
+        _tokens.Username = "anne@tailor.no";
+        _admin.Employees.Add(TestDtos.NewEmployee("Anne", Roles.Admin));
+        _admin.Employees.Add(TestDtos.NewEmployee("Kari"));
+
+        // Act
+        var page = Render<EmployeesPage>();
+
+        // Assert: New password is in the same column on every row, also when Deactivate is not there
+        page.WaitForAssertion(() => Assert.All(page.FindAll("tr.employee"), row =>
+        {
+            Assert.NotNull(row.QuerySelector("td.access"));
+            Assert.NotNull(row.QuerySelector("td.password"));
+        }));
+    }
 }
