@@ -49,6 +49,11 @@ public class DemoAuthClient : IAuthClient
             return Task.FromResult<string?>("Only the admin can register employees.");
         }
 
+        if (PasswordRule.Problem(password) is { } problem)
+        {
+            return Task.FromResult<string?>(problem);
+        }
+
         username = Normalize(username);
         if (_shop.Users.GetByUsername(username) is not null)
         {
