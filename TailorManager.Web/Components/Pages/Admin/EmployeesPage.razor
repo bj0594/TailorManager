@@ -3,7 +3,7 @@
 @inject TokenStore Tokens
 
 @* The admin's page for the employees (milestone 4): deactivate one who has left, let them back in, or give one a new
-   password. New employees are added on the register page, like before. *@
+   password. New employees are added on the register page, like before. The admin's own row has no Deactivate. *@
 <div class="page-header">
     <h1>Employees</h1>
     <p class="subtitle">Deactivate an employee who has left, or give one a new password. New employees are added under <a href="register">New employee</a>.</p>
@@ -43,7 +43,7 @@ else
                                 {
                                     <button type="button" class="activate button-small button-secondary" @onclick="() => SetDeactivated(employee, false)">Let back in</button>
                                 }
-                                else
+                                else if (employee.Username != Tokens.Username)
                                 {
                                     <button type="button" class="deactivate button-small button-secondary" @onclick="() => SetDeactivated(employee, true)">Deactivate</button>
                                 }
