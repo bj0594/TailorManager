@@ -212,7 +212,7 @@ else
 
     // "Name, phone, email": the email only when the customer has one (milestone 3: name and phone are enough).
     private string CustomerLine() =>
-        _customer is null ? "" : string.Join(", ", new[] { _customer.Name, _customer.Phone, _customer.Email }.Where(part => !string.IsNullOrWhiteSpace(part)));
+        _customer is null ? "" : string.Join(", ", new[] { _customer.Name, _customer.Phone, _customer.Email, _customer.Address }.Where(part => !string.IsNullOrWhiteSpace(part)));
     private string? _error;
 
     // True when the API answers 404 for the id in the address.
