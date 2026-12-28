@@ -134,4 +134,17 @@ public class CustomerServiceTests
         // Assert
         Assert.Equal("", _service.GetCustomer(customer.Id).Email);
     }
+
+    [Theory]
+    [InlineData("abc")]
+    [InlineData("1234")]
+    public void AddCustomer_PhoneThatIsNotANumber_Throws(string phone)
+    {
+        // Act
+        var ex = Assert.Throws<ArgumentException>(() =>
+            _service.AddCustomer(Examples.CustomerName, phone, Examples.CustomerEmail, Examples.CustomerAddress));
+
+        // Assert
+        Assert.Equal("The phone number is not valid.", ex.Message);
+    }
 }
