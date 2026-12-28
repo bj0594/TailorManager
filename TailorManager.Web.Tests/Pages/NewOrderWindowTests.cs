@@ -225,6 +225,25 @@ public class NewOrderWindowTests : PageTestContext
         Assert.True(window.Find("button.next").HasAttribute("disabled"));
     }
 
+    [Fact]
+    public void NewOrderWindow_DueDateHasPassed_SaysSoAndCannotGoOn()
+    {
+        // Arrange
+        _products.Items.Add(TestDtos.ShortenTrousers());
+        var window = Render<NewOrderWindow>();
+        ChooseType(window, "Repair");
+        ChooseCustomer(window);
+        AddProduct(window);
+
+        // Act: yesterday as the due date
+        window.Find("#workDescription").Change(Examples.WorkDescription);
+        window.Find("#dueDate").Change(DateTime.Today.AddDays(-1).ToString("yyyy-MM-dd"));
+
+        // Assert: the step says so now, not after the signature
+        Assert.True(window.Find("button.next").HasAttribute("disabled"));
+        Assert.Equal("The due date has passed.", window.Find(".due-date-error").TextContent);
+    }
+
     // Step 1: the type, then Next.
     private static void ChooseType(IRenderedComponent<NewOrderWindow> window, string type)
     {
