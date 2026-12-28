@@ -91,7 +91,7 @@ dotnet ef migrations add <MigrationName> --project TailorManager.Infrastructure 
 
 Registration is closed (milestone 3): the very first employee registers without a token, and after that a logged-in employee registers the others (New employee at the bottom of the menu in the website, or with the token in Scalar). The start page only shows **Register** while the shop has no employees (`GET /auth/registration`). Employees log in with their work email; the API calls it `username`, and finds it however it is typed.
 
-1. Register: `POST /auth/register` with `{ "username": "<work email>", "password": "<password>", "firstName": "<first name>", "lastName": "<last name>", "role": "FrontDesk" }`. The role is `FrontDesk`, `Workshop` or `Admin`. When the shop has an admin, only the admin registers employees. Until then, a logged-in employee can, so a shop from before can register its first admin.
+1. Register: `POST /auth/register` with `{ "username": "<work email>", "password": "<password>", "firstName": "<first name>", "lastName": "<last name>", "role": "FrontDesk" }`. The role is `FrontDesk`, `Workshop` or `Admin`, and the password needs at least 8 characters. When the shop has an admin, only the admin registers employees. Until then, a logged-in employee can, so a shop from before can register its first admin.
 2. Log in: `POST /auth/login` with the same body, and copy `token` from the response.
 3. Send the token with each request: in Scalar, click Authorize and paste it. In the `.http` file, the FrontDesk requests use `Authorization: Bearer {{login.response.body.$.token}}`, and the Workshop requests `{{workshopLogin.response.body.$.token}}`.
 

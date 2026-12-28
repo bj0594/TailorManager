@@ -20,6 +20,7 @@ Response: 201 Created + { "id": "2c1f4a7e-9d3b-4e8a-b6f5-1a2b3c4d5e6f", "usernam
 Note: the username is the employee's work email (milestone 3). It is stored trimmed and in small letters.
 Errors: 400 Bad Request + validation problem (a field is missing or empty)
         400 Bad Request + "Unknown role: …" (role is not FrontDesk, Workshop or Admin)
+        400 Bad Request + "The password must be at least 8 characters."
         401 Unauthorized + "Log in to register an employee." (no token, and there are employees already; milestone 3)
         403 Forbidden + "Only an admin can register an admin." (role is Admin, the shop has an admin, and the token is not an admin's; milestone 4)
         403 Forbidden + "Only the admin can register employees." (a token that is not an admin's, and the shop has an admin; milestone 4)
@@ -50,11 +51,12 @@ Response: 201 Created + { "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6", "name": 
 Errors: 401 Unauthorized (no valid token)
         403 Forbidden (not FrontDesk)
         400 Bad Request (empty name, phone, email or address)
+        400 Bad Request + "The phone number is not valid." (letters, or fewer than 8 digits)
 
 GET /customers?searchTerm={searchTerm}
 Auth: Bearer token (FrontDesk)
 Request: none
-Response: 200 OK + array of the customers whose name, phone or email matches, every customer when searchTerm is left out, each with the same fields as in the POST /customers response
+Response: 200 OK + array of the customers whose name contains searchTerm, or whose phone or email is searchTerm (capital letters do not matter), every customer when searchTerm is left out, each with the same fields as in the POST /customers response
 Errors: 401 Unauthorized (no valid token)
         403 Forbidden (not FrontDesk)
 
@@ -339,7 +341,7 @@ PUT /customers/{customerId}
 Auth: Bearer token (FrontDesk)
 Request: { "name": "Anna Hansen", "phone": "99887766", "email": "anna@example.com", "address": "Storgata 1, 0155 Oslo" }
 Response: 200 OK + the customer
-Errors: 400 Bad Request + "The phone is required." (a detail is empty), 401, 403 (not FrontDesk), 404 (unknown customer)
+Errors: 400 Bad Request + "The phone is required." (a detail is empty), 400 + "The phone number is not valid.", 401, 403 (not FrontDesk), 404 (unknown customer)
 
 GET /customers/{customerId}/export
 Auth: Bearer token (FrontDesk)
@@ -441,7 +443,7 @@ PUT /admin/employees/{employeeId}/password
 Auth: Bearer token (Admin)
 Request: { "password": "New-Secret-1" }
 Response: 200 OK + the employee, as in GET /admin/employees
-Errors: 400 Bad Request (no password), 401, 403 (not Admin), 404 Not Found (employee does not exist)
+Errors: 400 Bad Request (no password, or "The password must be at least 8 characters."), 401, 403 (not Admin), 404 Not Found (employee does not exist)
 
 GET /products/hourly
 Auth: Bearer token (FrontDesk, Workshop or Admin)
