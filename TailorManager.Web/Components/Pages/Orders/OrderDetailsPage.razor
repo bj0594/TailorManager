@@ -77,7 +77,7 @@ else
             <InvoiceList Order="_item" Run="Run" />
             <SignatureList Order="_item" />
             <ApprovalList Order="_item" />
-            @if (Tokens.Role == Roles.FrontDesk)
+            @if (Tokens.Role == Roles.FrontDesk && !IsClosed())
             {
                 <details class="paper-form">
                     <summary>Record a signed paper form</summary>
