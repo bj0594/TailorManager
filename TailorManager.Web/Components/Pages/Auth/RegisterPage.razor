@@ -25,7 +25,7 @@
                 <label>First name <input id="firstName" @bind="_firstName" autocomplete="given-name" /></label>
                 <label>Last name <input id="lastName" @bind="_lastName" autocomplete="family-name" /></label>
                 <label>Work email <input id="email" type="email" @bind="_username" autocomplete="off" /></label>
-                <label>Password <input id="password" @bind="_password" type="password" autocomplete="new-password" /></label>
+                <label>Password, at least 8 characters <input id="password" @bind="_password" type="password" autocomplete="new-password" /></label>
                 <label>
                     Part
                     <select id="role" @bind="_role">
@@ -86,6 +86,11 @@
     private async Task Register()
     {
         _added = null;
+        if (new[] { _firstName, _lastName, _username, _password }.Any(string.IsNullOrWhiteSpace))
+        {
+            _error = "Fill in every field.";
+            return;
+        }
         _error = await Auth.RegisterAsync(_username.Trim(), _password, _firstName, _lastName, _role);
         if (_error is not null)
         {
