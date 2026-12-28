@@ -244,6 +244,32 @@ public class NewOrderWindowTests : PageTestContext
         Assert.Equal("The due date has passed.", window.Find(".due-date-error").TextContent);
     }
 
+    [Fact]
+    public void NewOrderWindow_Summary_ShowsTheCustomerTheTypeTheWorkAndTheDueDate()
+    {
+        // Arrange: a repair for Anna, due in a week
+        _products.Items.Add(TestDtos.ShortenTrousers());
+        var window = Render<NewOrderWindow>();
+        ChooseType(window, "Repair");
+        ChooseCustomer(window);
+        AddProduct(window);
+        var due = DateTime.Today.AddDays(7);
+        window.Find("#workDescription").Change(Examples.WorkDescription);
+        window.Find("#dueDate").Change(due.ToString("yyyy-MM-dd"));
+        Next(window);
+        Next(window);
+
+        // Act
+        SkipInspectionFee(window);
+
+        // Assert: what the customer signs for, above the lines
+        var summary = window.Find(".order-summary").TextContent;
+        Assert.Contains(Examples.CustomerName, summary);
+        Assert.Contains("Repair", summary);
+        Assert.Contains(Examples.WorkDescription, summary);
+        Assert.Contains(due.ToString("dd.MM.yyyy"), summary);
+    }
+
     // Step 1: the type, then Next.
     private static void ChooseType(IRenderedComponent<NewOrderWindow> window, string type)
     {
