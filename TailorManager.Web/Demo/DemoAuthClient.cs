@@ -32,6 +32,7 @@ public class DemoAuthClient : IAuthClient
         _tokens.Token = user.Username;
         _tokens.Role = user.Role;
         _tokens.IsAdmin = user.Role == Roles.Admin;
+        _tokens.Username = user.Username;
         return Task.FromResult(true);
     }
 
