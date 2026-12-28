@@ -202,4 +202,19 @@ public partial class OrderDetailsPageTests
         Assert.Contains("Ola N.", page.Find(".assigned").TextContent);
         Assert.Empty(page.FindAll(".order-info button.take"));
     }
+
+    [Theory]
+    [InlineData("Delivered")]
+    [InlineData("Cancelled")]
+    public void OrderDetailsPage_Closed_HasNoPaperForm(string status)
+    {
+        // Arrange: the front desk, on a closed order
+        _tokens.Role = Roles.FrontDesk;
+
+        // Act
+        var page = RenderOrder(TestDtos.NewOrder() with { Status = status });
+
+        // Assert: no action changes a closed order (milestone 3)
+        Assert.Empty(page.FindAll("details.paper-form"));
+    }
 }
