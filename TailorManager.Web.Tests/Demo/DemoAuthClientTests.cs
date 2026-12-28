@@ -196,4 +196,18 @@ public class DemoAuthClientTests : DemoTestBase
         // Assert
         Assert.Equal(_shop.Users.GetByUsername("per@tailor.no")!.Id, _tokens.UserId);
     }
+
+    [Fact]
+    public async Task RegisterAsync_ShortPassword_SaysHowLong()
+    {
+        // Arrange
+        LogIn(_kari);
+
+        // Act
+        var error = await _client.RegisterAsync("per@tailor.no", "Kort-12", "Per", "Berg", Roles.Workshop);
+
+        // Assert
+        Assert.Equal("The password must be at least 8 characters.", error);
+        Assert.Null(_shop.Users.GetByUsername("per@tailor.no"));
+    }
 }
