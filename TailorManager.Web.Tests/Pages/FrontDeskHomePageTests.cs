@@ -212,4 +212,20 @@ public class FrontDeskHomePageTests : PageTestContext
         Assert.NotNull(page.Find(".home-side .ready.card"));
         Assert.NotNull(page.Find(".home-side .ready-long.card"));
     }
+
+    [Fact]
+    public void FrontDeskHomePage_EnterInTheSearch_Searches()
+    {
+        // Arrange
+        _customers.Items.Add(TestDtos.NewCustomer());
+        var page = Render<FrontDeskHomePage>();
+
+        // Act: Enter in the field sends the form
+        page.Find("#search").Change(Examples.CustomerName);
+        page.Find("form.search").Submit();
+
+        // Assert
+        page.WaitForAssertion(() =>
+            Assert.Contains(Examples.CustomerName, Assert.Single(page.FindAll(".results li")).TextContent));
+    }
 }
