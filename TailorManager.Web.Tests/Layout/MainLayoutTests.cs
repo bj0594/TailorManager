@@ -94,12 +94,14 @@ public class MainLayoutTests : PageTestContext
         layout.Find(".new-customer-window #address").Change(Examples.CustomerAddress);
         layout.Find(".new-customer-window form").Submit();
 
-        // Assert: the customer is added, and the window closes
+        // Assert: the customer is added, the window says so, and Close closes it
         layout.WaitForAssertion(() =>
         {
             Assert.Equal(Examples.CustomerName, Assert.Single(_customers.Items).Name);
-            Assert.Empty(layout.FindAll(".new-customer-window"));
+            Assert.NotNull(layout.Find(".new-customer-window .success"));
         });
+        layout.Find(".new-customer-window button.done").Click();
+        Assert.Empty(layout.FindAll(".new-customer-window"));
     }
 
     [Fact]

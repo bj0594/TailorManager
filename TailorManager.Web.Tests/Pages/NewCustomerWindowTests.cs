@@ -73,4 +73,24 @@ public class NewCustomerWindowTests : PageTestContext
         // Assert
         window.WaitForAssertion(() => Assert.Equal("", Assert.Single(_customers.Items).Email));
     }
+
+    [Fact]
+    public void NewCustomerWindow_Added_SaysSoInsteadOfTheForm()
+    {
+        // Arrange
+        var window = Render<NewCustomerWindow>();
+
+        // Act
+        window.Find("#name").Change(Examples.CustomerName);
+        window.Find("#phone").Change(Examples.CustomerPhone);
+        window.Find("form").Submit();
+
+        // Assert: the window says the customer is there, and Close closes it
+        window.WaitForAssertion(() =>
+        {
+            Assert.Contains($"{Examples.CustomerName} is added.", window.Find(".success").TextContent);
+            Assert.Empty(window.FindAll("form"));
+            Assert.NotNull(window.Find("button.done"));
+        });
+    }
 }
