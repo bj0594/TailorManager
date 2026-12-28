@@ -84,15 +84,16 @@ public class EmployeesPageTests : PageTestContext
     }
 
     [Fact]
-    public void EmployeesPage_NewPassword_SendsItAndSaysSo()
+    public void EmployeesPage_NewPassword_SendsItSaysSoAndClosesTheForm()
     {
         // Arrange: Kari forgot her password
         var kari = TestDtos.NewEmployee("Kari");
         _admin.Employees.Add(kari);
         var page = Render<EmployeesPage>();
 
-        // Act
-        page.WaitForElement("tr.employee form.new-password input").Change("New-Secret-1");
+        // Act: open the form on her row, and save
+        page.WaitForElement("tr.employee button.show-password").Click();
+        page.Find("tr.employee form.new-password input").Change("New-Secret-1");
         page.Find("tr.employee form.new-password").Submit();
 
         // Assert
@@ -100,6 +101,7 @@ public class EmployeesPageTests : PageTestContext
         {
             Assert.Contains((kari.Id, "New-Secret-1"), _admin.Passwords);
             Assert.Equal("Kari can now log in with the new password.", page.Find(".success").TextContent);
+            Assert.Empty(page.FindAll("tr.employee form.new-password"));
         });
     }
 
