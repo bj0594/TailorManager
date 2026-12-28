@@ -378,4 +378,21 @@ public class MainLayoutTests : PageTestContext
         // Assert
         Assert.Null(_tokens.Username);
     }
+
+    [Fact]
+    public void MainLayout_LogOut_ForgetsTheUserId()
+    {
+        // Arrange
+        _tokens.Token = "token";
+        _tokens.Role = Roles.FrontDesk;
+        _tokens.UserId = Guid.NewGuid();
+        UseBasePath();
+        var layout = Render<MainLayout>(p => p.Add(l => l.Body, "<p>page</p>"));
+
+        // Act
+        layout.Find("button.logout").Click();
+
+        // Assert
+        Assert.Null(_tokens.UserId);
+    }
 }
