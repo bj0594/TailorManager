@@ -181,4 +181,19 @@ public class AuthClientTests
         // Assert: as the API stores it
         Assert.Equal("anne@tailor.no", _tokens.Username);
     }
+
+    [Fact]
+    public async Task LoginAsync_RightPassword_StoresTheUserId()
+    {
+        // Arrange
+        var id = Guid.NewGuid();
+        _handler.Respond("/auth/login", """{ "token": "abc" }""")
+                .Respond("/auth/me", $$"""[{ "type": "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier", "value": "{{id}}" }]""");
+
+        // Act
+        await _auth.LoginAsync("ola@tailor.no", "Secret-123");
+
+        // Assert
+        Assert.Equal(id, _tokens.UserId);
+    }
 }
