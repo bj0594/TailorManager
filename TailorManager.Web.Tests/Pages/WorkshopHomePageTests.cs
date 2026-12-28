@@ -125,4 +125,14 @@ public class WorkshopHomePageTests : PageTestContext
             Assert.Contains("Submitted", row.QuerySelector(".status")!.TextContent);
         });
     }
+
+    [Fact]
+    public void WorkshopHomePage_NoNotifications_SaysSo()
+    {
+        // Act
+        var page = Render<WorkshopHomePage>();
+
+        // Assert: like the order lists, which say "No orders"
+        page.WaitForAssertion(() => Assert.Equal("No notifications", page.Find(".notifications .list-empty").TextContent));
+    }
 }
